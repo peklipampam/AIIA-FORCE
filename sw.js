@@ -1,13 +1,31 @@
-const CACHE = 'aiia-force-v4';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CORE_CACHE = 'aiia-force-v5-core';
+const AUDIO_CACHE = 'aiia-force-v5-audio';
+const PRECACHE = ["./", "./index.html", "./data-english.js", "./data-stem.js", "./data-content.js", "./app.js", "./assets/jungle_scene.jpg", "./assets/farm_scene.jpg", "./assets/elephant.jpg", "./assets/lion.jpg", "./assets/peacock.jpg", "./assets/tiger.jpg", "./assets/parrot.jpg", "./assets/cow.jpg", "./assets/dog.jpg", "./assets/cat.jpg", "./assets/monkey.jpg", "./assets/rooster.jpg", "./assets/owl.jpg", "./assets/frog.jpg", "./assets/duck.jpg", "./assets/deer.jpg", "./assets/sheep.jpg", "./assets/horse.jpg", "./assets/airplane.jpg", "./assets/train.jpg", "./assets/bus.jpg", "./assets/firetruck.jpg", "./assets/tractor.jpg"];
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
   self.skipWaiting();
+  e.waitUntil(caches.open(CORE_CACHE).then(c => c.addAll(PRECACHE)).catch(()=>{}));
 });
+
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(k => k !== CORE_CACHE && k !== AUDIO_CACHE).map(k => caches.delete(k))
+  )));
+  self.clients.claim();
 });
+
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(res => { const c = res.clone(); caches.open(CACHE).then(ca => ca.put(e.request, c)); return res; }).catch(() => caches.match(e.request)));
+  const url = e.request.url;
+  if (url.includes('wikimedia.org')) {
+    e.respondWith(
+      caches.open(AUDIO_CACHE).then(cache =>
+        cache.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+          if (res.ok) cache.put(e.request, res.clone());
+          return res;
+        }))
+      ).catch(() => caches.match(e.request))
+    );
+    return;
+  }
+  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
 });
