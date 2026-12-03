@@ -335,20 +335,65 @@ window.AIIA_CONTENT={"islamicMcqs":[[1125,"G7","Islamic & Values","In Islam, wha
 // 1. REAL AUDIO SOURCES (Verified Wikimedia Commons CC0/CC-BY-SA + Fallback)
 // =========================================================================
 const REAL_AUDIO_URLS = {
-  lion: "https://commons.wikimedia.org/wiki/Special:FilePath/Lion_raring-sound1TamilNadu178.ogg",
-  tiger: "https://commons.wikimedia.org/wiki/Special:FilePath/Jaguar_saw.flac",
-  elephant: "https://commons.wikimedia.org/wiki/Special:FilePath/Elephant_voice_-_trumpeting.ogg",
-  cow: "https://commons.wikimedia.org/wiki/Special:FilePath/Single_Cow_Moo.ogg",
-  rooster: "https://commons.wikimedia.org/wiki/Special:FilePath/Medium_rooster_crowing.ogg",
-  cat: "https://commons.wikimedia.org/wiki/Special:FilePath/Meow.ogg",
-  dog: "https://commons.wikimedia.org/wiki/Special:FilePath/Barking_of_a_dog.ogg",
-  sheep: "https://commons.wikimedia.org/wiki/Special:FilePath/Sheep_bleating.ogg",
-  duck: "https://commons.wikimedia.org/wiki/Special:FilePath/Anas_platyrhynchos_-_Mallard_-_XC62258.ogg",
-  frog: "https://commons.wikimedia.org/wiki/Special:FilePath/Frog_sounds.ogg",
-  monkey: "https://commons.wikimedia.org/wiki/Special:FilePath/Gibbon_Rehabilitation_Project_-_Phuket_-_20131029_-_Cris_de_singes_1.ogg",
-  horse: "https://commons.wikimedia.org/wiki/Special:FilePath/Segregation-of-information-about-emotional-arousal-and-valence-in-horse-whinnies-srep09989-s3.oga",
-  parrot: "https://commons.wikimedia.org/wiki/Special:FilePath/Psittacara_erythrogenys_-_Red_masked_Parakeet.wav",
-  deer: "https://commons.wikimedia.org/wiki/Special:FilePath/Male_roe_deer_growl.ogg"
+  lion: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7d/Lion_raring-sound1TamilNadu178.ogg/Lion_raring-sound1TamilNadu178.ogg.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/7/7d/Lion_raring-sound1TamilNadu178.ogg"
+  ],
+  elephant: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/40/Elephant_voice_-_trumpeting.ogg/Elephant_voice_-_trumpeting.ogg.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/4/40/Elephant_voice_-_trumpeting.ogg"
+  ],
+  cow: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a5/Single_Cow_Moo.ogg/Single_Cow_Moo.ogg.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/a/a5/Single_Cow_Moo.ogg"
+  ],
+  rooster: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0d/Medium_rooster_crowing.ogg/Medium_rooster_crowing.ogg.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/0/0d/Medium_rooster_crowing.ogg"
+  ],
+  cat: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/62/Meow.ogg/Meow.ogg.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/6/62/Meow.ogg"
+  ],
+  dog: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a2/Barking_of_a_dog.ogg/Barking_of_a_dog.ogg.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/a/a2/Barking_of_a_dog.ogg"
+  ],
+  sheep: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/13/Sheep_bleating.ogg/Sheep_bleating.ogg.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/1/13/Sheep_bleating.ogg"
+  ],
+  duck: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fa/Anas_platyrhynchos_-_Mallard_-_XC62258.ogg/Anas_platyrhynchos_-_Mallard_-_XC62258.ogg.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/f/fa/Anas_platyrhynchos_-_Mallard_-_XC62258.ogg"
+  ],
+  frog: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/94/Frog_sounds.ogg/Frog_sounds.ogg.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/9/94/Frog_sounds.ogg"
+  ],
+  monkey: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fa/Gibbon_Rehabilitation_Project_-_Phuket_-_20131029_-_Cris_de_singes_1.ogg/Gibbon_Rehabilitation_Project_-_Phuket_-_20131029_-_Cris_de_singes_1.ogg.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/f/fa/Gibbon_Rehabilitation_Project_-_Phuket_-_20131029_-_Cris_de_singes_1.ogg"
+  ],
+  horse: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7d/Segregation-of-information-about-emotional-arousal-and-valence-in-horse-whinnies-srep09989-s3.oga/Segregation-of-information-about-emotional-arousal-and-valence-in-horse-whinnies-srep09989-s3.oga.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/7/7d/Segregation-of-information-about-emotional-arousal-and-valence-in-horse-whinnies-srep09989-s3.oga"
+  ],
+  deer: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c8/Male_roe_deer_growl.ogg/Male_roe_deer_growl.ogg.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/c/c8/Male_roe_deer_growl.ogg"
+  ],
+  tiger: [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/Jaguar_saw.flac/Jaguar_saw.flac.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/b/b4/Jaguar_saw.flac"
+  ],
+  parrot: [
+    "https://upload.wikimedia.org/wikipedia/commons/0/05/Psittacara_erythrogenys_-_Red_masked_Parakeet.wav",
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/05/Psittacara_erythrogenys_-_Red_masked_Parakeet.wav/Psittacara_erythrogenys_-_Red_masked_Parakeet.wav.mp3"
+  ],
+  owl: [
+    "https://actions.google.com/sounds/v1/animals/owl_hooting.ogg"
+  ]
 };
 
 const AUDIO_FALLBACK_LINES = {
@@ -408,7 +453,8 @@ const BADGES_DEF = [
 ];
 
 function loadState(){
-  const def = {
+  const seed = window.AIIA_INITIAL_BACKUP || null;
+  const def = seed ? JSON.parse(JSON.stringify(seed)) : {
     students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
     adminPin: "1234",
     settings: {
@@ -503,16 +549,49 @@ function playSfx(kind){
   else if (kind === "win") { [523,659,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,0.22,"triangle",0.18), i*110)); }
 }
 
+let audioUnlocked = false;
+let sharedAudioPlayer = null;
+
+function unlockAllAudio(){
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  ensureAudioCtx();
+  try {
+    if (!sharedAudioPlayer) {
+      sharedAudioPlayer = new Audio();
+      sharedAudioPlayer.setAttribute("playsinline", "");
+      sharedAudioPlayer.preload = "auto";
+    }
+    // Silent warm-up of speechSynthesis on Android/iOS
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+  } catch (e) {}
+}
+window.addEventListener("pointerdown", unlockAllAudio, { passive: true });
+window.addEventListener("touchstart", unlockAllAudio, { passive: true });
+window.addEventListener("click", unlockAllAudio, { passive: true });
+
+let speakQueueTimer = null;
 function speakText(text, rate, pitch){
   if (!state.settings.readAloud && activeUserIdx !== 99) return;
   try {
     if (!("speechSynthesis" in window)) return;
+    if (speakQueueTimer) clearTimeout(speakQueueTimer);
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = "en-US";
-    u.rate = rate || 0.92;
-    u.pitch = pitch || 1.05;
-    window.speechSynthesis.speak(u);
+    speakQueueTimer = setTimeout(() => {
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        const u = new SpeechSynthesisUtterance(String(text));
+        u.lang = "en-US";
+        u.rate = rate || 0.92;
+        u.pitch = pitch || 1.05;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const enVoice = voices.find(v => /^en[-_](US|GB)/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+        if (enVoice) u.voice = enVoice;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }, 35);
   } catch (e) {}
 }
 
@@ -520,54 +599,68 @@ function stopCurrentAnimalAudio(){
   if (audioStopTimer) { clearTimeout(audioStopTimer); audioStopTimer = null; }
   if (currentAudioEl) {
     try { currentAudioEl.pause(); currentAudioEl.currentTime = 0; } catch (e) {}
-    currentAudioEl = null;
   }
 }
 
 function playRealAnimalSound(key, onDone){
+  unlockAllAudio();
   stopCurrentAnimalAudio();
-  const url = REAL_AUDIO_URLS[key];
+  const candidates = REAL_AUDIO_URLS[key];
   const fallbackSpeak = () => {
     const line = AUDIO_FALLBACK_LINES[key] || ("Listen to the " + key + "!");
     speakText(line, 0.95, 1.15);
     if (onDone) onDone(false);
   };
-  if (!url) {
-    // Vehicle or animal without Wikimedia recording -> crisp acoustic + joyful speech
-    if (key === "firetruck") { playTone(660,0.25,"sawtooth",0.12); setTimeout(()=>playTone(880,0.25,"sawtooth",0.12),260); setTimeout(()=>playTone(660,0.25,"sawtooth",0.12),520); }
-    else if (key === "bus") { playTone(392,0.18,"square",0.12); setTimeout(()=>playTone(392,0.22,"square",0.12),240); }
-    else if (key === "train") { playTone(310,0.45,"sawtooth",0.1); playTone(370,0.45,"sawtooth",0.1); }
-    else if (key === "owl") { playTone(460,0.22,"sine",0.16); setTimeout(()=>playTone(380,0.38,"sine",0.16),280); }
-    else if (key === "peacock") { playTone(740,0.28,"sawtooth",0.1); setTimeout(()=>playTone(580,0.35,"sawtooth",0.1),220); }
+  if (!candidates || !candidates.length) {
+    if (key === "firetruck") { playTone(660,0.25,"sawtooth",0.14); setTimeout(()=>playTone(880,0.25,"sawtooth",0.14),260); setTimeout(()=>playTone(660,0.25,"sawtooth",0.14),520); }
+    else if (key === "bus") { playTone(392,0.18,"square",0.14); setTimeout(()=>playTone(392,0.22,"square",0.14),240); }
+    else if (key === "train") { playTone(310,0.45,"sawtooth",0.12); playTone(370,0.45,"sawtooth",0.12); }
+    else if (key === "peacock") { playTone(740,0.28,"sawtooth",0.12); setTimeout(()=>playTone(580,0.35,"sawtooth",0.12),220); }
     else playSfx("pop");
-    setTimeout(fallbackSpeak, 480);
+    setTimeout(fallbackSpeak, 420);
     return;
   }
-  try {
-    const el = new Audio();
-    el.crossOrigin = "anonymous";
-    el.src = url;
-    el.volume = 1.0;
-    currentAudioEl = el;
-    let settled = false;
-    const failOnce = () => {
-      if (settled) return;
-      settled = true;
-      fallbackSpeak();
+
+  // Try direct MP3 first, then fallback URL (no crossOrigin attribute so mobile never CORS-blocks!)
+  let idx = 0;
+  const el = sharedAudioPlayer || new Audio();
+  el.setAttribute("playsinline", "");
+  el.volume = 1.0;
+  currentAudioEl = el;
+
+  function tryNext(){
+    if (idx >= candidates.length) { fallbackSpeak(); return; }
+    const url = candidates[idx++];
+    let handled = false;
+    const onFail = () => {
+      if (handled) return;
+      handled = true;
+      tryNext();
     };
-    el.onerror = failOnce;
+    el.onerror = onFail;
+    el.onstalled = null;
+    el.src = url;
+    try { el.load(); } catch (e) {}
     const p = el.play();
     if (p && typeof p.then === "function") {
       p.then(() => {
-        settled = true;
-        audioStopTimer = setTimeout(() => { stopCurrentAnimalAudio(); }, 3400);
+        handled = true;
+        audioStopTimer = setTimeout(() => { stopCurrentAnimalAudio(); }, 3500);
         if (onDone) onDone(true);
-      }).catch(failOnce);
+      }).catch(onFail);
     }
-  } catch (e) {
-    fallbackSpeak();
   }
+  tryNext();
 }
+
+window.testAppSounds = function(){
+  unlockAllAudio();
+  playSfx("ok");
+  showToast("Testing Real Lion MP3 + Voice...", "#0284C7");
+  playRealAnimalSound("lion", (ok) => {
+    showToast(ok ? "Real MP3 Sound Playing ✓" : "Using Voice Fallback (check Wi-Fi)", ok ? "#059669" : "#B45309");
+  });
+};
 
 function launchConfetti(){
   const c = document.getElementById("confettiCanvas");
@@ -1022,7 +1115,7 @@ function renderTripleIDoors(root){
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:10px">
-          <div class="star-pill">⭐ ${state.tripleStars} Stars</div>
+          <button class="opt-btn active" style="border-radius:999px" onclick="testAppSounds()">🔊 Test Sound</button><div class="star-pill">⭐ ${state.tripleStars} Stars</div>
           <button class="btn-parent-lock" onclick="handleGuardedBack()">🔒 Parent Exit</button>
         </div>
       </header>
@@ -2200,7 +2293,7 @@ function renderAdminDoor(root){
           </div>
           <h3 style="margin-top:16px">📡 Offline Real-Sounds Pack &amp; Backup</h3>
           <div class="opt-row">
-            <button class="opt-btn active" onclick="cacheAllRealSounds()">⬇️ Cache All Real Sounds for Offline</button>
+            <button class="opt-btn active" onclick="testAppSounds()">🔊 Test Real Sound</button><button class="opt-btn active" onclick="cacheAllRealSounds()">⬇️ Cache All Real Sounds for Offline</button>
             <button class="opt-btn" onclick="exportBackupJson()">💾 Export JSON</button>
             <button class="opt-btn" onclick="document.getElementById('importFile').click()">📂 Import JSON</button>
             <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJson(event)">
@@ -2254,18 +2347,21 @@ window.saveMasterSystem = function(){
 window.cacheAllRealSounds = async function(){
   const stEl = document.getElementById("cacheStatus");
   if (!("caches" in window)) { showToast("Offline Cache API works on live HTTPS GitHub Pages", "#B45309"); return; }
-  const urls = Object.values(REAL_AUDIO_URLS);
+  const urls = Object.values(REAL_AUDIO_URLS).map(arr => Array.isArray(arr) ? arr[0] : arr);
   let ok = 0;
   try {
-    const cache = await caches.open("aiia-force-v5-audio");
+    const cache = await caches.open("aiia-force-v52-audio");
     for (const u of urls) {
       try {
-        const res = await fetch(u, { mode: "cors" });
-        if (res.ok) { await cache.put(u, res); ok++; }
+        let res = await fetch(u, { mode: "cors" }).catch(() => null);
+        if (!res || (!res.ok && res.type !== "opaque")) {
+          res = await fetch(u, { mode: "no-cors" }).catch(() => null);
+        }
+        if (res) { await cache.put(u, res); ok++; }
       } catch (e) {}
-      if (stEl) stEl.textContent = "Caching real animal sounds: " + ok + " / " + urls.length + "...";
+      if (stEl) stEl.textContent = "Caching real MP3 animal sounds: " + ok + " / " + urls.length + "...";
     }
-    showToast("Cached " + ok + "/" + urls.length + " real animal sounds!", "#059669");
+    showToast("Cached " + ok + "/" + urls.length + " real MP3 animal sounds!", "#059669");
   } catch (e) {
     showToast("Connect to Wi-Fi on GitHub Pages to cache sounds", "#B45309");
   }
@@ -2462,6 +2558,8 @@ function escapeJs(s){ return String(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\
 function formatMMSS(sec){ const s = Math.max(0, sec); return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); }
 
 window.tryAutoSync = tryAutoSync;
+window.playRealAnimalSound = playRealAnimalSound;
+window.speakText = speakText;
 
 window.addEventListener("load", () => {
   if ("serviceWorker" in navigator) {
