@@ -155,7 +155,7 @@ function getAllQuestions(){
 }
 function getPhotoSrc(key){
   if (window.AIIA_PHOTOS && window.AIIA_PHOTOS[key]) return window.AIIA_PHOTOS[key];
-  return "assets/" + key + ".jpg";
+  return "./assets/" + key + ".jpg";
 }
 
 function pickZeroRepeatQuestions(count, topic, strictGrade, studentIdx){
@@ -2331,7 +2331,7 @@ document.addEventListener("keydown", e => {
 });
 
 window.addEventListener("load", () => {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
   const params = new URLSearchParams(window.location.search || "");
   const modeParam = (params.get("mode") || state.settings.deviceRole || "shared").toLowerCase();
   if (modeParam === "triple") { activeUserIdx = 99; screenStack = ["gate", "triple_doors"]; }
