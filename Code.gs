@@ -1,33 +1,50 @@
-// Paste into Google Sheet -> Extensions -> Apps Script -> Deploy as Web App (Anyone)
+// AIIA FORCE v8.0 — Two-Way Live Cloud Sync (PUSH + PULL + Versioned Snapshots)
+// Deploy as Web App: Execute as "Me", Who has access: "Anyone"
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var qSheet = ss.getSheetByName("Questions");
-  var rows = qSheet ? qSheet.getDataRange().getValues() : [];
-  var list = [];
-  for (var i = 1; i < rows.length; i++) {
-    if (!rows[i][1]) continue;
-    list.push({
-      t: String(rows[i][0] || "Custom"),
-      q: String(rows[i][1]),
-      o: [String(rows[i][2]), String(rows[i][3]), String(rows[i][4]), String(rows[i][5])],
-      a: 0,
-      tip: String(rows[i][6] || "")
-    });
-  }
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, questions: list }))
-    .setMimeType(ContentService.MimeType.JSON);
+  var sheet = ss.getSheetByName('AIIA_STATE_V8') || ss.insertSheet('AIIA_STATE_V8');
+  var raw = sheet.getRange('A1').getValue();
+  var out = raw ? raw : JSON.stringify({ ok: true, empty: true });
+  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var lb = ss.getSheetByName("Leaderboard") || ss.insertSheet("Leaderboard");
-  if (lb.getLastRow() === 0) {
-    lb.appendRow(["Updated", "Student", "Grade", "TotalXP", "HighScore", "Wins", "BestStreak"]);
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var stateSheet = ss.getSheetByName('AIIA_STATE_V8') || ss.insertSheet('AIIA_STATE_V8');
+    var logSheet = ss.getSheetByName('AIIA_LOG_V8') || ss.insertSheet('AIIA_LOG_V8');
+    if (logSheet.getLastRow() === 0) {
+      logSheet.appendRow(['Timestamp', 'Device', 'User', 'Event', 'Summary']);
+    }
+    var existingRaw = stateSheet.getRange('A1').getValue();
+    var merged = payload.state || {};
+    if (existingRaw) {
+      try {
+        var prev = JSON.parse(existingRaw);
+        if (prev.students && merged.students) {
+          merged.students = merged.students.map(function(st, i) {
+            var old = prev.students[i];
+            if (!old) return st;
+            var seen = Object.assign({}, old.seenIds || {}, st.seenIds || {});
+            var badges = Array.from(new Set((old.badges || []).concat(st.badges || [])));
+            var newer = (st.updatedAt || 0) >= (old.updatedAt || 0) ? st : old;
+            newer.seenIds = seen;
+            newer.badges = badges;
+            return newer;
+          });
+        }
+      } catch (err) {}
+    }
+    merged.cloudSavedAt = new Date().toISOString();
+    stateSheet.getRange('A1').setValue(JSON.stringify(merged));
+    if (payload.batch && payload.batch.length) {
+      payload.batch.forEach(function(item) {
+        logSheet.appendRow([item.ts || new Date().toISOString(), payload.device || 'Web', item.user || '', item.type || '', JSON.stringify(item.payload || {})]);
+      });
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, state: merged })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) })).setMimeType(ContentService.MimeType.JSON);
   }
-  var data = JSON.parse(e.postData.contents);
-  (data.students || []).forEach(function(s) {
-    lb.appendRow([new Date(), s.name, s.gradeLabel, s.xp, s.highScore, s.wins, s.bestStreak]);
-  });
-  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
 }
