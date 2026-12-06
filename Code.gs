@@ -1,4 +1,4 @@
-// AIIA FORCE v8.0 — Two-Way Live Cloud Sync (PUSH + PULL + Versioned Snapshots)
+// AIIA FORCE v8.6 — Two-Way Live Cloud Sync (PUSH + PULL + Full Multi-Device Union Merge)
 // Deploy as Web App: Execute as "Me", Who has access: "Anyone"
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -26,11 +26,21 @@ function doPost(e) {
           merged.students = merged.students.map(function(st, i) {
             var old = prev.students[i];
             if (!old) return st;
-            var seen = Object.assign({}, old.seenIds || {}, st.seenIds || {});
-            var badges = Array.from(new Set((old.badges || []).concat(st.badges || [])));
             var newer = (st.updatedAt || 0) >= (old.updatedAt || 0) ? st : old;
-            newer.seenIds = seen;
-            newer.badges = badges;
+            newer.seenIds = Object.assign({}, old.seenIds || {}, st.seenIds || {});
+            newer.completedUnits = Object.assign({}, old.completedUnits || {}, st.completedUnits || {});
+            newer.duaDone = Object.assign({}, old.duaDone || {}, st.duaDone || {});
+            var vb = Object.assign({}, old.vocabBoxes || {});
+            Object.keys(st.vocabBoxes || {}).forEach(function(k) { vb[k] = Math.max(vb[k] || 1, st.vocabBoxes[k] || 1); });
+            newer.vocabBoxes = vb;
+            var seenGd = {};
+            newer.goodDeeds = (old.goodDeeds || []).concat(st.goodDeeds || []).filter(function(g) {
+              if (!g || !g.id || seenGd[g.id]) return false;
+              seenGd[g.id] = true; return true;
+            }).slice(-120);
+            newer.badges = Array.from(new Set((old.badges || []).concat(st.badges || [])));
+            newer.dailyDates = Array.from(new Set((old.dailyDates || []).concat(st.dailyDates || [])));
+            newer.savedWords = Array.from(new Set((old.savedWords || []).concat(st.savedWords || [])));
             return newer;
           });
         }

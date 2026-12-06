@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<title>AIIA FORCE v8.2 — Bilingual Learning, Shafi'i Pack &amp; Triple I Force</title>
+<title>AIIA FORCE v8.6 — Bilingual Learning, Shafi'i Pack &amp; Triple I Force</title>
 <style>
-/* === v8.1 SYLLABUS ENGINE & PRINTABLE MISTAKE REVIEW SHEET === */
+/* === v8.6 SYLLABUS ENGINE & PRINTABLE MISTAKE REVIEW SHEET === */
 .syl-prog-bar { height:10px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden; margin:12px 0; }
 .syl-prog-fill { height:100%; background:linear-gradient(90deg,#10B981,#38BDF8); border-radius:999px; transition:width .3s ease; }
 .syl-prompt-box { background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.35); border-radius:14px; padding:12px 14px; margin-top:8px; }
@@ -42,22 +42,18 @@
   .print-sheet-card { box-shadow:none !important; padding:0 !important; }
 }
 
-/* === v8.2 VISUAL VOCABULARY BANK & ISLAMIC GOOD DEEDS JAR === */
-.vv-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(245px,1fr)); gap:14px; }
-.vv-card { background:rgba(15,23,42,.72); border:1px solid rgba(255,255,255,.12); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; }
-.vv-card.vv-mastered { border-color:#34D399; }
-.vv-card.vv-learning { border-color:#FBBF24; }
-.vv-img-wrap { position:relative; height:148px; background:#0B1120; overflow:hidden; }
-.vv-img-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
-.vv-cat-pill { position:absolute; top:8px; left:8px; background:rgba(15,23,42,.82); color:#E2E8F0; border-radius:999px; padding:3px 9px; font-size:.72rem; font-weight:700; }
-.vv-body { padding:12px; display:flex; flex-direction:column; flex:1; }
-.deed-jar-lid { width:130px; height:18px; background:linear-gradient(90deg,#B45309,#F59E0B,#B45309); border-radius:8px 8px 3px 3px; margin:0 auto; border:2px solid #FDE68A; }
-.deed-jar-body { width:100%; max-width:290px; min-height:210px; margin:0 auto; background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(56,189,248,.12)); border:3px solid rgba(255,255,255,.28); border-radius:26px 26px 42px 42px; padding:14px; display:flex; flex-wrap:wrap; align-content:flex-end; justify-content:center; gap:8px; box-shadow:inset 0 0 28px rgba(56,189,248,.15); }
-.deed-gem { width:38px; height:38px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.15rem; box-shadow:0 4px 12px rgba(0,0,0,.35); animation:popIn .25s ease; }
-@keyframes popIn { from { transform:scale(.4); opacity:0; } to { transform:scale(1); opacity:1; } }
-.deed-preset-grid { display:grid; grid-template-columns:1fr; gap:8px; max-height:290px; overflow-y:auto; }
-.deed-chip { display:flex; align-items:center; gap:10px; text-align:left; background:rgba(15,23,42,.65); color:#fff; border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:9px 12px; cursor:pointer; }
-.deed-chip:hover { background:rgba(30,41,59,.9); }
+/* === v8.6 SPORTS HERO PHOTO & GOOD DEEDS JAR === */
+.sport-hero-img { width:100%; height:190px; object-fit:cover; border-radius:12px; display:block; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+.jar-stage-card { display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(160deg,#064E3B,#0F172A); border:1px solid rgba(52,211,153,.35); }
+.jar-lid { width:110px; height:18px; background:linear-gradient(90deg,#D97706,#FBBF24,#D97706); border-radius:8px 8px 3px 3px; margin-bottom:-2px; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+.jar-glass { width:220px; min-height:210px; max-height:240px; overflow-y:auto; border:3px solid rgba(255,255,255,.38); border-radius:26px 26px 36px 36px; background:rgba(255,255,255,.07); padding:14px; display:flex; flex-wrap:wrap; align-content:flex-end; justify-content:center; gap:7px; box-shadow:inset 0 0 28px rgba(56,189,248,.18); }
+.jar-star { width:32px; height:32px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1rem; box-shadow:0 0 10px rgba(255,255,255,.35); flex-shrink:0; }
+.deed-preset-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px; }
+.deed-btn { display:flex; align-items:center; gap:10px; text-align:left; background:rgba(255,255,255,.07); color:#F8FAFC; border:1px solid rgba(255,255,255,.15); border-radius:12px; padding:10px 12px; cursor:pointer; transition:transform .15s, border-color .15s; }
+.deed-btn:hover { transform:translateY(-1px); border-color:#34D399; background:rgba(16,185,129,.16); }
+
+.study-vault { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:none; }
+#traceCanvas { touch-action:none; }
 
 :root {
   --bg: #070B14;
