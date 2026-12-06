@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<title>AIIA FORCE v8.1 — Bilingual Learning, Shafi'i Pack &amp; Triple I Force</title>
+<title>AIIA FORCE v8.2 — Bilingual Learning, Shafi'i Pack &amp; Triple I Force</title>
 <style>
 /* === v8.1 SYLLABUS ENGINE & PRINTABLE MISTAKE REVIEW SHEET === */
 .syl-prog-bar { height:10px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden; margin:12px 0; }
@@ -41,6 +41,33 @@
   .fs-stage, .setup-body { padding:0 !important; margin:0 !important; max-width:100% !important; background:#fff !important; }
   .print-sheet-card { box-shadow:none !important; padding:0 !important; }
 }
+
+/* === v8.2 SPORTS MODULE, VOCAB MEMORY BANK & GOOD DEEDS JAR === */
+.sport-hero-wrap { position:relative; max-height:290px; overflow:hidden; }
+.sport-hero-img { width:100%; height:260px; object-fit:cover; display:block; }
+.sport-hero-grad { position:absolute; inset:0; background:linear-gradient(180deg, rgba(7,11,20,.1) 0%, rgba(7,11,20,.88) 100%); display:flex; flex-direction:column; justify-content:flex-end; padding:18px; }
+.sport-facts-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+.sport-fact-box { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:10px 12px; }
+.sport-rule-item { padding:12px 0; border-bottom:1px solid rgba(255,255,255,.09); }
+.sport-rule-item:last-child { border-bottom:none; }
+.vocab-mem-card { background:rgba(15,23,42,.68); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:14px; transition:transform .15s, border-color .2s; }
+.vocab-mem-card.vm-learning { border-color:#F59E0B; }
+.vocab-mem-card.vm-mastered { border-color:#10B981; background:rgba(6,78,59,.28); }
+.vm-box-pill { font-size:.75rem; font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.12); }
+.vm-word-row { cursor:pointer; padding:4px 0; }
+.vm-reveal { margin-top:8px; padding-top:8px; border-top:1px dashed rgba(255,255,255,.18); }
+.jar-hero-card { display:grid; grid-template-columns:minmax(210px, 260px) 1fr; gap:18px; align-items:start; }
+@media (max-width:740px){ .jar-hero-card { grid-template-columns:1fr; } }
+.jar-visual-col { display:flex; flex-direction:column; align-items:center; }
+.jar-lid { width:110px; height:18px; background:linear-gradient(90deg,#D97706,#FCD34D,#B45309); border-radius:8px 8px 3px 3px; box-shadow:0 4px 10px rgba(0,0,0,.35); }
+.jar-glass { width:100%; min-height:220px; background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(56,189,248,.08)); border:2px solid rgba(255,255,255,.32); border-radius:26px 26px 34px 34px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:inset 0 0 28px rgba(251,191,36,.18), 0 12px 26px rgba(0,0,0,.3); }
+.jar-stars-wrap { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-content:flex-start; }
+.jar-gem { font-size:1.35rem; filter:drop-shadow(0 0 6px rgba(251,191,36,.75)); animation:pulseGem 2.4s infinite ease-in-out; }
+@keyframes pulseGem { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+.jar-count-badge { text-align:center; font-size:.82rem; font-weight:800; color:#FDE68A; background:rgba(15,23,42,.6); padding:6px 10px; border-radius:999px; margin-top:10px; }
+.deeds-btn-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; }
+.deed-log-btn { display:flex; align-items:center; gap:10px; text-align:left; background:rgba(6,78,59,.35); border:1px solid rgba(52,211,153,.35); color:#fff; padding:10px 12px; border-radius:12px; cursor:pointer; }
+.deed-log-btn:hover { background:rgba(16,185,129,.28); }
 
 :root {
   --bg: #070B14;
