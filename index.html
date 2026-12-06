@@ -7,8 +7,41 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<title>AIIA FORCE v8.0 — Bilingual Learning, Shafi'i Pack &amp; Triple I Force</title>
+<title>AIIA FORCE v8.1 — Bilingual Learning, Shafi'i Pack &amp; Triple I Force</title>
 <style>
+/* === v8.1 SYLLABUS ENGINE & PRINTABLE MISTAKE REVIEW SHEET === */
+.syl-prog-bar { height:10px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden; margin:12px 0; }
+.syl-prog-fill { height:100%; background:linear-gradient(90deg,#10B981,#38BDF8); border-radius:999px; transition:width .3s ease; }
+.syl-prompt-box { background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.35); border-radius:14px; padding:12px 14px; margin-top:8px; }
+.syl-manual-box { margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,.12); }
+.syl-manual-grid { display:flex; flex-wrap:wrap; gap:6px; max-height:240px; overflow-y:auto; }
+.syl-chk-chip { background:rgba(255,255,255,.08); color:#E2E8F0; border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:7px 10px; font-size:.78rem; cursor:pointer; text-align:left; }
+.syl-chk-chip.done { background:rgba(16,185,129,.22); border-color:#34D399; color:#ECFDF5; }
+.syl-split-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:12px; }
+.syl-mini-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+.syl-mini-row:last-child { border-bottom:none; }
+.syl-unit-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+.syl-unit-card { background:rgba(15,23,42,.55); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:14px; transition:border-color .2s; }
+.syl-unit-card.unit-done { border-color:#34D399; background:rgba(6,78,59,.28); }
+.syl-u-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.syl-done-btn { background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:5px 11px; font-size:.78rem; font-weight:700; cursor:pointer; }
+.syl-done-btn.done { background:#10B981; border-color:#10B981; color:#022C22; }
+.vocab-chip { background:rgba(139,92,246,.22); border:1px solid rgba(167,139,250,.4); color:#EDE9FE; border-radius:999px; padding:3px 9px; font-size:.76rem; }
+.print-sheet-card { background:#FFFFFF; color:#0F172A; border-radius:18px; padding:22px; box-shadow:0 12px 30px rgba(0,0,0,.25); }
+.ps-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; border-bottom:2px solid #E2E8F0; padding-bottom:12px; }
+.ps-list { margin-top:16px; display:flex; flex-direction:column; gap:14px; }
+.ps-item { border:1px solid #CBD5E1; border-radius:12px; padding:14px; background:#F8FAFC; page-break-inside:avoid; }
+.ps-qnum { font-size:.78rem; font-weight:800; color:#1D4ED8; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
+.ps-stem { font-size:1.02rem; font-weight:700; color:#0F172A; margin-bottom:6px; }
+.ps-ans { color:#065F46; background:#DCFCE7; padding:6px 10px; border-radius:8px; font-size:.92rem; display:inline-block; margin-bottom:6px; }
+.ps-tip { color:#334155; font-size:.88rem; line-height:1.45; }
+@media print {
+  body { background:#FFFFFF !important; color:#000000 !important; }
+  .no-print, .stage-bar, .word-drawer, .toast-pill { display:none !important; }
+  .fs-stage, .setup-body { padding:0 !important; margin:0 !important; max-width:100% !important; background:#fff !important; }
+  .print-sheet-card { box-shadow:none !important; padding:0 !important; }
+}
+
 :root {
   --bg: #070B14;
   --surface: #0F172A;
