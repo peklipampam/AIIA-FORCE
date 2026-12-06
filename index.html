@@ -42,32 +42,33 @@
   .print-sheet-card { box-shadow:none !important; padding:0 !important; }
 }
 
-/* === v8.2 SPORTS MODULE, VOCAB MEMORY BANK & GOOD DEEDS JAR === */
-.sport-hero-wrap { position:relative; max-height:290px; overflow:hidden; }
-.sport-hero-img { width:100%; height:260px; object-fit:cover; display:block; }
-.sport-hero-grad { position:absolute; inset:0; background:linear-gradient(180deg, rgba(7,11,20,.1) 0%, rgba(7,11,20,.88) 100%); display:flex; flex-direction:column; justify-content:flex-end; padding:18px; }
-.sport-facts-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
-.sport-fact-box { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:10px 12px; }
-.sport-rule-item { padding:12px 0; border-bottom:1px solid rgba(255,255,255,.09); }
-.sport-rule-item:last-child { border-bottom:none; }
-.vocab-mem-card { background:rgba(15,23,42,.68); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:14px; transition:transform .15s, border-color .2s; }
-.vocab-mem-card.vm-learning { border-color:#F59E0B; }
-.vocab-mem-card.vm-mastered { border-color:#10B981; background:rgba(6,78,59,.28); }
-.vm-box-pill { font-size:.75rem; font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.12); }
-.vm-word-row { cursor:pointer; padding:4px 0; }
-.vm-reveal { margin-top:8px; padding-top:8px; border-top:1px dashed rgba(255,255,255,.18); }
-.jar-hero-card { display:grid; grid-template-columns:minmax(210px, 260px) 1fr; gap:18px; align-items:start; }
-@media (max-width:740px){ .jar-hero-card { grid-template-columns:1fr; } }
-.jar-visual-col { display:flex; flex-direction:column; align-items:center; }
-.jar-lid { width:110px; height:18px; background:linear-gradient(90deg,#D97706,#FCD34D,#B45309); border-radius:8px 8px 3px 3px; box-shadow:0 4px 10px rgba(0,0,0,.35); }
-.jar-glass { width:100%; min-height:220px; background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(56,189,248,.08)); border:2px solid rgba(255,255,255,.32); border-radius:26px 26px 34px 34px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:inset 0 0 28px rgba(251,191,36,.18), 0 12px 26px rgba(0,0,0,.3); }
-.jar-stars-wrap { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-content:flex-start; }
-.jar-gem { font-size:1.35rem; filter:drop-shadow(0 0 6px rgba(251,191,36,.75)); animation:pulseGem 2.4s infinite ease-in-out; }
-@keyframes pulseGem { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
-.jar-count-badge { text-align:center; font-size:.82rem; font-weight:800; color:#FDE68A; background:rgba(15,23,42,.6); padding:6px 10px; border-radius:999px; margin-top:10px; }
-.deeds-btn-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; }
-.deed-log-btn { display:flex; align-items:center; gap:10px; text-align:left; background:rgba(6,78,59,.35); border:1px solid rgba(52,211,153,.35); color:#fff; padding:10px 12px; border-radius:12px; cursor:pointer; }
-.deed-log-btn:hover { background:rgba(16,185,129,.28); }
+/* === v8.2 SPORTS ACADEMY, VISUAL VOCABULARY BANK & GOOD DEEDS JAR === */
+.sport-hero { min-height:210px; background-size:cover; background-position:center; display:flex; align-items:flex-end; padding:20px; }
+.sport-hero-txt { max-width:680px; }
+.sport-facts-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+.sport-fact-box { background:rgba(15,23,42,.65); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:12px; }
+.sf-lbl { font-size:.76rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:#34D399; margin-bottom:4px; }
+.sf-val { font-size:.92rem; line-height:1.45; }
+.vv-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+.vv-card { background:rgba(15,23,42,.75); border:1px solid rgba(255,255,255,.12); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; }
+.vv-card.vv-mastered { border-color:#34D399; }
+.vv-thumb { width:100%; height:150px; object-fit:cover; display:block; }
+.vv-body { padding:14px; flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+.vv-rev-img { width:100%; max-height:240px; object-fit:cover; border-radius:14px; }
+.vv-reveal-box { background:rgba(16,185,129,.12); border:1px solid rgba(52,211,153,.35); border-radius:14px; padding:14px; margin-top:14px; text-align:left; }
+.jar-layout { display:grid; grid-template-columns:minmax(230px,300px) 1fr; gap:14px; align-items:start; }
+@media (max-width:760px) { .jar-layout { grid-template-columns:1fr; } }
+.jar-visual-card { display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:0; }
+.jar-lid { width:110px; height:22px; background:linear-gradient(90deg,#B45309,#F59E0B,#B45309); border-radius:8px 8px 3px 3px; border:2px solid #FDE68A; }
+.jar-glass { width:190px; min-height:220px; border:3px solid rgba(255,255,255,.45); border-radius:28px 28px 36px 36px; background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.18),rgba(15,23,42,.55)); padding:14px; display:flex; flex-wrap:wrap; align-content:flex-end; justify-content:center; gap:6px; box-shadow:inset 0 0 28px rgba(251,191,36,.18); }
+.jar-star { font-size:1.5rem; text-shadow:0 0 12px currentColor; animation:starPulse 2.4s infinite ease-in-out; }
+@keyframes starPulse { 0%,100% { transform:scale(1); opacity:.9; } 50% { transform:scale(1.18); opacity:1; } }
+.deed-preset-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; }
+.deed-btn { display:flex; align-items:center; gap:10px; text-align:left; background:rgba(255,255,255,.07); color:#F8FAFC; border:1px solid rgba(255,255,255,.16); border-radius:14px; padding:10px 12px; cursor:pointer; transition:transform .15s, border-color .15s; }
+.deed-btn:hover { border-color:#F59E0B; transform:translateY(-1px); }
+.deed-log-list { display:flex; flex-direction:column; gap:8px; }
+.deed-log-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; background:rgba(255,255,255,.05); border-radius:12px; }
+.text-inp { background:rgba(15,23,42,.8); color:#fff; border:1px solid rgba(255,255,255,.22); border-radius:12px; padding:10px 12px; font-size:.92rem; }
 
 :root {
   --bg: #070B14;
