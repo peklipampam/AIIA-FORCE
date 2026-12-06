@@ -100,10 +100,10 @@ function loadState(){
         seenIds: Object.assign({}, ds.seenIds, old.seenIds || {}),
         duaDone: Object.assign({}, ds.duaDone, old.duaDone || {}),
         completedUnits: Object.assign({}, ds.completedUnits || {}, old.completedUnits || {}),
+        vocabMastery: Object.assign({}, ds.vocabMastery || {}, old.vocabMastery || {}),
+        goodDeeds: Array.isArray(old.goodDeeds) ? old.goodDeeds : [],
         lastCheckinDate: old.lastCheckinDate || "",
         currentTerm: old.currentTerm || 1,
-        vocabBoxes: Object.assign({}, ds.vocabBoxes || {}, old.vocabBoxes || {}),
-        goodDeeds: Array.isArray(old.goodDeeds) ? old.goodDeeds : [],
         dailyDates: Array.isArray(old.dailyDates) ? old.dailyDates : [],
         mistakes: Array.isArray(old.mistakes) ? old.mistakes : [],
         savedWords: Array.isArray(old.savedWords) ? old.savedWords : [],
@@ -560,7 +560,8 @@ function mergeCloudStudents(cloudList){
     const base = (c.updatedAt || 0) > (local.updatedAt || 0) ? Object.assign({}, local, c) : Object.assign({}, c, local);
     base.seenIds = Object.assign({}, local.seenIds || {}, c.seenIds || {});
     base.completedUnits = Object.assign({}, local.completedUnits || {}, c.completedUnits || {});
-    base.vocabBoxes = Object.assign({}, local.vocabBoxes || {}, c.vocabBoxes || {});
+    base.vocabMastery = Object.assign({}, local.vocabMastery || {}, c.vocabMastery || {});
+    const deedMap = {}; (local.goodDeeds || []).concat(c.goodDeeds || []).forEach(d => { if (d && d.id) deedMap[d.id] = d; }); base.goodDeeds = Object.values(deedMap).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,200);
     base.badges = Array.from(new Set((local.badges || []).concat(c.badges || [])));
     base.dailyDates = Array.from(new Set((local.dailyDates || []).concat(c.dailyDates || [])));
     base.duaDone = Object.assign({}, local.duaDone || {}, c.duaDone || {});
@@ -841,9 +842,9 @@ function renderModeHub(root){
       { id:"shafii_hub", icon:"🕌", title:"Shafi'i Wudu, Salah & Duas", sub:"Verified 6-Fard Wudu • Step-by-Step Salah • Duas & 33x Tasbih", col:"linear-gradient(135deg,#065F46,#10B981)" },
       { id:"stories", icon:"📖", title:"Tap-to-Learn Stories", sub:"20 Graded Bilingual Stories • Tap Any Word (EN + SI)", col:"linear-gradient(135deg,#6D28D9,#8B5CF6)" },
       { id:"weak_clinic", icon:"🩺", title:"Weak-Spot Clinic", sub:st.mistakes.length + " mistakes waiting • Adaptive Repair & Print Sheet", col:"linear-gradient(135deg,#B45309,#F59E0B)" },
-      { id:"sports_hub", icon:"🏏", title:"Sports Learning (Rugby, Football, Cricket)", sub:"Real Match Photos • Rules, Bilingual Glossary & Sports Quiz", col:"linear-gradient(135deg,#047857,#059669)" },
-      { id:"vocab_bank", icon:"🧠", title:"Visual Vocabulary Memory Bank", sub:"3-Box Spaced Repetition (New → Learning → Mastered)", col:"linear-gradient(135deg,#4338CA,#6366F1)" },
-      { id:"good_deeds_jar", icon:"✨", title:"Islamic Good Deeds Reflection Jar", sub:(st.goodDeeds||[]).length + " Stars in Jar • Daily Muhasabah & Adab", col:"linear-gradient(135deg,#B45309,#D97706)" }
+      { id:"visual_vocab", icon:"🧠", title:"Visual Vocab Memory Bank", sub:Object.values(st.vocabMastery || {}).filter(v=>v>=2).length + " mastered • Real Photos & Spaced Review", col:"linear-gradient(135deg,#0E7490,#06B6D4)" },
+      { id:"sports_academy", icon:"🏉", title:"Sports Learning Academy", sub:"Rugby • Football • Cricket Rules, Skills & Quiz", col:"linear-gradient(135deg,#15803D,#22C55E)" },
+      { id:"deeds_jar", icon:"🫙", title:"Islamic Good Deeds Jar", sub:(st.goodDeeds || []).length + " glowing stars • Daily Shafi'i Adab & Reflection", col:"linear-gradient(135deg,#9333EA,#EC4899)" }
     ];
     if (st.grade === 5) {
       doors.push({ id:"g5_subjects", icon:"📗", title:"Grade 5 Subjects Track", sub:"Standard G5 Maths, Environment, Sinhala, English & Islam", col:"linear-gradient(135deg,#0F766E,#14B8A6)" });
@@ -1019,9 +1020,9 @@ function renderDoorStage(root){
   else if (d === "stories") renderStoriesDoor(root);
   else if (d === "weak_clinic") renderWeakClinic(root);
   else if (d === "mistake_sheet") renderMistakeReviewSheet(root);
-  else if (d === "sports_hub") renderSportsHub(root);
-  else if (d === "vocab_bank") renderVocabMemoryBank(root);
-  else if (d === "good_deeds_jar") renderGoodDeedsJar(root);
+  else if (d === "sports_academy") renderSportsAcademy(root);
+  else if (d === "visual_vocab") renderVisualVocabBank(root);
+  else if (d === "deeds_jar") renderGoodDeedsJar(root);
   else if (d === "g5_subjects") renderSyllabusHub(root, "subjects");
   else if (d === "g5_scholarship") renderSyllabusHub(root, "scholarship");
   else if (d.indexOf("game_") === 0) renderSingleGame(root, d.slice(5));
@@ -1905,7 +1906,7 @@ function renderTrophiesDoor(root){
 }
 
 // =========================================================================
-// 17. TRIPLE I FORCE v8.2 MODULES (100% ENGLISH ONLY, CALM PASTEL, REAL PHOTOS)
+// 17. TRIPLE I FORCE v8.1 MODULES (100% ENGLISH ONLY, CALM PASTEL, REAL PHOTOS)
 // =========================================================================
 
 // --- A. SPOKEN ENGLISH CLASSROOM BOOKLETS (ACTION VERBS + REAL PHOTOS) ---
@@ -2205,7 +2206,7 @@ function renderAdminDoor(root){
   const s = state.settings;
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar("⚙️ Master Admin v8.2", `<button class="opt-btn active" onclick="copyWeeklySummary()">📋 Copy Weekly Summary</button>`)}
+      ${studentBar("⚙️ Master Admin v8.1", `<button class="opt-btn active" onclick="copyWeeklySummary()">📋 Copy Weekly Summary</button>`)}
       <div class="admin-grid">
         <div class="setup-card">
           <h3>📊 Per-Student Analytics, Missions, PINs &amp; Time Limits</h3>
@@ -2270,7 +2271,7 @@ function renderAdminDoor(root){
 }
 
 window.copyWeeklySummary = function(){
-  const lines = ["AIIA FORCE v8.2 — Weekly Family Progress Summary (" + todayStr() + ")"];
+  const lines = ["AIIA FORCE v8.1 — Weekly Family Progress Summary (" + todayStr() + ")"];
   state.students.forEach(st => {
     const acc = st.total ? Math.round((st.correct/st.total)*100) : 0;
     lines.push("• " + st.name + " (G" + st.grade + "): " + st.xp + " XP | " + acc + "% acc (" + st.correct + "/" + st.total + ") | Streak " + st.streak + " | Clinic " + st.mistakes.length + " | Weakest: " + getWeakestTopic(st));
@@ -2364,7 +2365,7 @@ window.addEventListener("load", () => {
 
 
 // =========================================================================
-// v8.2 ENGINE 1: DRIVE BOOKS & TERM 1 / TERM 2 / TERM 3 SYLLABUS TRACKER
+// v8.1 ENGINE 1: DRIVE BOOKS & TERM 1 / TERM 2 / TERM 3 SYLLABUS TRACKER
 // + WEEKLY CHECK-IN + PREVIOUS-WEEK REVISION & NEXT-WEEK PREVIEW
 // =========================================================================
 let sylTermFilter = 0; // 0 = All Terms, 1, 2, 3
@@ -2562,7 +2563,7 @@ window.toggleSylUnit = function(uid){
 };
 
 // =========================================================================
-// v8.2 ENGINE 2: PRINTABLE MISTAKE REVIEW SHEET (BILINGUAL EN + SI)
+// v8.1 ENGINE 2: PRINTABLE MISTAKE REVIEW SHEET (BILINGUAL EN + SI)
 // =========================================================================
 function renderMistakeReviewSheet(root){
   const st = state.students[activeUserIdx] || state.students[0];
@@ -2609,290 +2610,339 @@ function renderMistakeReviewSheet(root){
 
 
 // =========================================================================
-// v8.2 ENGINE 1: SPORTS LEARNING MODULE (CRICKET, FOOTBALL, RUGBY)
+// v8.2 ENGINE 1: SPORTS LEARNING ACADEMY (RUGBY, FOOTBALL, CRICKET)
 // =========================================================================
-let activeSportId = "cricket";
+let activeSportTab = 0;
 
-function renderSportsHub(root){
-  const sports = window.AIIA_CONTENT.sports || [];
-  const sp = sports.find(x => x.id === activeSportId) || sports[0];
+function renderSportsAcademy(root){
+  const sports = window.AIIA_CONTENT.sportsAcademy || [];
+  const sp = sports[activeSportTab] || sports[0];
   if (!sp) return;
   const imgSrc = getPhotoSrc(sp.photo);
+  const showSi = state.settings.bilingualSinhala;
 
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar("🏏 Sports Learning — Rules & Tactics", `<button class="btn-launch" style="margin:0;padding:8px 14px;font-size:.82rem" onclick="startQuickTopicPractice('Sports & PE', 'Sports Rules & PE Quiz')">🎯 Sports Quiz</button>`)}
+      ${studentBar("🏆 Sports Learning Academy", `<button class="btn-launch" style="margin:0;padding:8px 14px;font-size:.82rem" onclick="startQuickTopicPractice('Sports Academy', 'Sports Academy Quiz')">🎯 Sports Quiz</button>`)}
       <div class="setup-body">
         <div class="seg-row" style="margin-bottom:14px">
-          ${sports.map(s => `<button class="opt-btn ${s.id===sp.id?'active':''}" onclick="pickSportTab('${s.id}')">${s.icon} ${escapeHtml(s.name)}</button>`).join("")}
+          ${sports.map((s, idx) => `<button class="opt-btn ${idx===activeSportTab?'active':''}" onclick="switchSportTab(${idx})">${s.icon} ${escapeHtml(s.name)}</button>`).join("")}
         </div>
 
         <div class="setup-card" style="padding:0;overflow:hidden">
-          <div class="sport-hero-wrap">
-            <img src="${imgSrc}" alt="${escapeHtml(sp.name)}" class="sport-hero-img">
-            <div class="sport-hero-grad">
-              <div style="font-size:1.45rem;font-weight:900">${sp.icon} ${escapeHtml(sp.name)} <span style="font-weight:600;opacity:.9">(${escapeHtml(sp.siName)})</span></div>
-              <div style="font-size:.92rem;opacity:.95;margin-top:4px">${escapeHtml(sp.tagline)}</div>
-              ${state.settings.bilingualSinhala ? `<div class="si-badge" style="margin-top:6px;display:inline-block">${escapeHtml(sp.siTagline)}</div>` : ""}
+          <div class="sport-hero" style="background-image:linear-gradient(180deg,rgba(7,11,20,.15),rgba(7,11,20,.88)),url('${imgSrc}')">
+            <div class="sport-hero-txt">
+              <span class="pill-info">${sp.icon} Official Rules &amp; Skills</span>
+              <h2 style="margin:8px 0 4px">${escapeHtml(sp.name)}</h2>
+              <p style="margin:0;opacity:.92">${makeTappableText(sp.tagline)}</p>
+              ${showSi ? `<div class="si-badge" style="margin-top:6px;display:inline-block">${escapeHtml(sp.taglineSi)}</div>` : ""}
             </div>
           </div>
-          <div style="padding:16px">
+
+          <div style="padding:18px">
+            <h3 style="margin:0 0 10px">⚡ Essential Match Facts</h3>
             <div class="sport-facts-grid">
-              ${(sp.keyFacts || []).map(f => `
+              ${(sp.facts || []).map(f => `
                 <div class="sport-fact-box">
-                  <div class="muted" style="font-size:.76rem;text-transform:uppercase">${escapeHtml(f.label)}</div>
-                  <div style="font-weight:800;font-size:.98rem;margin-top:2px">${escapeHtml(f.val)}</div>
-                  ${state.settings.bilingualSinhala ? `<div style="font-size:.78rem;color:#93C5FD;margin-top:2px">${escapeHtml(f.si)}</div>` : ""}
+                  <div class="sf-lbl">${escapeHtml(f.label)}</div>
+                  <div class="sf-val">${makeTappableText(f.val)}</div>
                 </div>
               `).join("")}
             </div>
-          </div>
-        </div>
 
-        <div class="setup-card">
-          <h3 style="margin:0 0 12px">📘 Core Rules & Sri Lanka School PE</h3>
-          ${(sp.rules || []).map(r => `
-            <div class="sport-rule-item">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                <strong style="font-size:1rem;color:#FCD34D">${escapeHtml(r.title)}</strong>
-                <button class="opt-btn" style="padding:4px 10px;font-size:.78rem" onclick="speakText('${escapeJs(r.title + '. ' + r.en)}')">🔊 Listen</button>
-              </div>
-              <p style="margin:6px 0;line-height:1.5;font-size:.93rem">${makeTappableText(r.en)}</p>
-              ${state.settings.bilingualSinhala ? `<div class="si-badge" style="display:block;font-size:.86rem">${escapeHtml(r.si)}</div>` : ""}
-            </div>
-          `).join("")}
-        </div>
-
-        <div class="setup-card">
-          <h3 style="margin:0 0 12px">🗣️ Bilingual ${escapeHtml(sp.name)} Glossary</h3>
-          <div class="syl-unit-list">
-            ${(sp.glossary || []).map(g => `
-              <div class="syl-unit-card">
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <strong style="font-size:1.05rem;color:#38BDF8">${escapeHtml(g.w)}</strong>
-                  <button class="opt-btn" style="padding:4px 9px;font-size:.78rem" onclick="speakText('${escapeJs(g.w + '. ' + g.en)}')">🔊</button>
+            <h3 style="margin:18px 0 10px">🏃 Key Player Positions</h3>
+            <div class="syl-unit-list">
+              ${(sp.positions || []).map(p => `
+                <div class="syl-unit-card">
+                  <div style="font-weight:800;color:#38BDF8;margin-bottom:4px">${escapeHtml(p.name)}</div>
+                  <div style="font-size:.9rem;line-height:1.45">${makeTappableText(p.en)}</div>
+                  ${showSi ? `<div class="si-badge" style="margin-top:6px;display:block;font-size:.84rem">${escapeHtml(p.si)}</div>` : ""}
                 </div>
-                <p style="margin:6px 0;font-size:.9rem">${makeTappableText(g.en)}</p>
-                ${state.settings.bilingualSinhala ? `<div class="si-badge" style="font-size:.84rem">${escapeHtml(g.si)}</div>` : ""}
-              </div>
-            `).join("")}
+              `).join("")}
+            </div>
+
+            <h3 style="margin:18px 0 10px">📘 Rules &amp; Terminology (Tap Any Word!)</h3>
+            <div class="syl-unit-list">
+              ${(sp.keyTerms || []).map(k => `
+                <div class="syl-unit-card">
+                  <div style="font-weight:800;color:#FCD34D;margin-bottom:4px">${escapeHtml(k.term)}</div>
+                  <div style="font-size:.9rem;line-height:1.45">${makeTappableText(k.en)}</div>
+                  ${showSi ? `<div class="si-badge" style="margin-top:6px;display:block;font-size:.84rem">${escapeHtml(k.si)}</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+
+            <button class="btn-launch full-w" style="margin-top:18px" onclick="startQuickTopicPractice('Sports Academy', '${escapeJs(sp.name)} Quiz Challenge')">🎯 Test Your ${escapeHtml(sp.name)} Knowledge →</button>
           </div>
-          <button class="btn-launch full-w" style="margin-top:14px" onclick="startQuickTopicPractice('Sports & PE', 'Sports Rules & PE Quiz')">🏆 Test Yourself: Sports Rules Quiz →</button>
         </div>
       </div>
     </div>
   `;
 }
-window.pickSportTab = function(id){ playSfx("tap"); activeSportId = id; renderSportsHub(document.getElementById("appRoot")); };
+
+window.switchSportTab = function(idx){ playSfx("tap"); activeSportTab = idx; renderSportsAcademy(document.getElementById("appRoot")); };
 
 // =========================================================================
-// v8.2 ENGINE 2: VISUAL VOCABULARY MEMORY BANK (3-BOX SPACED REPETITION)
+// v8.2 ENGINE 2: GRADE 5 & 7 VISUAL VOCABULARY MEMORY BANK (SPACED REVIEW)
 // =========================================================================
-let vocabBoxTab = 0; // 0 = All, 1 = Box 1 (New), 2 = Box 2 (Learning), 3 = Box 3 (Mastered)
-let vocabCatFilter = "ALL";
-let vocabFlipped = {};
+let vvFilter = "all"; // all | due | mastered | saved
+let vvReviewMode = false;
+let vvReviewList = [];
+let vvReviewIdx = 0;
+let vvFlipped = false;
 
-function getVocabEntriesForStudent(st){
-  const seed = (window.AIIA_CONTENT.vocabSeed || []).slice();
-  const dict = window.AIIA_CONTENT.dict || {};
-  const existingSet = new Set(seed.map(x => x.w.toLowerCase()));
-  (st.savedWords || []).forEach(sw => {
-    const key = String(sw).toLowerCase();
-    if (!existingSet.has(key)) {
-      const d = dict[key];
-      seed.unshift({
-        w: sw,
-        grade: st.grade,
-        cat: "Saved Word",
-        en: d ? (d.en || "Saved from Tap-to-Learn") : "Saved from Tap-to-Learn",
-        si: d ? (d.si || "") : "",
-        ex: "Practice this word in your daily reading!"
-      });
-      existingSet.add(key);
-    }
-  });
-  return seed;
-}
-
-function renderVocabMemoryBank(root){
+function renderVisualVocabBank(root){
   const st = state.students[activeUserIdx] || state.students[0];
-  if (!st.vocabBoxes) st.vocabBoxes = {};
-  const allWords = getVocabEntriesForStudent(st);
-  const getBox = (w) => st.vocabBoxes[w.toLowerCase()] || 1;
+  if (!st.vocabMastery) st.vocabMastery = {};
+  const allBank = (window.AIIA_CONTENT.visualVocab || []).filter(v => v.grade === st.grade || v.grade === 0);
+  const showSi = state.settings.bilingualSinhala;
 
-  const c1 = allWords.filter(x => getBox(x.w) === 1).length;
-  const c2 = allWords.filter(x => getBox(x.w) === 2).length;
-  const c3 = allWords.filter(x => getBox(x.w) === 3).length;
+  if (vvReviewMode && vvReviewList.length > 0) {
+    const cur = vvReviewList[vvReviewIdx] || vvReviewList[0];
+    const imgSrc = getPhotoSrc(cur.photo);
+    root.innerHTML = `
+      <div class="fs-stage">
+        ${studentBar("🎴 Spaced Vocab Review", `<span class="pill-info">${vvReviewIdx+1} / ${vvReviewList.length}</span><button class="opt-btn" style="padding:6px 10px" onclick="exitVvReview()">Exit Review</button>`)}
+        <div class="setup-body">
+          <div class="setup-card" style="max-width:560px;margin:0 auto;text-align:center">
+            <img src="${imgSrc}" alt="${escapeHtml(cur.word)}" class="vv-rev-img">
+            <h2 style="margin:14px 0 6px;font-size:1.8rem">${escapeHtml(cur.word)}</h2>
+            <button class="opt-btn" onclick="speakText('${escapeJs(cur.word)}', 0.85)">🔊 Pronounce</button>
+            ${!vvFlipped ? `
+              <p class="muted" style="margin:18px 0">Try to remember the meaning in English &amp; Sinhala, then tap Reveal!</p>
+              <button class="btn-launch full-w" onclick="flipVvCard()">👀 Reveal Meaning</button>
+            ` : `
+              <div class="vv-reveal-box">
+                <p style="margin:0 0 8px;font-size:1rem"><strong>EN:</strong> ${escapeHtml(cur.en)}</p>
+                ${showSi ? `<div class="si-badge" style="display:block;margin-bottom:8px">${escapeHtml(cur.si)}</div>` : ""}
+                <p class="muted" style="margin:0;font-style:italic">"${escapeHtml(cur.ex)}"</p>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:14px">
+                <button class="opt-btn" style="flex:1;padding:12px" onclick="rateVvCard('${cur.id}', false)">🔁 Practice Again</button>
+                <button class="btn-launch" style="flex:1;margin:0;padding:12px" onclick="rateVvCard('${cur.id}', true)">✅ Got It! (+10 XP)</button>
+              </div>
+            `}
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
 
-  const cats = ["ALL"].concat(Array.from(new Set(allWords.map(x => x.cat))));
-  const filtered = allWords.filter(x => {
-    const b = getBox(x.w);
-    if (vocabBoxTab > 0 && b !== vocabBoxTab) return false;
-    if (vocabCatFilter !== "ALL" && x.cat !== vocabCatFilter) return false;
-    return true;
-  });
+  const masteredCnt = allBank.filter(v => (st.vocabMastery[v.id] || 0) >= 2).length;
+  const dueList = allBank.filter(v => (st.vocabMastery[v.id] || 0) < 2);
+  let shown = allBank;
+  if (vvFilter === "due") shown = dueList;
+  else if (vvFilter === "mastered") shown = allBank.filter(v => (st.vocabMastery[v.id] || 0) >= 2);
 
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar("🧠 Visual Vocabulary Memory Bank", `<span class="pill-info">✅ ${c3}/${allWords.length} Mastered</span>`)}
+      ${studentBar("🧠 Visual Vocab Memory Bank — Grade " + st.grade, `<span class="pill-info">${masteredCnt}/${allBank.length} Mastered</span>`)}
       <div class="setup-body">
         <div class="setup-card">
-          <h3 style="margin:0 0 8px">📦 3-Box Spaced Repetition Mastery</h3>
-          <p class="muted" style="margin:0 0 12px;font-size:.88rem">Tap a card to reveal its Sinhala & English meaning, listen aloud, then promote it from <strong>New</strong> → <strong>Learning</strong> → <strong>Mastered</strong>.</p>
-          <div class="seg-row" style="margin-bottom:10px">
-            <button class="opt-btn ${vocabBoxTab===0?'active':''}" onclick="setVocabBox(0)">All (${allWords.length})</button>
-            <button class="opt-btn ${vocabBoxTab===1?'active':''}" onclick="setVocabBox(1)">🌱 Box 1: New (${c1})</button>
-            <button class="opt-btn ${vocabBoxTab===2?'active':''}" onclick="setVocabBox(2)">🔥 Box 2: Learning (${c2})</button>
-            <button class="opt-btn ${vocabBoxTab===3?'active':''}" onclick="setVocabBox(3)">🏆 Box 3: Mastered (${c3})</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h3 style="margin:0">Real-Photo Bilingual Memory Cards</h3>
+              <p class="muted" style="margin:4px 0 0;font-size:.86rem">${dueList.length} cards ready for spaced review • Tap any card to hear pronunciation</p>
+            </div>
+            <button class="btn-launch" style="margin:0;padding:10px 16px;font-size:.88rem" onclick="startVvReview()">🎴 Review Due Cards (${dueList.length || allBank.length})</button>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            ${cats.map(c => `<button class="opt-btn ${vocabCatFilter===c?'active':''}" style="padding:6px 10px;font-size:.78rem" onclick="setVocabCat('${escapeJs(c)}')">${escapeHtml(c)}</button>`).join("")}
+          <div class="seg-row" style="margin-top:12px">
+            <button class="opt-btn ${vvFilter==='all'?'active':''}" onclick="setVvFilter('all')">All (${allBank.length})</button>
+            <button class="opt-btn ${vvFilter==='due'?'active':''}" onclick="setVvFilter('due')">Due (${dueList.length})</button>
+            <button class="opt-btn ${vvFilter==='mastered'?'active':''}" onclick="setVvFilter('mastered')">Mastered (${masteredCnt})</button>
+            <button class="opt-btn ${vvFilter==='saved'?'active':''}" onclick="setVvFilter('saved')">My Saved (${(st.savedWords||[]).length})</button>
           </div>
         </div>
 
-        <div class="syl-unit-list">
-          ${filtered.map(item => {
-            const key = item.w.toLowerCase();
-            const box = getBox(item.w);
-            const flipped = !!vocabFlipped[key];
-            return `
-              <div class="vocab-mem-card ${box===3?'vm-mastered':(box===2?'vm-learning':'')}">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                  <span class="pill-info">${escapeHtml(item.cat)} • G${item.grade}</span>
-                  <span class="vm-box-pill">Box ${box}/3</span>
-                </div>
-                <div class="vm-word-row" onclick="toggleVocabFlip('${escapeJs(key)}')">
-                  <h3 style="margin:10px 0 4px;font-size:1.3rem">${escapeHtml(item.w)}</h3>
-                  <div class="muted" style="font-size:.78rem">${flipped ? 'Tap to hide ▲' : 'Tap to reveal meaning ▼'}</div>
-                </div>
-                <div style="display:flex;gap:6px;margin-top:8px">
-                  <button class="opt-btn" style="flex:1;padding:7px" onclick="speakText('${escapeJs(item.w + '. ' + item.en)}')">🔊 Pronounce</button>
-                </div>
-                ${flipped ? `
-                  <div class="vm-reveal">
-                    <p style="margin:8px 0 6px;font-size:.92rem;line-height:1.45">${escapeHtml(item.en)}</p>
-                    ${state.settings.bilingualSinhala && item.si ? `<div class="si-badge" style="display:block;font-size:.85rem;margin-bottom:6px">${escapeHtml(item.si)}</div>` : ""}
-                    <div class="muted" style="font-size:.82rem;font-style:italic">"${escapeHtml(item.ex)}"</div>
-                  </div>
-                ` : ""}
-                <div style="display:flex;gap:6px;margin-top:10px">
-                  <button class="opt-btn" style="flex:1;padding:7px;font-size:.8rem" onclick="moveVocabBox('${escapeJs(key)}', 1)">🔁 Needs Review</button>
-                  <button class="btn-launch" style="flex:1;margin:0;padding:7px;font-size:.8rem" onclick="moveVocabBox('${escapeJs(key)}', ${Math.min(3, box + 1)})">${box===3 ? '✅ Mastered!' : '⬆️ Promote Box'}</button>
-                </div>
+        ${vvFilter === "saved" ? `
+          <div class="setup-card">
+            <h3 style="margin:0 0 10px">⭐ Words You Saved from Stories &amp; Syllabus</h3>
+            ${(st.savedWords && st.savedWords.length) ? `
+              <div class="syl-unit-list">
+                ${st.savedWords.map(w => {
+                  const d = (window.AIIA_CONTENT.dict || {})[w.toLowerCase()] || {};
+                  return `
+                    <div class="syl-unit-card">
+                      <div style="display:flex;justify-content:space-between;align-items:center">
+                        <strong style="font-size:1.05rem">${escapeHtml(w)}</strong>
+                        <button class="opt-btn" style="padding:4px 9px;font-size:.78rem" onclick="speakText('${escapeJs(w)}', 0.85)">🔊</button>
+                      </div>
+                      ${d.en ? `<p style="margin:6px 0 4px;font-size:.88rem">${escapeHtml(d.en)}</p>` : ""}
+                      ${showSi && d.si ? `<div class="si-badge" style="display:block;font-size:.84rem">${escapeHtml(d.si)}</div>` : ""}
+                    </div>
+                  `;
+                }).join("")}
               </div>
-            `;
-          }).join("") || `<div class="setup-card"><p class="muted" style="margin:0">No words in this box yet — switch tabs above!</p></div>`}
-        </div>
+            ` : `<p class="muted">Tap any word while reading Stories or Syllabus units and press ⭐ Save to build your personal word bank!</p>`}
+          </div>
+        ` : `
+          <div class="vv-grid">
+            ${shown.map(v => {
+              const lvl = st.vocabMastery[v.id] || 0;
+              const badge = lvl >= 2 ? "🌟 Mastered" : (lvl === 1 ? "📈 Learning" : "🆕 New");
+              return `
+                <div class="vv-card ${lvl>=2?'vv-mastered':''}">
+                  <img src="${getPhotoSrc(v.photo)}" alt="${escapeHtml(v.word)}" class="vv-thumb" loading="lazy">
+                  <div class="vv-body">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                      <h4 style="margin:0;font-size:1.1rem">${escapeHtml(v.word)}</h4>
+                      <span class="pill-info" style="font-size:.72rem">${badge}</span>
+                    </div>
+                    <p style="margin:6px 0;font-size:.88rem;line-height:1.45">${escapeHtml(v.en)}</p>
+                    ${showSi ? `<div class="si-badge" style="display:block;font-size:.84rem;margin-bottom:6px">${escapeHtml(v.si)}</div>` : ""}
+                    <p class="muted" style="margin:0 0 10px;font-size:.82rem;font-style:italic">"${escapeHtml(v.ex)}"</p>
+                    <div style="display:flex;gap:6px">
+                      <button class="opt-btn" style="flex:1;padding:7px" onclick="speakText('${escapeJs(v.word)}. ${escapeJs(v.ex)}', 0.85)">🔊 Hear</button>
+                      <button class="opt-btn ${lvl>=2?'active':''}" style="flex:1;padding:7px" onclick="cycleVvMastery('${v.id}')">${lvl>=2?'✅ Mastered':'Mark Learned'}</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `}
       </div>
     </div>
   `;
 }
 
-window.setVocabBox = function(b){ playSfx("tap"); vocabBoxTab = b; renderVocabMemoryBank(document.getElementById("appRoot")); };
-window.setVocabCat = function(c){ playSfx("tap"); vocabCatFilter = c; renderVocabMemoryBank(document.getElementById("appRoot")); };
-window.toggleVocabFlip = function(k){ playSfx("tap"); vocabFlipped[k] = !vocabFlipped[k]; renderVocabMemoryBank(document.getElementById("appRoot")); };
-window.moveVocabBox = function(k, targetBox){
+window.setVvFilter = function(f){ playSfx("tap"); vvFilter = f; renderVisualVocabBank(document.getElementById("appRoot")); };
+window.startVvReview = function(){
+  const st = state.students[activeUserIdx] || state.students[0];
+  const allBank = (window.AIIA_CONTENT.visualVocab || []).filter(v => v.grade === st.grade || v.grade === 0);
+  const due = allBank.filter(v => ((st.vocabMastery || {})[v.id] || 0) < 2);
+  vvReviewList = due.length ? due.slice() : allBank.slice();
+  shuffleArr(vvReviewList);
+  vvReviewIdx = 0; vvFlipped = false; vvReviewMode = true;
+  renderVisualVocabBank(document.getElementById("appRoot"));
+};
+window.exitVvReview = function(){ vvReviewMode = false; renderVisualVocabBank(document.getElementById("appRoot")); };
+window.flipVvCard = function(){ playSfx("tap"); vvFlipped = true; renderVisualVocabBank(document.getElementById("appRoot")); };
+window.rateVvCard = function(vid, ok){
+  const st = state.students[activeUserIdx];
+  if (st) {
+    if (!st.vocabMastery) st.vocabMastery = {};
+    if (ok) { st.vocabMastery[vid] = Math.min(2, (st.vocabMastery[vid] || 0) + 1); st.xp += 10; playSfx("ok"); }
+    else { st.vocabMastery[vid] = 0; playSfx("tap"); }
+    st.updatedAt = Date.now();
+    saveState();
+    enqueueSync("vocab_mastery", { vid, level: st.vocabMastery[vid] });
+  }
+  vvReviewIdx++;
+  vvFlipped = false;
+  if (vvReviewIdx >= vvReviewList.length) {
+    vvReviewMode = false;
+    playSfx("win");
+    launchConfetti(false);
+    showToast("🌟 Visual Vocab Review Complete!");
+  }
+  renderVisualVocabBank(document.getElementById("appRoot"));
+};
+window.cycleVvMastery = function(vid){
   const st = state.students[activeUserIdx];
   if (!st) return;
-  if (!st.vocabBoxes) st.vocabBoxes = {};
-  st.vocabBoxes[k] = targetBox;
-  if (targetBox === 3) { st.xp += 10; playSfx("win"); showToast("🏆 Word Mastered (+10 XP)!"); }
-  else { playSfx("tap"); }
+  if (!st.vocabMastery) st.vocabMastery = {};
+  const cur = st.vocabMastery[vid] || 0;
+  st.vocabMastery[vid] = cur >= 2 ? 0 : 2;
+  if (st.vocabMastery[vid] === 2) { st.xp += 10; playSfx("ok"); showToast("🌟 Word Mastered (+10 XP)!"); }
+  else playSfx("tap");
   st.updatedAt = Date.now();
   saveState();
-  renderVocabMemoryBank(document.getElementById("appRoot"));
+  renderVisualVocabBank(document.getElementById("appRoot"));
 };
 
 // =========================================================================
-// v8.2 ENGINE 3: ISLAMIC GOOD DEEDS REFLECTION JAR (SHAFI'I MUHASABAH)
+// v8.2 ENGINE 3: ISLAMIC GOOD DEEDS REFLECTION JAR (SHAFI'I ADAB)
 // =========================================================================
 function renderGoodDeedsJar(root){
   const st = state.students[activeUserIdx] || state.students[0];
   if (!Array.isArray(st.goodDeeds)) st.goodDeeds = [];
-  const deedsMenu = window.AIIA_CONTENT.goodDeeds || [];
-  const td = todayStr();
-  const todayCnt = st.goodDeeds.filter(d => d.date === td).length;
-  const totalCnt = st.goodDeeds.length;
-  const starsToShow = st.goodDeeds.slice(-30);
+  const presets = window.AIIA_CONTENT.goodDeedPresets || [];
+  const showSi = state.settings.bilingualSinhala;
+  const starColors = ["#FBBF24","#34D399","#38BDF8","#F472B6","#A78BFA","#FB923C"];
+  const starCount = Math.min(st.goodDeeds.length, 42);
+  const todayCnt = st.goodDeeds.filter(d => d.date === todayStr()).length;
 
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar("✨ Good Deeds Reflection Jar", `<span class="pill-info">🌟 ${totalCnt} Total Stars</span>`)}
+      ${studentBar("🫙 Islamic Good Deeds Reflection Jar", `<span class="pill-info">✨ ${st.goodDeeds.length} Stars Total</span>`)}
       <div class="setup-body">
-        <div class="setup-card jar-hero-card">
-          <div class="jar-visual-col">
+
+        <div class="jar-layout">
+          <div class="setup-card jar-visual-card">
             <div class="jar-lid"></div>
             <div class="jar-glass">
-              <div class="jar-stars-wrap">
-                ${starsToShow.map(d => `<span class="jar-gem" title="${escapeHtml(d.label)}">${d.icon || '⭐'}</span>`).join("") || `<div class="muted" style="text-align:center;padding:24px 8px;font-size:.85rem">Tap a good deed to drop your first golden star into the jar!</div>`}
-              </div>
-              <div class="jar-count-badge">${totalCnt} Deeds Logged • ${todayCnt} Today</div>
+              ${starCount === 0 ? `<div class="muted" style="text-align:center;padding:30px 10px;font-size:.9rem">Tap a good deed to drop your first glowing star into the jar!</div>` :
+                Array.from({length: starCount}).map((_, i) => `<span class="jar-star" style="color:${starColors[i % starColors.length]};animation-delay:${(i%6)*0.25}s">★</span>`).join("")}
+            </div>
+            <div style="text-align:center;margin-top:12px">
+              <div style="font-size:1.25rem;font-weight:800;color:#FCD34D">${st.goodDeeds.length} Good Deeds Logged</div>
+              <div class="muted" style="font-size:.86rem">${todayCnt} added today • Mashallah, keep shining!</div>
             </div>
           </div>
-          <div class="jar-actions-col">
-            <h3 style="margin:0 0 6px">🌙 Daily Muhasabah & Shafi'i Adab</h3>
-            <p class="muted" style="margin:0 0 12px;font-size:.88rem">Prophet Muhammad (ﷺ) taught that the most beloved deeds to Allah are those done consistently, even if small. Log today's good deeds and fill your jar!</p>
-            <div class="deeds-btn-grid">
-              ${deedsMenu.map(d => `
-                <button class="deed-log-btn" onclick="logGoodDeed('${escapeJs(d.id)}')">
-                  <span style="font-size:1.35rem">${d.icon}</span>
+
+          <div class="setup-card" style="margin-bottom:0">
+            <h3 style="margin:0 0 8px">🌟 Drop a Good Deed into Your Jar</h3>
+            <p class="muted" style="margin:0 0 12px;font-size:.86rem">"Indeed, good deeds wipe away misdeeds." — Tap a deed you completed sincerely today:</p>
+            <div class="deed-preset-grid">
+              ${presets.map(p => `
+                <button class="deed-btn" onclick="addGoodDeed('${escapeJs(p.icon)}', '${escapeJs(p.en)}')">
+                  <span style="font-size:1.35rem">${p.icon}</span>
                   <div>
-                    <div style="font-weight:700;font-size:.86rem">${escapeHtml(d.en)}</div>
-                    ${state.settings.bilingualSinhala ? `<div style="font-size:.76rem;color:#A7F3D0">${escapeHtml(d.si)}</div>` : ""}
+                    <div style="font-weight:700;font-size:.88rem">${escapeHtml(p.en)}</div>
+                    ${showSi ? `<div style="font-size:.76rem;opacity:.82;margin-top:2px">${escapeHtml(p.si)}</div>` : ""}
                   </div>
                 </button>
               `).join("")}
             </div>
-            <div style="display:flex;gap:8px;margin-top:12px">
-              <input id="customDeedInput" type="text" class="pin-text-input" placeholder="Write a personal reflection (e.g., Helped Mom clean up)..." style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(15,23,42,.7);color:#fff">
-              <button class="btn-launch" style="margin:0;padding:10px 16px" onclick="logCustomGoodDeed()">+ Add Star</button>
+
+            <div style="display:flex;gap:8px;margin-top:14px">
+              <input id="customDeedInp" class="text-inp" style="flex:1" placeholder="Write your own good deed or reflection today...">
+              <button class="btn-launch" style="margin:0;padding:10px 16px;font-size:.88rem" onclick="addCustomGoodDeed()">+ Add Star</button>
             </div>
           </div>
         </div>
 
-        <div class="setup-card">
-          <h4 style="margin:0 0 10px">📜 Recent Reflection Journal</h4>
-          ${st.goodDeeds.length ? st.goodDeeds.slice().reverse().slice(0, 12).map(g => `
-            <div class="syl-mini-row">
-              <div><span style="margin-right:6px">${g.icon || '🌟'}</span><strong>${escapeHtml(g.label)}</strong></div>
-              <span class="muted" style="font-size:.78rem">${escapeHtml(g.date)}</span>
+        <div class="setup-card" style="margin-top:14px">
+          <h3 style="margin:0 0 10px">📖 Recent Reflections Journal</h3>
+          ${st.goodDeeds.length === 0 ? `<p class="muted" style="margin:0">Your jar journal is ready for your first reflection!</p>` : `
+            <div class="deed-log-list">
+              ${st.goodDeeds.slice(0, 20).map(d => `
+                <div class="deed-log-row">
+                  <span>${escapeHtml(d.icon || "⭐")} <strong>${escapeHtml(d.text)}</strong></span>
+                  <span class="muted" style="font-size:.8rem;white-space:nowrap">${escapeHtml(d.date || "")}</span>
+                </div>
+              `).join("")}
             </div>
-          `).join("") : `<p class="muted" style="margin:0">Your Good Deeds Journal is ready for your first entry today, InshaAllah.</p>`}
+          `}
         </div>
+
       </div>
     </div>
   `;
 }
 
-window.logGoodDeed = function(id){
+window.addGoodDeed = function(icon, text){
   const st = state.students[activeUserIdx];
-  if (!st) return;
+  if (!st || !text) return;
   if (!Array.isArray(st.goodDeeds)) st.goodDeeds = [];
-  const item = (window.AIIA_CONTENT.goodDeeds || []).find(d => d.id === id);
-  if (!item) return;
-  st.goodDeeds.push({ id: item.id, icon: item.icon, label: item.en, date: todayStr(), ts: Date.now() });
+  const item = { id: "gd_" + Date.now() + "_" + Math.floor(Math.random()*999), icon: icon || "⭐", text: text, date: todayStr(), ts: Date.now() };
+  st.goodDeeds.unshift(item);
   st.xp += 10;
   st.updatedAt = Date.now();
+  saveState();
+  enqueueSync("good_deed", item);
   playSfx("win");
   launchConfetti(false);
-  showToast("✨ MashAllah! Good Deed added (+10 XP)");
-  saveState();
-  enqueueSync("good_deed", { label: item.en });
+  showToast("✨ Mashallah! Star dropped in your Good Deeds Jar (+10 XP)!");
   renderGoodDeedsJar(document.getElementById("appRoot"));
 };
 
-window.logCustomGoodDeed = function(){
-  const inp = document.getElementById("customDeedInput");
-  const txt = inp ? inp.value.trim() : "";
-  if (!txt) { showToast("Write a short good deed or reflection first!"); return; }
-  const st = state.students[activeUserIdx];
-  if (!st) return;
-  if (!Array.isArray(st.goodDeeds)) st.goodDeeds = [];
-  st.goodDeeds.push({ id: "custom", icon: "🌟", label: txt, date: todayStr(), ts: Date.now() });
-  st.xp += 10;
-  st.updatedAt = Date.now();
-  playSfx("win");
-  showToast("✨ Reflection saved to your Jar (+10 XP)!");
-  saveState();
-  renderGoodDeedsJar(document.getElementById("appRoot"));
+window.addCustomGoodDeed = function(){
+  const inp = document.getElementById("customDeedInp");
+  if (!inp) return;
+  const val = (inp.value || "").trim();
+  if (!val) { showToast("Write a short good deed first!"); return; }
+  window.addGoodDeed("🌟", val);
 };
