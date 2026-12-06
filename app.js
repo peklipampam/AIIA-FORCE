@@ -38,7 +38,7 @@ function haptic(ms){ try { if (navigator.vibrate) navigator.vibrate(ms || 12); }
 // =========================================================================
 // 2. STATE, INDEXEDDB + LOCALSTORAGE DUAL BACKUP & PER-STUDENT SEEN IDS
 // =========================================================================
-const STORAGE_KEY = "aiia_force_v8_state";
+const STORAGE_KEY = "aiia_force_v8_1_state";
 const IDB_NAME = "AIIA_FORCE_V8_DB";
 
 const DEFAULT_STUDENTS = [
@@ -63,7 +63,7 @@ function todayStr(){ return new Date().toISOString().slice(0,10); }
 
 function makeDefaultState(){
   return {
-    version: "8.0",
+    version: "8.1",
     students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
     adminPin: "1234",
     settings: {
@@ -89,7 +89,7 @@ function makeDefaultState(){
 function loadState(){
   const def = makeDefaultState();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("aiia_force_v7_state") || localStorage.getItem("aiia_force_v5_state");
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("aiia_force_v8_state") || localStorage.getItem("aiia_force_v7_state") || localStorage.getItem("aiia_force_v5_state");
     if (!raw) return def;
     const p = JSON.parse(raw);
     const merged = Object.assign({}, def, p);
@@ -99,6 +99,9 @@ function loadState(){
       return Object.assign({}, ds, old, {
         seenIds: Object.assign({}, ds.seenIds, old.seenIds || {}),
         duaDone: Object.assign({}, ds.duaDone, old.duaDone || {}),
+        completedUnits: Object.assign({}, ds.completedUnits || {}, old.completedUnits || {}),
+        lastCheckinDate: old.lastCheckinDate || "",
+        currentTerm: old.currentTerm || 1,
         dailyDates: Array.isArray(old.dailyDates) ? old.dailyDates : [],
         mistakes: Array.isArray(old.mistakes) ? old.mistakes : [],
         savedWords: Array.isArray(old.savedWords) ? old.savedWords : [],
@@ -554,6 +557,7 @@ function mergeCloudStudents(cloudList){
     if (!c) return local;
     const base = (c.updatedAt || 0) > (local.updatedAt || 0) ? Object.assign({}, local, c) : Object.assign({}, c, local);
     base.seenIds = Object.assign({}, local.seenIds || {}, c.seenIds || {});
+    base.completedUnits = Object.assign({}, local.completedUnits || {}, c.completedUnits || {});
     base.badges = Array.from(new Set((local.badges || []).concat(c.badges || [])));
     base.dailyDates = Array.from(new Set((local.dailyDates || []).concat(c.dailyDates || [])));
     base.duaDone = Object.assign({}, local.duaDone || {}, c.duaDone || {});
@@ -638,7 +642,7 @@ function renderThreeDoorGate(root){
         <div class="brand">
           <span class="brand-logo">⚡</span>
           <div>
-            <h1>AIIA FORCE <span class="ver">v8.0</span></h1>
+            <h1>AIIA FORCE <span class="ver">v8.1</span></h1>
             <p class="sub">Sri Lanka Bilingual Learning • Shafi'i Values • Offline PWA</p>
           </div>
         </div>
@@ -827,15 +831,17 @@ function renderModeHub(root){
   let title = "", doors = [];
   if (activeMode === "study") {
     title = "📚 Study Time — Grade " + st.grade;
+    const doneCnt = Object.keys(st.completedUnits || {}).length;
     doors = [
+      { id:"syllabus_hub", icon:"📅", title:"Term 1 / 2 / 3 Syllabus & Books", sub:doneCnt + " lessons completed • Drive Textbooks + Weekly Check-In", col:"linear-gradient(135deg,#1D4ED8,#3B82F6)" },
       { id:"daily_warmup", icon:"☀️", title:"Daily 5-Min Warm-Up", sub:"3 Bilingual Focus Words (EN+SI) + Streak Calendar", col:"linear-gradient(135deg,#0284C7,#38BDF8)" },
       { id:"shafii_hub", icon:"🕌", title:"Shafi'i Wudu, Salah & Duas", sub:"Verified 6-Fard Wudu • Step-by-Step Salah • Duas & 33x Tasbih", col:"linear-gradient(135deg,#065F46,#10B981)" },
       { id:"stories", icon:"📖", title:"Tap-to-Learn Stories", sub:"20 Graded Bilingual Stories • Tap Any Word (EN + SI)", col:"linear-gradient(135deg,#6D28D9,#8B5CF6)" },
-      { id:"weak_clinic", icon:"🩺", title:"Weak-Spot Clinic", sub:st.mistakes.length + " mistakes waiting • Adaptive Repair", col:"linear-gradient(135deg,#B45309,#F59E0B)" }
+      { id:"weak_clinic", icon:"🩺", title:"Weak-Spot Clinic", sub:st.mistakes.length + " mistakes waiting • Adaptive Repair & Print Sheet", col:"linear-gradient(135deg,#B45309,#F59E0B)" }
     ];
     if (st.grade === 5) {
-      doors.push({ id:"g5_subjects", icon:"📗", title:"Grade 5 Subjects Practice", sub:"Grade 5 Maths, English & Environment (Parisaraya)", col:"linear-gradient(135deg,#0F766E,#14B8A6)" });
-      doors.push({ id:"g5_scholarship", icon:"🏅", title:"Grade 5 Scholarship Prep", sub:"Dedicated Sri Lanka Scholarship IQ & Paper Practice", col:"linear-gradient(135deg,#B91C1C,#F97316)" });
+      doors.push({ id:"g5_subjects", icon:"📗", title:"Grade 5 Subjects Track", sub:"Standard G5 Maths, Environment, Sinhala, English & Islam", col:"linear-gradient(135deg,#0F766E,#14B8A6)" });
+      doors.push({ id:"g5_scholarship", icon:"🏅", title:"Grade 5 Scholarship Prep", sub:"Separate Sri Lanka Scholarship Paper I (IQ) & Paper II", col:"linear-gradient(135deg,#B91C1C,#F97316)" });
     }
   } else if (activeMode === "game") {
     title = "🎮 Game Time — 6 Single-Focus Doors";
@@ -852,6 +858,7 @@ function renderModeHub(root){
     doors = [
       { id:"exam_sim", icon:"⏱️", title:"Timed MCQ Exam Simulator", sub:"Grade " + st.grade + " Full & Subject-Focused Mock Papers", col:"linear-gradient(135deg,#1D4ED8,#3B82F6)" },
       { id:"written_papers", icon:"🖨️", title:"Download Written Exam Papers", sub:"Non-MCQ Structured Papers (Print / Save PDF + Drive)", col:"linear-gradient(135deg,#047857,#10B981)" },
+      { id:"mistake_sheet", icon:"📋", title:"Printable Mistake Review Sheet", sub:st.mistakes.length + " missed items ready • Bilingual EN + SI Print/PDF", col:"linear-gradient(135deg,#BE185D,#EC4899)" },
       { id:"trophies", icon:"🏆", title:"Trophies & Word Bank", sub:st.badges.length + "/8 Badges • " + st.savedWords.length + " Saved Bilingual Words", col:"linear-gradient(135deg,#B45309,#F59E0B)" }
     ];
   }
@@ -1000,12 +1007,14 @@ function renderTripleSubDoors(root){
 function renderDoorStage(root){
   clearActiveTimers();
   const d = currentDoor || "";
-  if (d === "daily_warmup") renderDailyWarmup(root);
+  if (d === "syllabus_hub") renderSyllabusHub(root, "all");
+  else if (d === "daily_warmup") renderDailyWarmup(root);
   else if (d === "shafii_hub") renderShafiiHub(root);
   else if (d === "stories") renderStoriesDoor(root);
   else if (d === "weak_clinic") renderWeakClinic(root);
-  else if (d === "g5_subjects") startQuickTopicPractice("G5 Environment & SL", "Grade 5 Subjects Practice");
-  else if (d === "g5_scholarship") startQuickTopicPractice("G5 Scholarship IQ", "Grade 5 Scholarship Prep");
+  else if (d === "mistake_sheet") renderMistakeReviewSheet(root);
+  else if (d === "g5_subjects") renderSyllabusHub(root, "subjects");
+  else if (d === "g5_scholarship") renderSyllabusHub(root, "scholarship");
   else if (d.indexOf("game_") === 0) renderSingleGame(root, d.slice(5));
   else if (d === "quiz_arena") renderQuizSetup(root);
   else if (d === "exam_sim") renderExamSetup(root);
@@ -1551,6 +1560,7 @@ window.submitExam = function(){
           <div class="review-list">
             ${missed.slice(0,15).map(it => `<div class="rev-item"><div>${makeTappableText(it.q[3])}</div><div style="color:#34D399">✅ ${makeTappableText(it.q[4][0])}</div>${it.q[5]?`<div class="muted">${makeTappableText(it.q[5])}</div>`:""}</div>`).join("") || "<p style='color:#34D399'>Perfect paper! Zero mistakes!</p>"}
           </div>
+          <button class="opt-btn active" style="width:100%;padding:12px;margin-bottom:10px" onclick="openDoor('mistake_sheet')">🖨️ Open Printable Mistake Review Sheet</button>
           <button class="btn-launch full-w" onclick="renderExamSetup(document.getElementById('appRoot'))">📝 Take Another Paper</button>
         </div>
       </div>
@@ -1648,7 +1658,7 @@ function renderWeakClinic(root){
 function drawClinic(root, st){
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar(clinicTitle, `<span class="pill-warn">${st.mistakes.length} in Clinic</span>`)}
+      ${studentBar(clinicTitle, `<span class="pill-warn">${st.mistakes.length} in Clinic</span><button class="opt-btn" style="padding:6px 10px;font-size:.78rem" onclick="openDoor('mistake_sheet')">🖨️ Print Review</button>`)}
       <div class="setup-body">
         <div class="setup-card">
           <span class="pill-info">${clinicQ[2]} • Grade ${st.grade}</span>
@@ -1886,7 +1896,7 @@ function renderTrophiesDoor(root){
 }
 
 // =========================================================================
-// 17. TRIPLE I FORCE v8.0 MODULES (100% ENGLISH ONLY, CALM PASTEL, REAL PHOTOS)
+// 17. TRIPLE I FORCE v8.1 MODULES (100% ENGLISH ONLY, CALM PASTEL, REAL PHOTOS)
 // =========================================================================
 
 // --- A. SPOKEN ENGLISH CLASSROOM BOOKLETS (ACTION VERBS + REAL PHOTOS) ---
@@ -2186,7 +2196,7 @@ function renderAdminDoor(root){
   const s = state.settings;
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar("⚙️ Master Admin v8.0", `<button class="opt-btn active" onclick="copyWeeklySummary()">📋 Copy Weekly Summary</button>`)}
+      ${studentBar("⚙️ Master Admin v8.1", `<button class="opt-btn active" onclick="copyWeeklySummary()">📋 Copy Weekly Summary</button>`)}
       <div class="admin-grid">
         <div class="setup-card">
           <h3>📊 Per-Student Analytics, Missions, PINs &amp; Time Limits</h3>
@@ -2251,7 +2261,7 @@ function renderAdminDoor(root){
 }
 
 window.copyWeeklySummary = function(){
-  const lines = ["AIIA FORCE v8.0 — Weekly Family Progress Summary (" + todayStr() + ")"];
+  const lines = ["AIIA FORCE v8.1 — Weekly Family Progress Summary (" + todayStr() + ")"];
   state.students.forEach(st => {
     const acc = st.total ? Math.round((st.correct/st.total)*100) : 0;
     lines.push("• " + st.name + " (G" + st.grade + "): " + st.xp + " XP | " + acc + "% acc (" + st.correct + "/" + st.total + ") | Streak " + st.streak + " | Clinic " + st.mistakes.length + " | Weakest: " + getWeakestTopic(st));
@@ -2342,3 +2352,248 @@ window.addEventListener("load", () => {
   pullCloudSync(false);
 });
 })();
+
+
+// =========================================================================
+// v8.1 ENGINE 1: DRIVE BOOKS & TERM 1 / TERM 2 / TERM 3 SYLLABUS TRACKER
+// + WEEKLY CHECK-IN + PREVIOUS-WEEK REVISION & NEXT-WEEK PREVIEW
+// =========================================================================
+let sylTermFilter = 0; // 0 = All Terms, 1, 2, 3
+let sylSubjFilter = "ALL";
+let sylTrackFilter = "all"; // all | subjects | scholarship
+let sylManualOpen = false;
+
+function getStudentSyllabusSubjects(grade, track){
+  const gData = (window.AIIA_CONTENT.syllabus || {})[String(grade)];
+  if (!gData) return [];
+  let subs = gData.subjects || [];
+  if (grade === 5 && track === "subjects") subs = subs.filter(s => s.track === "subjects");
+  else if (grade === 5 && track === "scholarship") subs = subs.filter(s => s.track === "scholarship");
+  return subs;
+}
+
+function getFlattenedUnits(subs){
+  const list = [];
+  subs.forEach(s => {
+    (s.units || []).forEach(u => list.push({ subj: s, unit: u }));
+  });
+  return list;
+}
+
+function renderSyllabusHub(root, track){
+  if (track) sylTrackFilter = track;
+  const st = state.students[activeUserIdx] || state.students[0];
+  if (!st.completedUnits) st.completedUnits = {};
+  const subs = getStudentSyllabusSubjects(st.grade, sylTrackFilter);
+  const allFlat = getFlattenedUnits(subs);
+  const doneItems = allFlat.filter(x => !!st.completedUnits[x.unit.id]);
+  const pendingItems = allFlat.filter(x => !st.completedUnits[x.unit.id]);
+  const pct = allFlat.length ? Math.round((doneItems.length / allFlat.length) * 100) : 0;
+
+  const recentDone = doneItems.slice().sort((a,b) => (st.completedUnits[b.unit.id] || 0) - (st.completedUnits[a.unit.id] || 0)).slice(0, 3);
+  const nextUp = pendingItems.slice(0, 3);
+  const promptUnit = nextUp[0] || null;
+
+  const visibleSubs = subs.filter(s => sylSubjFilter === "ALL" || s.id === sylSubjFilter);
+  const titleLabel = st.grade === 5
+    ? (sylTrackFilter === "scholarship" ? "🏅 Grade 5 Scholarship Prep (Term 1–3)" : (sylTrackFilter === "subjects" ? "📗 Grade 5 Subjects (Term 1–3)" : "📅 Grade 5 Syllabus & Drive Books"))
+    : "📅 Grade 7 Official NIE Syllabus (Term 1–3)";
+
+  root.innerHTML = `
+    <div class="fs-stage">
+      ${studentBar(titleLabel, `<span class="pill-info">${doneItems.length}/${allFlat.length} Done (${pct}%)</span>`)}
+      <div class="setup-body">
+
+        <div class="setup-card syl-checkin-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h3 style="margin:0">🗓️ Weekly School Progress Check-In</h3>
+              <p class="muted" style="margin:4px 0 0;font-size:.86rem">${st.lastCheckinDate ? ("Last check-in: " + st.lastCheckinDate) : "Keep AIIA FORCE synced with what you finished at school!"}</p>
+            </div>
+            <button class="opt-btn ${sylManualOpen?'active':''}" onclick="toggleSylManual()">📋 ${sylManualOpen ? 'Close Manual Entry' : 'Manual Progress Entry'}</button>
+          </div>
+          <div class="syl-prog-bar"><div class="syl-prog-fill" style="width:${pct}%"></div></div>
+          ${promptUnit ? `
+            <div class="syl-prompt-box">
+              <div style="font-weight:800;font-size:.98rem">Did you finish <em>${escapeHtml(promptUnit.subj.name)} — ${escapeHtml(promptUnit.unit.title)}</em> (Term ${promptUnit.unit.term}) at school?</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                <button class="btn-launch" style="margin:0;padding:10px 16px;font-size:.88rem" onclick="markSylUnit('${promptUnit.unit.id}', true)">✅ Yes, Completed!</button>
+                <button class="opt-btn" onclick="snoozeSylCheckin()">📖 Still Studying</button>
+                <button class="opt-btn" onclick="startQuickTopicPractice('${escapeJs(promptUnit.unit.topic)}', '${escapeJs(promptUnit.unit.title)}')">🎯 Practice Now</button>
+              </div>
+            </div>
+          ` : `<div class="fb-ok" style="margin-top:10px">🎉 Amazing! Every unit in this track is marked complete!</div>`}
+
+          ${sylManualOpen ? `
+            <div class="syl-manual-box">
+              <div style="font-weight:800;margin-bottom:8px">Tap lessons you already completed at school:</div>
+              <div class="syl-manual-grid">
+                ${allFlat.map(x => {
+                  const isDone = !!st.completedUnits[x.unit.id];
+                  return `<button class="syl-chk-chip ${isDone?'done':''}" onclick="toggleSylUnit('${x.unit.id}')">${isDone?'✅':'⬜'} T${x.unit.term} • ${escapeHtml(x.subj.name)}: ${escapeHtml(x.unit.title)}</button>`;
+                }).join("")}
+              </div>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="syl-split-2">
+          <div class="setup-card" style="margin-bottom:0">
+            <h4 style="margin:0 0 8px;color:#FCD34D">🔁 Previous Week Revision</h4>
+            ${recentDone.length ? recentDone.map(x => `
+              <div class="syl-mini-row">
+                <div>
+                  <div style="font-weight:800;font-size:.9rem">${x.subj.icon} ${escapeHtml(x.unit.title)}</div>
+                  <div class="muted" style="font-size:.78rem">${escapeHtml(x.subj.name)} • Term ${x.unit.term}</div>
+                </div>
+                <button class="opt-btn" style="padding:6px 10px;font-size:.78rem" onclick="startQuickTopicPractice('${escapeJs(x.unit.topic)}', 'Revision: ${escapeJs(x.unit.title)}')">Revise →</button>
+              </div>
+            `).join("") : `<p class="muted" style="font-size:.85rem;margin:0">Mark your first completed school lesson above to unlock automatic revision cards here.</p>`}
+          </div>
+          <div class="setup-card" style="margin-bottom:0">
+            <h4 style="margin:0 0 8px;color:#38BDF8">🔭 Next Week Preview</h4>
+            ${nextUp.length ? nextUp.map(x => `
+              <div class="syl-mini-row">
+                <div>
+                  <div style="font-weight:800;font-size:.9rem">${x.subj.icon} ${escapeHtml(x.unit.title)}</div>
+                  <div class="muted" style="font-size:.78rem">${escapeHtml(x.subj.name)} • Term ${x.unit.term}</div>
+                </div>
+                <a class="opt-btn" style="padding:6px 10px;font-size:.78rem;text-decoration:none" href="${x.subj.tbUrl}" target="_blank" rel="noopener">📘 Book ↗</a>
+              </div>
+            `).join("") : `<p class="muted" style="font-size:.85rem;margin:0">All upcoming units are complete!</p>`}
+          </div>
+        </div>
+
+        <div class="setup-card" style="margin-top:14px">
+          <div class="seg-row" style="margin-bottom:10px">
+            ${[0,1,2,3].map(t => `<button class="opt-btn ${sylTermFilter===t?'active':''}" onclick="setSylTerm(${t})">${t===0?'All Terms':'Term '+t}</button>`).join("")}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="opt-btn ${sylSubjFilter==='ALL'?'active':''}" onclick="setSylSubj('ALL')">All Subjects</button>
+            ${subs.map(s => `<button class="opt-btn ${sylSubjFilter===s.id?'active':''}" onclick="setSylSubj('${s.id}')">${s.icon} ${escapeHtml(s.name)}</button>`).join("")}
+          </div>
+        </div>
+
+        ${visibleSubs.map(s => {
+          const units = (s.units || []).filter(u => sylTermFilter === 0 || u.term === sylTermFilter);
+          if (!units.length) return "";
+          return `
+            <div class="setup-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+                <h3 style="margin:0">${s.icon} ${escapeHtml(s.name)}</h3>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a class="opt-btn" style="padding:6px 10px;font-size:.78rem;text-decoration:none" href="${s.tbUrl}" target="_blank" rel="noopener">📘 Textbook (Drive) ↗</a>
+                  <a class="opt-btn" style="padding:6px 10px;font-size:.78rem;text-decoration:none" href="${s.tgUrl}" target="_blank" rel="noopener">📗 Teacher's Guide ↗</a>
+                </div>
+              </div>
+              <div class="syl-unit-list">
+                ${units.map(u => {
+                  const isDone = !!st.completedUnits[u.id];
+                  return `
+                    <div class="syl-unit-card ${isDone?'unit-done':''}">
+                      <div class="syl-u-top">
+                        <span class="pill-info">Term ${u.term}</span>
+                        <button class="syl-done-btn ${isDone?'done':''}" onclick="toggleSylUnit('${u.id}')">${isDone?'✅ Completed':'⬜ Mark Done'}</button>
+                      </div>
+                      <h4 style="margin:8px 0 6px;font-size:1.02rem">${escapeHtml(u.title)}</h4>
+                      <p style="margin:0 0 6px;line-height:1.5;font-size:.92rem">${makeTappableText(u.en)}</p>
+                      ${state.settings.bilingualSinhala ? `<p class="si-badge" style="margin:0 0 8px;display:block;font-size:.88rem">${escapeHtml(u.si)}</p>` : ""}
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:8px">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                          ${(u.vocab || []).map(v => `<span class="vocab-chip">${makeTappableText(v)}</span>`).join("")}
+                        </div>
+                        <button class="opt-btn active" style="padding:6px 12px;font-size:.82rem" onclick="startQuickTopicPractice('${escapeJs(u.topic)}', '${escapeJs(u.title)}')">🎯 Practice Quiz</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}
+
+      </div>
+    </div>
+  `;
+}
+
+window.setSylTerm = function(t){ playSfx("tap"); sylTermFilter = t; renderSyllabusHub(document.getElementById("appRoot")); };
+window.setSylSubj = function(id){ playSfx("tap"); sylSubjFilter = id; renderSyllabusHub(document.getElementById("appRoot")); };
+window.toggleSylManual = function(){ playSfx("tap"); sylManualOpen = !sylManualOpen; renderSyllabusHub(document.getElementById("appRoot")); };
+window.snoozeSylCheckin = function(){
+  const st = state.students[activeUserIdx];
+  if (st) { st.lastCheckinDate = todayStr(); saveState(); }
+  showToast("Got it! Keep studying — check in again anytime.");
+  renderSyllabusHub(document.getElementById("appRoot"));
+};
+window.markSylUnit = function(uid, val){
+  const st = state.students[activeUserIdx];
+  if (!st) return;
+  if (!st.completedUnits) st.completedUnits = {};
+  if (val) {
+    st.completedUnits[uid] = Date.now();
+    st.xp += 15;
+    st.lastCheckinDate = todayStr();
+    playSfx("win");
+    showToast("✅ Lesson marked complete (+15 XP)!");
+  } else {
+    delete st.completedUnits[uid];
+    playSfx("tap");
+  }
+  st.updatedAt = Date.now();
+  saveState();
+  enqueueSync("syllabus_unit", { uid, done: !!val });
+  renderSyllabusHub(document.getElementById("appRoot"));
+};
+window.toggleSylUnit = function(uid){
+  const st = state.students[activeUserIdx];
+  if (!st) return;
+  const cur = !!(st.completedUnits && st.completedUnits[uid]);
+  window.markSylUnit(uid, !cur);
+};
+
+// =========================================================================
+// v8.1 ENGINE 2: PRINTABLE MISTAKE REVIEW SHEET (BILINGUAL EN + SI)
+// =========================================================================
+function renderMistakeReviewSheet(root){
+  const st = state.students[activeUserIdx] || state.students[0];
+  const allQs = getAllQuestions();
+  const idSet = new Set(st.mistakes || []);
+  const missedQs = allQs.filter(q => idSet.has(q[0]));
+
+  root.innerHTML = `
+    <div class="fs-stage">
+      <div class="no-print">
+        ${studentBar("📋 Printable Mistake Review Sheet", `<button class="btn-launch" style="margin:0;padding:8px 14px;font-size:.85rem" onclick="window.print()">🖨️ Print / Save PDF</button>`)}
+      </div>
+      <div class="setup-body">
+        <div class="print-sheet-card">
+          <div class="ps-head">
+            <div>
+              <h2 style="margin:0;color:#0F172A">AIIA FORCE — Mistake Review Sheet</h2>
+              <div style="color:#475569;font-size:.9rem;margin-top:4px">Student: <strong>${escapeHtml(st.name)}</strong> • Grade ${st.grade} • Date: ${todayStr()} • Total to Review: ${missedQs.length}</div>
+            </div>
+            <button class="opt-btn no-print" style="background:#0F172A;color:#fff" onclick="window.print()">🖨️ Print / PDF</button>
+          </div>
+          ${missedQs.length === 0 ? `
+            <div style="padding:24px;text-align:center;color:#065F46;background:#ECFDF5;border-radius:14px;margin-top:16px">
+              <h3 style="margin:0 0 6px">🌟 Zero Unresolved Mistakes!</h3>
+              <p style="margin:0">Whenever ${escapeHtml(st.name)} misses a question in Quiz Arena or Exam Simulator, it will automatically appear here with full bilingual explanations ready to print.</p>
+            </div>
+          ` : `
+            <div class="ps-list">
+              ${missedQs.map((q, idx) => `
+                <div class="ps-item">
+                  <div class="ps-qnum">Q${idx+1} • ${escapeHtml(q[2])} (Grade ${q[1] || st.grade})</div>
+                  <div class="ps-stem">${makeTappableText(q[3])}</div>
+                  <div class="ps-ans">✅ Correct Answer: <strong>${escapeHtml(q[4][0])}</strong></div>
+                  ${q[5] ? `<div class="ps-tip">💡 Explanation: ${makeTappableText(q[5])}</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+}
