@@ -1,0 +1,134 @@
+{
+  "pack_id": "g7_english_t1",
+  "version": "1.0.0",
+  "grade": 7,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "English Language",
+  "icon": "📘",
+  "term": 1,
+  "source_pdf_extracted_locally": true,
+  "diagrams": [
+    {
+      "path": "./diagrams/g7_eng_quantifiers.webp",
+      "kb": 12.6,
+      "pdf_page": 12
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "g7e_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "Unit 01: What You See",
+      "en_summary": "Use opposites, prepositions of place, imperative instructions, and descriptive observation sentences.",
+      "si_summary": "ඒකක 01: විරුද්ධ පද, ස්ථානීය නිපාත සහ උපදෙස් ලිවීම.",
+      "textbook_excerpt": "UNIT 01\nWhat You See\nACTIVITY 01\na) cold fast\nMatch the opposite words.\nb) soft old\nc) young hard\nd) slow hot\ne) small happy\nf) sad big\nACTIVITY 02\nA B O V E S Q H M W Y A\nCircle the opposites of the words given in the next page.\nE B N C W M D E J N F C\nA M B D L B R A P Q Z T\nS U W Q W P Y V W R L I\nY T L O O S E Y E G M V\nS H F C J V N V A C B E\nP R E S E N T M K P I F\nD N L R M K G U L B T K\nW E M S O F T N J R T ",
+      "diagram": "./diagrams/g7_eng_quantifiers.webp",
+      "vocab": [
+        "Opposite (විරුද්ධ පදය)",
+        "Instruction (උපදෙස)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes 'Unit 01: What You See'?",
+        "o": [
+          "Use opposites, prepositions of place, imperative instructions, and descriptive observation sent",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain 'Unit 01: What You See' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් 'Unit 01: What You See' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for Unit 01: What You See in your physical notebook.",
+        "model_answer": "Use opposites, prepositions of place, imperative instructions, and descriptive observation sentences."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where 'Unit 01: What You See' shows up at home or school.",
+        "parent_key": "Use opposites, prepositions of place, imperative instructions, and descriptive observation sentences."
+      }
+    },
+    {
+      "unit_id": "g7e_02",
+      "unit_num": 2,
+      "term": 1,
+      "title": "Unit 02: Friends Indeed",
+      "en_summary": "Introduce friends, use polite modals (should/should not), adjectives, and personal descriptions.",
+      "si_summary": "ඒකක 02: මිතුරන් හඳුන්වා දීම, ආචාරශීලී යෙදුම් සහ නාම විශේෂණ.",
+      "textbook_excerpt": "near timid\ntight sweet\nbelow lazy dry\nlight\nstrong\nwet absent hard\nACTIVITY 03\nWrite instructions to the following picture clues for the water gravity\nmagic.\n...................................................................................................................\n...................................................................................................................\n..............................",
+      "diagram": null,
+      "vocab": [
+        "Polite modal",
+        "Adjective (නාම විශේෂණය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes 'Unit 02: Friends Indeed'?",
+        "o": [
+          "Introduce friends, use polite modals (should/should not), adjectives, and personal descriptions",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain 'Unit 02: Friends Indeed' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් 'Unit 02: Friends Indeed' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for Unit 02: Friends Indeed in your physical notebook.",
+        "model_answer": "Introduce friends, use polite modals (should/should not), adjectives, and personal descriptions."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where 'Unit 02: Friends Indeed' shows up at home or school.",
+        "parent_key": "Introduce friends, use polite modals (should/should not), adjectives, and personal descriptions."
+      }
+    },
+    {
+      "unit_id": "g7e_03",
+      "unit_num": 3,
+      "term": 1,
+      "title": "Unit 03: Pleasure & Unit 04: A Busy Day",
+      "en_summary": "Talk about hobbies, daily timetables, simple present tense, and time expressions.",
+      "si_summary": "ඒකක 03–04: විනෝදාංශ, දෛනික කාලසටහන් සහ සාමාන්‍ය වර්තමාන කාලය.",
+      "textbook_excerpt": "ACTIVITY 04\na) A vesak lantern\nWrite the steps of making any one of the following.\nb) A kite\nc) A doll\nd) Any Origami object\ne) Any other thing known to you\n...................................................................................................................\n...................................................................................................................\n...............................",
+      "diagram": null,
+      "vocab": [
+        "Hobby (විනෝදාංශය)",
+        "Simple Present"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes 'Unit 03: Pleasure & Unit 04: A Busy Day'?",
+        "o": [
+          "Talk about hobbies, daily timetables, simple present tense, and time expressions.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain 'Unit 03: Pleasure & Unit 04: A Busy Day' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් 'Unit 03: Pleasure & Unit 04: A Busy Day' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for Unit 03: Pleasure & Unit 04: A Busy Day in your physical notebook.",
+        "model_answer": "Talk about hobbies, daily timetables, simple present tense, and time expressions."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where 'Unit 03: Pleasure & Unit 04: A Busy Day' shows up at home or school.",
+        "parent_key": "Talk about hobbies, daily timetables, simple present tense, and time expressions."
+      }
+    }
+  ]
+}

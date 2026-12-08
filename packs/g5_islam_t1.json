@@ -1,0 +1,52 @@
+{
+  "pack_id": "g5_islam_t1",
+  "version": "1.0.0",
+  "grade": 5,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "Islam (Grade 5)",
+  "icon": "🕌",
+  "term": 1,
+  "source_pdf_extracted_locally": false,
+  "diagrams": [],
+  "units": [
+    {
+      "unit_id": "g5i_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. Pillars of Iman & Islam",
+      "en_summary": "Master the 6 Articles of Faith (Iman) and 5 Pillars of Islam with love and understanding.",
+      "si_summary": "ඊමානයේ අංග 6 සහ ඉස්ලාමයේ කුළුණු 5 නිවැරදිව අවබෝධ කරගැනීම.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Iman (විශ්වාසය)",
+        "Tawhid (ඒකදේවවාදය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '1. Pillars of Iman & Islam'?",
+        "o": [
+          "Master the 6 Articles of Faith (Iman) and 5 Pillars of Islam with love and understanding.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. Pillars of Iman & Islam' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. Pillars of Iman & Islam' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. Pillars of Iman & Islam in your physical notebook.",
+        "model_answer": "Master the 6 Articles of Faith (Iman) and 5 Pillars of Islam with love and understanding."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. Pillars of Iman & Islam' shows up at home or school.",
+        "parent_key": "Master the 6 Articles of Faith (Iman) and 5 Pillars of Islam with love and understanding."
+      }
+    }
+  ]
+}

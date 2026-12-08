@@ -1,0 +1,356 @@
+{
+  "pack_id": "g7_maths_t1",
+  "version": "1.0.0",
+  "grade": 7,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "Mathematics",
+  "icon": "📐",
+  "term": 1,
+  "source_pdf_extracted_locally": false,
+  "diagrams": [],
+  "units": [
+    {
+      "unit_id": "g7m_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. Bilateral Symmetry",
+      "en_summary": "Identify plane figures that fold into two identical halves and count axes of symmetry.",
+      "si_summary": "ද්විපාර්ශ්වික සමමිතිය: සමමිතික තල රූප හඳුනාගැනීම සහ සමමිතික අක්ෂ ඇඳීම.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Symmetry (සමමිතිය)",
+        "Axis of symmetry (සමමිතික අක්ෂය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '1. Bilateral Symmetry'?",
+        "o": [
+          "Identify plane figures that fold into two identical halves and count axes of symmetry.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. Bilateral Symmetry' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. Bilateral Symmetry' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. Bilateral Symmetry in your physical notebook.",
+        "model_answer": "Identify plane figures that fold into two identical halves and count axes of symmetry."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. Bilateral Symmetry' shows up at home or school.",
+        "parent_key": "Identify plane figures that fold into two identical halves and count axes of symmetry."
+      }
+    },
+    {
+      "unit_id": "g7m_02",
+      "unit_num": 2,
+      "term": 1,
+      "title": "2. Sets",
+      "en_summary": "Group well-defined elements into sets using curly braces and Venn diagrams.",
+      "si_summary": "කුලක: පැහැදිලිව නිර්වචනය කළ අවයව කුලක ලෙස ලිවීම සහ වෙන් රූපසටහන්.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Set (කුලකය)",
+        "Element (අවයවය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '2. Sets'?",
+        "o": [
+          "Group well-defined elements into sets using curly braces and Venn diagrams.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '2. Sets' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '2. Sets' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 2. Sets in your physical notebook.",
+        "model_answer": "Group well-defined elements into sets using curly braces and Venn diagrams."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '2. Sets' shows up at home or school.",
+        "parent_key": "Group well-defined elements into sets using curly braces and Venn diagrams."
+      }
+    },
+    {
+      "unit_id": "g7m_03",
+      "unit_num": 3,
+      "term": 1,
+      "title": "3. Operations on Whole Numbers",
+      "en_summary": "Apply BODMAS order of operations to multi-step whole number expressions.",
+      "si_summary": "පූර්ණ සංඛ්‍යා මත ගණිත කර්ම: BODMAS පිළිවෙළට ගැටළු විසඳීම.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "BODMAS (කර්ම පිළිවෙළ)",
+        "Quotient (ලබ්ධිය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '3. Operations on Whole Numbers'?",
+        "o": [
+          "Apply BODMAS order of operations to multi-step whole number expressions.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '3. Operations on Whole Numbers' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '3. Operations on Whole Numbers' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 3. Operations on Whole Numbers in your physical notebook.",
+        "model_answer": "Apply BODMAS order of operations to multi-step whole number expressions."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '3. Operations on Whole Numbers' shows up at home or school.",
+        "parent_key": "Apply BODMAS order of operations to multi-step whole number expressions."
+      }
+    },
+    {
+      "unit_id": "g7m_04",
+      "unit_num": 4,
+      "term": 1,
+      "title": "4. Factors and Multiples",
+      "en_summary": "Find prime factors, HCF (Highest Common Factor), and LCM (Lowest Common Multiple).",
+      "si_summary": "සාධක හා ගුණාකාර: ප්‍රථමක සාධක, මහා පොදු සාධකය (HCF) සහ කුඩා පොදු ගුණාකාරය (LCM).",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Prime factor (ප්‍රථමක සාධකය)",
+        "HCF & LCM"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '4. Factors and Multiples'?",
+        "o": [
+          "Find prime factors, HCF (Highest Common Factor), and LCM (Lowest Common Multiple).",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '4. Factors and Multiples' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '4. Factors and Multiples' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 4. Factors and Multiples in your physical notebook.",
+        "model_answer": "Find prime factors, HCF (Highest Common Factor), and LCM (Lowest Common Multiple)."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '4. Factors and Multiples' shows up at home or school.",
+        "parent_key": "Find prime factors, HCF (Highest Common Factor), and LCM (Lowest Common Multiple)."
+      }
+    },
+    {
+      "unit_id": "g7m_05",
+      "unit_num": 5,
+      "term": 1,
+      "title": "5. Indices",
+      "en_summary": "Express repeated multiplication in index form (base and power) and simplify products.",
+      "si_summary": "දර්ශක: නැවත නැවත ගුණ කිරීම දර්ශක ආකාරයෙන් (පාදය සහ දර්ශකය) ලිවීම.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Base (පාදය)",
+        "Index / Power (දර්ශකය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '5. Indices'?",
+        "o": [
+          "Express repeated multiplication in index form (base and power) and simplify products.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '5. Indices' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '5. Indices' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 5. Indices in your physical notebook.",
+        "model_answer": "Express repeated multiplication in index form (base and power) and simplify products."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '5. Indices' shows up at home or school.",
+        "parent_key": "Express repeated multiplication in index form (base and power) and simplify products."
+      }
+    },
+    {
+      "unit_id": "g7m_06",
+      "unit_num": 6,
+      "term": 1,
+      "title": "6. Time",
+      "en_summary": "Convert between 12-hour and 24-hour clocks, calculate durations, and understand time zones.",
+      "si_summary": "කාලය: පැය 12 හා පැය 24 ඔරලෝසු, කාල අන්තර සහ කාල කලාප ගණනය කිරීම.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "24-hour clock",
+        "Duration (කාල අන්තරය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '6. Time'?",
+        "o": [
+          "Convert between 12-hour and 24-hour clocks, calculate durations, and understand time zones.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '6. Time' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '6. Time' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 6. Time in your physical notebook.",
+        "model_answer": "Convert between 12-hour and 24-hour clocks, calculate durations, and understand time zones."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '6. Time' shows up at home or school.",
+        "parent_key": "Convert between 12-hour and 24-hour clocks, calculate durations, and understand time zones."
+      }
+    },
+    {
+      "unit_id": "g7m_07",
+      "unit_num": 7,
+      "term": 1,
+      "title": "7. Parallel Straight Lines",
+      "en_summary": "Identify parallel lines, draw them with set squares, and recognize equal spacing.",
+      "si_summary": "සමාන්තර සරල රේඛා: කට්ටල චතුරස්‍ර භාවිතයෙන් සමාන්තර රේඛා ඇඳීම.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Parallel (සමාන්තර)",
+        "Perpendicular (ලම්බක)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '7. Parallel Straight Lines'?",
+        "o": [
+          "Identify parallel lines, draw them with set squares, and recognize equal spacing.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '7. Parallel Straight Lines' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '7. Parallel Straight Lines' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 7. Parallel Straight Lines in your physical notebook.",
+        "model_answer": "Identify parallel lines, draw them with set squares, and recognize equal spacing."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '7. Parallel Straight Lines' shows up at home or school.",
+        "parent_key": "Identify parallel lines, draw them with set squares, and recognize equal spacing."
+      }
+    },
+    {
+      "unit_id": "g7m_08",
+      "unit_num": 8,
+      "term": 1,
+      "title": "8. Directed Numbers",
+      "en_summary": "Add and subtract positive and negative integers using a number line.",
+      "si_summary": "දිශානත සංඛ්‍යා: සංඛ්‍යා රේඛාව භාවිතයෙන් ධන හා සෘණ පූර්ණ සංඛ්‍යා එකතු කිරීම හා අඩු කිරීම.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Integer (පූර්ණ සංඛ්‍යාව)",
+        "Negative (සෘණ)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '8. Directed Numbers'?",
+        "o": [
+          "Add and subtract positive and negative integers using a number line.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '8. Directed Numbers' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '8. Directed Numbers' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 8. Directed Numbers in your physical notebook.",
+        "model_answer": "Add and subtract positive and negative integers using a number line."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '8. Directed Numbers' shows up at home or school.",
+        "parent_key": "Add and subtract positive and negative integers using a number line."
+      }
+    },
+    {
+      "unit_id": "g7m_09",
+      "unit_num": 9,
+      "term": 1,
+      "title": "9. Angles",
+      "en_summary": "Measure, classify (acute, right, obtuse, straight, reflex), and draw angles with a protractor.",
+      "si_summary": "කෝණ: කෝණමානයෙන් කෝණ මැනීම, වර්ගීකරණය (සුළු, සෘජු, මහා, සරල, පරාවර්ත) සහ ඇඳීම.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Protractor (කෝණමානය)",
+        "Reflex angle (පරාවර්ත කෝණය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '9. Angles'?",
+        "o": [
+          "Measure, classify (acute, right, obtuse, straight, reflex), and draw angles with a protractor.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '9. Angles' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '9. Angles' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 9. Angles in your physical notebook.",
+        "model_answer": "Measure, classify (acute, right, obtuse, straight, reflex), and draw angles with a protractor."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '9. Angles' shows up at home or school.",
+        "parent_key": "Measure, classify (acute, right, obtuse, straight, reflex), and draw angles with a protractor."
+      }
+    }
+  ]
+}

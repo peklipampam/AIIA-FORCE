@@ -1,0 +1,90 @@
+{
+  "pack_id": "g5_era_t1",
+  "version": "1.0.0",
+  "grade": 5,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "Environment (Parisaraya)",
+  "icon": "🌿",
+  "term": 1,
+  "source_pdf_extracted_locally": false,
+  "diagrams": [],
+  "units": [
+    {
+      "unit_id": "g5e_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. Plants, Animals & Our Environment",
+      "en_summary": "Classify local Sri Lankan plants, flowering habits, food chains, and animal habitats.",
+      "si_summary": "ශාක, සතුන් සහ අපේ පරිසරය: ආහාර දාම, සත්ත්ව වාසස්ථාන සහ පරිසර සංරක්ෂණය.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Habitat (වාසස්ථානය)",
+        "Food chain (ආහාර දාමය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '1. Plants, Animals & Our Environment'?",
+        "o": [
+          "Classify local Sri Lankan plants, flowering habits, food chains, and animal habitats.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. Plants, Animals & Our Environment' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. Plants, Animals & Our Environment' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. Plants, Animals & Our Environment in your physical notebook.",
+        "model_answer": "Classify local Sri Lankan plants, flowering habits, food chains, and animal habitats."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. Plants, Animals & Our Environment' shows up at home or school.",
+        "parent_key": "Classify local Sri Lankan plants, flowering habits, food chains, and animal habitats."
+      }
+    },
+    {
+      "unit_id": "g5e_02",
+      "unit_num": 2,
+      "term": 1,
+      "title": "2. Water, Weather & Safe Health",
+      "en_summary": "Explain the water cycle, clean drinking water, monsoon seasons, and preventing dengue/diseases.",
+      "si_summary": "ජල චක්‍රය, කාලගුණය, පිරිසිදු පානීය ජලය සහ රෝග වළක්වා ගැනීම.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Water cycle (ජල චක්‍රය)",
+        "Hygiene (පිරිසිදුකම)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '2. Water, Weather & Safe Health'?",
+        "o": [
+          "Explain the water cycle, clean drinking water, monsoon seasons, and preventing dengue/diseases.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '2. Water, Weather & Safe Health' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '2. Water, Weather & Safe Health' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 2. Water, Weather & Safe Health in your physical notebook.",
+        "model_answer": "Explain the water cycle, clean drinking water, monsoon seasons, and preventing dengue/diseases."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '2. Water, Weather & Safe Health' shows up at home or school.",
+        "parent_key": "Explain the water cycle, clean drinking water, monsoon seasons, and preventing dengue/diseases."
+      }
+    }
+  ]
+}

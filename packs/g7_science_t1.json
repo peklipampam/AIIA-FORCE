@@ -1,0 +1,166 @@
+{
+  "pack_id": "g7_science_t1",
+  "version": "1.0.0",
+  "grade": 7,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "Science",
+  "icon": "🔬",
+  "term": 1,
+  "source_pdf_extracted_locally": false,
+  "diagrams": [],
+  "units": [
+    {
+      "unit_id": "g7s_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. Plant Diversity",
+      "en_summary": "Compare flowering and non-flowering plants, monocot vs. dicot features, and parts of a dicot flower.",
+      "si_summary": "ශාක විවිධත්වය: සපුෂ්ප/අපුෂ්ප ශාක, ඒකබීජපත්‍රී හා ද්විබීජපත්‍රී ශාක, පුෂ්පයක කොටස්.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Monocot (ඒකබීජපත්‍රී)",
+        "Dicot (ද්විබීජපත්‍රී)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '1. Plant Diversity'?",
+        "o": [
+          "Compare flowering and non-flowering plants, monocot vs. dicot features, and parts of a dicot fl",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. Plant Diversity' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. Plant Diversity' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. Plant Diversity in your physical notebook.",
+        "model_answer": "Compare flowering and non-flowering plants, monocot vs. dicot features, and parts of a dicot flower."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. Plant Diversity' shows up at home or school.",
+        "parent_key": "Compare flowering and non-flowering plants, monocot vs. dicot features, and parts of a dicot flower."
+      }
+    },
+    {
+      "unit_id": "g7s_02",
+      "unit_num": 2,
+      "term": 1,
+      "title": "2. Static Electricity",
+      "en_summary": "Generate positive and negative charges by rubbing, observe attraction/repulsion, and study capacitors.",
+      "si_summary": "ස්ථිති විද්‍යුතය: ඝර්ෂණයෙන් ආරෝපණ ජනනය, ආකර්ෂණය/විකර්ෂණය සහ ධාරිත්‍රක.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Static charge (ස්ථිති ආරෝපණය)",
+        "Capacitor (ධාරිත්‍රකය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '2. Static Electricity'?",
+        "o": [
+          "Generate positive and negative charges by rubbing, observe attraction/repulsion, and study capa",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '2. Static Electricity' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '2. Static Electricity' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 2. Static Electricity in your physical notebook.",
+        "model_answer": "Generate positive and negative charges by rubbing, observe attraction/repulsion, and study capacitors."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '2. Static Electricity' shows up at home or school.",
+        "parent_key": "Generate positive and negative charges by rubbing, observe attraction/repulsion, and study capacitors."
+      }
+    },
+    {
+      "unit_id": "g7s_03",
+      "unit_num": 3,
+      "term": 1,
+      "title": "3. Generation of Electricity",
+      "en_summary": "Explain chemical cells, electromagnetic induction in dynamos, solar cells, and AC vs. DC current.",
+      "si_summary": "විදුලිය නිපදවීම: රසායනික කෝෂ, ඩයිනමෝව, සූර්ය කෝෂ සහ AC/DC ධාරා.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Dynamo (ඩයිනමෝව)",
+        "Electromagnetic induction"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '3. Generation of Electricity'?",
+        "o": [
+          "Explain chemical cells, electromagnetic induction in dynamos, solar cells, and AC vs. DC curren",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '3. Generation of Electricity' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '3. Generation of Electricity' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 3. Generation of Electricity in your physical notebook.",
+        "model_answer": "Explain chemical cells, electromagnetic induction in dynamos, solar cells, and AC vs. DC current."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '3. Generation of Electricity' shows up at home or school.",
+        "parent_key": "Explain chemical cells, electromagnetic induction in dynamos, solar cells, and AC vs. DC current."
+      }
+    },
+    {
+      "unit_id": "g7s_04",
+      "unit_num": 4,
+      "term": 1,
+      "title": "4. Functions of Water",
+      "en_summary": "Demonstrate water's role as a universal solvent, a coolant, and a medium for biological life.",
+      "si_summary": "ජලයේ කෘත්‍යයන්: ද්‍රාවකයක්, සිසිලනකාරකයක් සහ ජීවයේ මාධ්‍යයක් ලෙස ජලය.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Solvent (ද්‍රාවකය)",
+        "Coolant (සිසිලනකාරකය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '4. Functions of Water'?",
+        "o": [
+          "Demonstrate water's role as a universal solvent, a coolant, and a medium for biological life.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '4. Functions of Water' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '4. Functions of Water' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 4. Functions of Water in your physical notebook.",
+        "model_answer": "Demonstrate water's role as a universal solvent, a coolant, and a medium for biological life."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '4. Functions of Water' shows up at home or school.",
+        "parent_key": "Demonstrate water's role as a universal solvent, a coolant, and a medium for biological life."
+      }
+    }
+  ]
+}

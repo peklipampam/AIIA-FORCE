@@ -1,0 +1,52 @@
+{
+  "pack_id": "g7_civic_t1",
+  "version": "1.0.0",
+  "grade": 7,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "Civic Education",
+  "icon": "🤝",
+  "term": 1,
+  "source_pdf_extracted_locally": false,
+  "diagrams": [],
+  "units": [
+    {
+      "unit_id": "g7c_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. Self-Realization, Leisure & Moral Life",
+      "en_summary": "Identify personal talents, use leisure constructively, practice good morals, and use data effectively.",
+      "si_summary": "ස්වයං අවබෝධය, විවේකය ඵලදායීව ගත කිරීම සහ සදාචාරවත් ජීවිතය.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Morals (සදාචාරය)",
+        "Self-realization (ස්වයං අවබෝධය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '1. Self-Realization, Leisure & Moral Life'?",
+        "o": [
+          "Identify personal talents, use leisure constructively, practice good morals, and use data effec",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. Self-Realization, Leisure & Moral Life' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. Self-Realization, Leisure & Moral Life' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. Self-Realization, Leisure & Moral Life in your physical notebook.",
+        "model_answer": "Identify personal talents, use leisure constructively, practice good morals, and use data effectively."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. Self-Realization, Leisure & Moral Life' shows up at home or school.",
+        "parent_key": "Identify personal talents, use leisure constructively, practice good morals, and use data effectively."
+      }
+    }
+  ]
+}

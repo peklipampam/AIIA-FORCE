@@ -1,0 +1,96 @@
+{
+  "pack_id": "g5_maths_t1",
+  "version": "1.0.0",
+  "grade": 5,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "Grade 5 Mathematics",
+  "icon": "🔢",
+  "term": 1,
+  "source_pdf_extracted_locally": true,
+  "diagrams": [
+    {
+      "path": "./diagrams/g5_math_worksheet1.webp",
+      "kb": 54.9,
+      "pdf_page": 1
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "g5m_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. Numbers up to 100,000 & Place Value",
+      "en_summary": "Read, write, expand, and compare 5-digit numbers in numerals and words.",
+      "si_summary": "100,000 දක්වා සංඛ්‍යා: ස්ථානීය අගය, විහිදුවා ලිවීම සහ සංඛ්‍යා සංසන්දනය.",
+      "textbook_excerpt": "5 ශ්‍රේණිය-ගණති ය\nකාර්ය පත්‍රිකා - වැඩ පොත\n(බස්නාහිර පළාත් අධ්‍යාපන දෙපාර්තමේන්තුව\nඥපැරණි නිර්දේශය: විෂය නිර්දේශයට අනුකූලව\nසකස් කළ (2018) මුල් පාඩම් ආවරණය වන\nකාර්යය පත්‍රිකා ප්‍රශ්න 90 කින් සමන්විතය=\nහසිත හෙට්ටිආරච්චි\n:ෘසචග ෂබ ීජසග භගෂගෑගරැධගඹගීගඛග*",
+      "diagram": "./diagrams/g5_math_worksheet1.webp",
+      "vocab": [
+        "Place value (ස්ථානීය අගය)",
+        "Ten-thousands (දසදහස්)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '1. Numbers up to 100,000 & Place Value'?",
+        "o": [
+          "Read, write, expand, and compare 5-digit numbers in numerals and words.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. Numbers up to 100,000 & Place Value' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. Numbers up to 100,000 & Place Value' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. Numbers up to 100,000 & Place Value in your physical notebook.",
+        "model_answer": "Read, write, expand, and compare 5-digit numbers in numerals and words."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. Numbers up to 100,000 & Place Value' shows up at home or school.",
+        "parent_key": "Read, write, expand, and compare 5-digit numbers in numerals and words."
+      }
+    },
+    {
+      "unit_id": "g5m_02",
+      "unit_num": 2,
+      "term": 1,
+      "title": "2. Four Operations & Word Problems",
+      "en_summary": "Solve multi-step addition, subtraction, multiplication, and division real-life word problems.",
+      "si_summary": "ගණිත කර්ම හතර: එකතු කිරීම, අඩු කිරීම, ගුණ කිරීම සහ බෙදීමේ වචන ගැටළු.",
+      "textbook_excerpt": "කාර්ය පත්‍රිකා\nගණිතය 2.0\n01. කොටුව තුළ ඇති සංඛ්‍යාව ඉලක්කමෙන් බැලූනය තුළ ලියන්න.\n......... ......... ......... .........\nවිසි හතර පනස් අට එකසිය හාරසිය හැට\nපහළොව නවය\n.................... .................... .................... ....................\nනවසිය එක් දහස් හය දහස් තිස් දහස්\nඅසු පහ පනස් හතර දහහත විසි පහ\n02. එකතු කරන්න.\n1. 20 ූ 8 ු .........................\n2. 40 ූ 7 ු .........................\n3. 80 ූ 12 ු ....",
+      "diagram": null,
+      "vocab": [
+        "Remainder (ඉතිරිය)",
+        "Product (ගුණිතය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '2. Four Operations & Word Problems'?",
+        "o": [
+          "Solve multi-step addition, subtraction, multiplication, and division real-life word problems.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '2. Four Operations & Word Problems' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '2. Four Operations & Word Problems' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 2. Four Operations & Word Problems in your physical notebook.",
+        "model_answer": "Solve multi-step addition, subtraction, multiplication, and division real-life word problems."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '2. Four Operations & Word Problems' shows up at home or school.",
+        "parent_key": "Solve multi-step addition, subtraction, multiplication, and division real-life word problems."
+      }
+    }
+  ]
+}

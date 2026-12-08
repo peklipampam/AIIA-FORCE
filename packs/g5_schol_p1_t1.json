@@ -1,0 +1,52 @@
+{
+  "pack_id": "g5_schol_p1_t1",
+  "version": "1.0.0",
+  "grade": 5,
+  "track": "scholarship",
+  "exam_medium": "si",
+  "subject": "Scholarship Paper I (IQ)",
+  "icon": "🧠",
+  "term": 1,
+  "source_pdf_extracted_locally": false,
+  "diagrams": [],
+  "units": [
+    {
+      "unit_id": "g5sp1_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. Number & Figure Series",
+      "en_summary": "Spot arithmetic, doubling, square, and alternating patterns fast under exam timing.",
+      "si_summary": "සංඛ්‍යා හා රූප රටා: වේගයෙන් රටාව හඳුනාගෙන ඊළඟ අගය සෙවීම.",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Pattern (රටාව)",
+        "Sequence (අනුක්‍රමය)"
+      ],
+      "fast_skip_check": {
+        "q": "'1. Number & Figure Series' පිළිබඳ නිවැරදි ප්‍රකාශය කුමක්ද?",
+        "o": [
+          "සංඛ්‍යා හා රූප රටා: වේගයෙන් රටාව හඳුනාගෙන ඊළඟ අගය සෙවීම.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. Number & Figure Series' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. Number & Figure Series' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. Number & Figure Series in your physical notebook.",
+        "model_answer": "Spot arithmetic, doubling, square, and alternating patterns fast under exam timing."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. Number & Figure Series' shows up at home or school.",
+        "parent_key": "Spot arithmetic, doubling, square, and alternating patterns fast under exam timing."
+      }
+    }
+  ]
+}

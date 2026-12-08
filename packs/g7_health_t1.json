@@ -1,0 +1,58 @@
+{
+  "pack_id": "g7_health_t1",
+  "version": "1.0.0",
+  "grade": 7,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "Health & PE",
+  "icon": "🏃",
+  "term": 1,
+  "source_pdf_extracted_locally": true,
+  "diagrams": [
+    {
+      "path": "./diagrams/g7_health_family.webp",
+      "kb": 57.4,
+      "pdf_page": 15
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "g7hp_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. Correct Postures (Sitting, Walking & Lying)",
+      "en_summary": "Maintain healthy spinal posture while sitting, walking, and sleeping to prevent injury and fatigue.",
+      "si_summary": "නිවැරදි ඉරියව්: වාඩිවීම, ඇවිදීම සහ වැතිරීමේ සෞඛ්‍ය සම්පන්න ඉරියව්.",
+      "textbook_excerpt": "Let us build a healthy\n1\nfamily environment\nMost of our lives are spent with our family members. We learn our\nhealth habits and eating habits also from our family. Most of our leisure\ntime is also spent with the members of the family. Therefore, the family\nhas a great impact on our health.\nIn grade 6 you learnt about the concept of health and the importance of\nphysical, mental, social and spiritual well-being for a h",
+      "diagram": "./diagrams/g7_health_family.webp",
+      "vocab": [
+        "Posture (ඉරියව්ව)",
+        "Spine (කොඳු ඇට පෙළ)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '1. Correct Postures (Sitting, Walking & Lying)'?",
+        "o": [
+          "Maintain healthy spinal posture while sitting, walking, and sleeping to prevent injury and fati",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. Correct Postures (Sitting, Walking & Lying)' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. Correct Postures (Sitting, Walking & Lying)' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. Correct Postures (Sitting, Walking & Lying) in your physical notebook.",
+        "model_answer": "Maintain healthy spinal posture while sitting, walking, and sleeping to prevent injury and fatigue."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. Correct Postures (Sitting, Walking & Lying)' shows up at home or school.",
+        "parent_key": "Maintain healthy spinal posture while sitting, walking, and sleeping to prevent injury and fatigue."
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "pack_id": "g7_geo_t1",
+  "version": "1.0.0",
+  "grade": 7,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "Geography",
+  "icon": "🌍",
+  "term": 1,
+  "source_pdf_extracted_locally": false,
+  "diagrams": [],
+  "units": [
+    {
+      "unit_id": "g7g_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. The Earth, Solar System & Maps",
+      "en_summary": "Understand Earth's rotation/revolution, hemispheres, latitudes, longitudes, and map scales.",
+      "si_summary": "පෘථිවිය, සෞරග්‍රහ මණ්ඩලය සහ සිතියම් කියවීම (අක්ෂාංශ, දේශාංශ, පරිමාණය).",
+      "textbook_excerpt": "",
+      "diagram": null,
+      "vocab": [
+        "Latitude (අක්ෂාංශ)",
+        "Longitude (දේශාංශ)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '1. The Earth, Solar System & Maps'?",
+        "o": [
+          "Understand Earth's rotation/revolution, hemispheres, latitudes, longitudes, and map scales.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. The Earth, Solar System & Maps' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. The Earth, Solar System & Maps' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. The Earth, Solar System & Maps in your physical notebook.",
+        "model_answer": "Understand Earth's rotation/revolution, hemispheres, latitudes, longitudes, and map scales."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. The Earth, Solar System & Maps' shows up at home or school.",
+        "parent_key": "Understand Earth's rotation/revolution, hemispheres, latitudes, longitudes, and map scales."
+      }
+    }
+  ]
+}

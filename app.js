@@ -3,24 +3,20 @@
 'use strict';
 
 // =========================================================================
-// 1. REAL AUDIO SOURCES + iOS SAFARI SAFE FALLBACK + HAPTICS
+// 0. SHARED RUNTIME CONFIG (SINGLE SOURCE OF TRUTH FOR VERSION & CACHES)
 // =========================================================================
-const REAL_AUDIO_URLS = {
-  lion: "https://commons.wikimedia.org/wiki/Special:FilePath/Lion_raring-sound1TamilNadu178.ogg",
-  tiger: "https://commons.wikimedia.org/wiki/Special:FilePath/Jaguar_saw.flac",
-  elephant: "https://commons.wikimedia.org/wiki/Special:FilePath/Elephant_voice_-_trumpeting.ogg",
-  cow: "https://commons.wikimedia.org/wiki/Special:FilePath/Single_Cow_Moo.ogg",
-  rooster: "https://commons.wikimedia.org/wiki/Special:FilePath/Medium_rooster_crowing.ogg",
-  cat: "https://commons.wikimedia.org/wiki/Special:FilePath/Meow.ogg",
-  dog: "https://commons.wikimedia.org/wiki/Special:FilePath/Barking_of_a_dog.ogg",
-  sheep: "https://commons.wikimedia.org/wiki/Special:FilePath/Sheep_bleating.ogg",
-  duck: "https://commons.wikimedia.org/wiki/Special:FilePath/Anas_platyrhynchos_-_Mallard_-_XC62258.ogg",
-  frog: "https://commons.wikimedia.org/wiki/Special:FilePath/Frog_sounds.ogg",
-  monkey: "https://commons.wikimedia.org/wiki/Special:FilePath/Gibbon_Rehabilitation_Project_-_Phuket_-_20131029_-_Cris_de_singes_1.ogg",
-  horse: "https://commons.wikimedia.org/wiki/Special:FilePath/Segregation-of-information-about-emotional-arousal-and-valence-in-horse-whinnies-srep09989-s3.oga",
-  parrot: "https://commons.wikimedia.org/wiki/Special:FilePath/Psittacara_erythrogenys_-_Red_masked_Parakeet.wav",
-  deer: "https://commons.wikimedia.org/wiki/Special:FilePath/Male_roe_deer_growl.ogg"
+window.AIIA_CONFIG = {
+  version: "9.0.2",
+  storageKey: "aiia_force_v9_0_2_state",
+  coreCache: "aiia-force-v9-0-2",
+  packsCache: "aiia-force-v9-0-2-packs",
+  audioCache: "aiia-force-v9-0-2-audio"
 };
+
+// =========================================================================
+// 1. 100% OFFLINE AUDIO ENGINE (ZERO RUNTIME EXTERNAL CDN CALLS) + HAPTICS
+// =========================================================================
+const REAL_AUDIO_URLS = {};
 
 const AUDIO_FALLBACK_LINES = {
   lion:"Roar! The lion roars!", tiger:"Grrr! The tiger growls!", elephant:"Pa-wooo! The elephant trumpets!",
@@ -36,16 +32,78 @@ const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platfo
 function haptic(ms){ try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch(e){} }
 
 // =========================================================================
+// 1B. PURE-JS SYNCHRONOUS SHA-256 PIN HASHING (OFFLINE & PUBLIC-REPO SAFE)
+// =========================================================================
+function sha256Hex(ascii) {
+  function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+  var maxWord = Math.pow(2, 32), i, j, result = '';
+  var words = [], asciiBitLength = ascii.length * 8;
+  var hash = sha256Hex.h = sha256Hex.h || [];
+  var k = sha256Hex.k = sha256Hex.k || [];
+  var primeCounter = k.length, isComposite = {};
+  for (var candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (Math.pow(candidate, .5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += '\x80';
+  while (ascii.length % 64 - 56) ascii += '\x00';
+  for (i = 0; i < ascii.length; i++) {
+    j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = ((asciiBitLength / maxWord) | 0);
+  words[words.length] = (asciiBitLength);
+  for (j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16), oldHash = hash;
+    hash = hash.slice(0, 8);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2];
+      var a = hash[0], e = hash[4];
+      var temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+        + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+        + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+          + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+      var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? 0 : '') + b.toString(16);
+    }
+  }
+  return result;
+}
+function hashPin(pinStr) {
+  return sha256Hex("AIIA_V861:" + String(pinStr || "").trim());
+}
+function isPinHash(val) {
+  return typeof val === "string" && /^[a-f0-9]{64}$/.test(val);
+}
+function verifyPin(inputPin, storedHash) {
+  const target = String(storedHash || "");
+  if (!isPinHash(target)) return false;
+  return hashPin(inputPin) === target;
+}
+
+// =========================================================================
 // 2. STATE, INDEXEDDB + LOCALSTORAGE DUAL BACKUP & PER-STUDENT SEEN IDS
 // =========================================================================
-const STORAGE_KEY = "aiia_force_v8_6_state";
+const STORAGE_KEY = window.AIIA_CONFIG.storageKey;
 const IDB_NAME = "AIIA_FORCE_V8_DB";
 
 const DEFAULT_STUDENTS = [
-  { id:"A1", name:"A1", grade:7, pin:"1111", color:"#3B82F6", bg:"linear-gradient(145deg,#1E3A8A,#2563EB)", xp:0, streak:0, correct:0, total:0, totalMs:0, topicStats:{}, seenIds:{}, mistakes:[], savedWords:[], badges:[], dailyDates:[], duaDone:{}, mission:"Complete 15 Grade 7 Questions today!", timeLimitMin:0, usedMinToday:0, usedDate:"", updatedAt:0 },
-  { id:"I1", name:"I1", grade:7, pin:"2222", color:"#10B981", bg:"linear-gradient(145deg,#065F46,#10B981)", xp:0, streak:0, correct:0, total:0, totalMs:0, topicStats:{}, seenIds:{}, mistakes:[], savedWords:[], badges:[], dailyDates:[], duaDone:{}, mission:"Read 1 Grade 7 Story & save 3 words!", timeLimitMin:0, usedMinToday:0, usedDate:"", updatedAt:0 },
-  { id:"A2", name:"A2", grade:5, pin:"3333", color:"#F59E0B", bg:"linear-gradient(145deg,#92400E,#F59E0B)", xp:0, streak:0, correct:0, total:0, totalMs:0, topicStats:{}, seenIds:{}, mistakes:[], savedWords:[], badges:[], dailyDates:[], duaDone:{}, mission:"Practice Grade 5 Scholarship Paper!", timeLimitMin:0, usedMinToday:0, usedDate:"", updatedAt:0 },
-  { id:"I2", name:"I2", grade:5, pin:"4444", color:"#8B5CF6", bg:"linear-gradient(145deg,#4C1D95,#8B5CF6)", xp:0, streak:0, correct:0, total:0, totalMs:0, topicStats:{}, seenIds:{}, mistakes:[], savedWords:[], badges:[], dailyDates:[], duaDone:{}, mission:"Master 5 words in Bilingual Games!", timeLimitMin:0, usedMinToday:0, usedDate:"", updatedAt:0 }
+  { id:"A1", name:"A1", grade:7, pinHash:"a85db0c1d7fe8c3f31e3489a8bd2c75ebc224d2fd756c33c5eb6a6e11936687d", color:"#3B82F6", bg:"linear-gradient(145deg,#1E3A8A,#2563EB)", xp:0, streak:0, correct:0, total:0, totalMs:0, topicStats:{}, seenIds:{}, mistakes:[], savedWords:[], badges:[], dailyDates:[], duaDone:{}, mission:"Complete 15 Grade 7 Questions today!", timeLimitMin:0, usedMinToday:0, usedDate:"", updatedAt:0 },
+  { id:"I1", name:"I1", grade:7, pinHash:"110f35c5309283614038ce3f880f452bbb5641fbf030dfa18acd9b970c4c10cd", color:"#10B981", bg:"linear-gradient(145deg,#065F46,#10B981)", xp:0, streak:0, correct:0, total:0, totalMs:0, topicStats:{}, seenIds:{}, mistakes:[], savedWords:[], badges:[], dailyDates:[], duaDone:{}, mission:"Read 1 Grade 7 Story & save 3 words!", timeLimitMin:0, usedMinToday:0, usedDate:"", updatedAt:0 },
+  { id:"A2", name:"A2", grade:5, pinHash:"ab082a2c376a52ae2efcf0f8ca595d240a7f5d6e54125da9e5e6e5cef646773d", color:"#F59E0B", bg:"linear-gradient(145deg,#92400E,#F59E0B)", xp:0, streak:0, correct:0, total:0, totalMs:0, topicStats:{}, seenIds:{}, mistakes:[], savedWords:[], badges:[], dailyDates:[], duaDone:{}, mission:"Practice Grade 5 Scholarship Paper!", timeLimitMin:0, usedMinToday:0, usedDate:"", updatedAt:0 },
+  { id:"I2", name:"I2", grade:5, pinHash:"9c298942b4fb6eb1d471c7c7e03d5f34b2f3c279a73f89134c6006a106fe964e", color:"#8B5CF6", bg:"linear-gradient(145deg,#4C1D95,#8B5CF6)", xp:0, streak:0, correct:0, total:0, totalMs:0, topicStats:{}, seenIds:{}, mistakes:[], savedWords:[], badges:[], dailyDates:[], duaDone:{}, mission:"Master 5 words in Bilingual Games!", timeLimitMin:0, usedMinToday:0, usedDate:"", updatedAt:0 }
 ];
 
 const BADGES_DEF = [
@@ -63,9 +121,9 @@ function todayStr(){ return new Date().toISOString().slice(0,10); }
 
 function makeDefaultState(){
   return {
-    version: "8.6",
+    version: "9.0.2",
     students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
-    adminPin: "1234",
+    adminPinHash: "db70ebc4821680d3d8d243ca8119f7ddf72eada553b470f44faa9dda01ddf8bb",
     settings: {
       bilingualSinhala: true,
       readAloud: true,
@@ -74,7 +132,10 @@ function makeDefaultState(){
       autoFullscreen: false, // BUG-02 FIX: OFF by default so Android never spams fullscreen toast
       deviceRole: "shared", // shared | triple | g5 | g7
       tripleTimeLimitMin: 0,
-      sheetsUrl: ""
+      sheetsUrl: "",
+      syncToken: "",
+      hideXpForKids: true,
+      examSeason: false
     },
     customQs: [],
     syncQueue: [],
@@ -82,36 +143,99 @@ function makeDefaultState(){
     tripleStars: 0,
     tripleUsedMinToday: 0,
     tripleUsedDate: todayStr(),
-    tasbihCount: 0
+    tasbihCount: 0,
+    tripleExtraMinToday: 0,
+    hostSessions: []
   };
 }
 
+function normalizeSavedWordEntry(raw) {
+  if (typeof raw === "string") {
+    const w = raw.trim().toLowerCase();
+    return w ? { w, en: "", si: "" } : null;
+  }
+  if (raw && typeof raw === "object" && raw.w) {
+    const w = String(raw.w).trim().toLowerCase();
+    return w ? { w, en: String(raw.en || ""), si: String(raw.si || "") } : null;
+  }
+  return null;
+}
+
+function dedupeSavedWords(list) {
+  const map = new Map();
+  (Array.isArray(list) ? list : []).forEach(raw => {
+    const item = normalizeSavedWordEntry(raw);
+    if (!item) return;
+    const prev = map.get(item.w);
+    if (!prev || (item.en && !prev.en)) map.set(item.w, item);
+  });
+  return Array.from(map.values());
+}
+
+function normalizeState(p){
+  const def = makeDefaultState();
+  if (!p || typeof p !== "object") return def;
+  const merged = Object.assign({}, def, p);
+  merged.version = "9.0.2";
+  // Migrate legacy plaintext adminPin -> adminPinHash and strip plaintext
+  if (p.adminPinHash && isPinHash(p.adminPinHash)) merged.adminPinHash = p.adminPinHash;
+  else if (p.adminPin && /^\d{4}$/.test(String(p.adminPin))) merged.adminPinHash = hashPin(String(p.adminPin));
+  delete merged.adminPin;
+
+  merged.settings = Object.assign({}, def.settings, p.settings || {});
+  merged.customQs = Array.isArray(p.customQs) ? p.customQs : [];
+  merged.hostSessions = Array.isArray(p.hostSessions) ? p.hostSessions : [];
+  merged.tripleExtraMinToday = Number(p.tripleExtraMinToday || 0);
+  const oldById = new Map();
+  if (Array.isArray(p.students)) {
+    p.students.forEach(s => { if (s && s.id) oldById.set(s.id, s); });
+  }
+  merged.students = def.students.map((ds, i) => {
+    const old = oldById.get(ds.id) || (Array.isArray(p.students) && p.students[i] && !p.students[i].id ? p.students[i] : {});
+    const st = Object.assign({}, ds, old, {
+      id: ds.id,
+      seenIds: Object.assign({}, ds.seenIds, old.seenIds || {}),
+      duaDone: Object.assign({}, ds.duaDone, old.duaDone || {}),
+      completedUnits: Object.assign({}, ds.completedUnits || {}, old.completedUnits || {}),
+      flaggedUnits: Object.assign({}, old.flaggedUnits || {}),
+      lastCheckinDate: old.lastCheckinDate || "",
+      currentTerm: Number(old.currentTerm || 1),
+      extraMinToday: Number(old.extraMinToday || 0),
+      vocabBoxes: Object.assign({}, old.vocabBoxes || {}),
+      goodDeeds: Array.isArray(old.goodDeeds) ? old.goodDeeds : [],
+      dailyDates: Array.isArray(old.dailyDates) ? old.dailyDates : [],
+      mistakes: Array.isArray(old.mistakes) ? old.mistakes : [],
+      savedWords: dedupeSavedWords(old.savedWords),
+      badges: Array.isArray(old.badges) ? old.badges : []
+    });
+    if (old.pinHash && isPinHash(old.pinHash)) st.pinHash = old.pinHash;
+    else if (old.pin && /^\d{4}$/.test(String(old.pin))) st.pinHash = hashPin(String(old.pin));
+    else st.pinHash = ds.pinHash;
+    delete st.pin;
+    return st;
+  });
+  return merged;
+}
+
+let stateLoadedFromLS = false;
 function loadState(){
   const def = makeDefaultState();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("aiia_force_v8_5_state") || localStorage.getItem("aiia_force_v8_2_state") || localStorage.getItem("aiia_force_v8_1_state") || localStorage.getItem("aiia_force_v8_state") || localStorage.getItem("aiia_force_v7_state") || localStorage.getItem("aiia_force_v5_state");
+    const raw = localStorage.getItem(STORAGE_KEY)
+      || localStorage.getItem("aiia_force_v9_0_1_state")
+      || localStorage.getItem("aiia_force_v9_0_state")
+      || localStorage.getItem("aiia_force_v8_6_1_state")
+      || localStorage.getItem("aiia_force_v8_6_state")
+      || localStorage.getItem("aiia_force_v8_5_state")
+      || localStorage.getItem("aiia_force_v8_2_state")
+      || localStorage.getItem("aiia_force_v8_1_state")
+      || localStorage.getItem("aiia_force_v8_state")
+      || localStorage.getItem("aiia_force_v7_state")
+      || localStorage.getItem("aiia_force_v5_state");
     if (!raw) return def;
     const p = JSON.parse(raw);
-    const merged = Object.assign({}, def, p);
-    merged.version = "8.6";
-    merged.settings = Object.assign({}, def.settings, p.settings || {});
-    merged.students = def.students.map((ds, i) => {
-      const old = (Array.isArray(p.students) && p.students[i]) ? p.students[i] : {};
-      return Object.assign({}, ds, old, {
-        seenIds: Object.assign({}, ds.seenIds, old.seenIds || {}),
-        duaDone: Object.assign({}, ds.duaDone, old.duaDone || {}),
-        completedUnits: Object.assign({}, ds.completedUnits || {}, old.completedUnits || {}),
-        lastCheckinDate: old.lastCheckinDate || "",
-        currentTerm: old.currentTerm || 1,
-        vocabBoxes: Object.assign({}, old.vocabBoxes || {}),
-        goodDeeds: Array.isArray(old.goodDeeds) ? old.goodDeeds : [],
-        dailyDates: Array.isArray(old.dailyDates) ? old.dailyDates : [],
-        mistakes: Array.isArray(old.mistakes) ? old.mistakes : [],
-        savedWords: Array.isArray(old.savedWords) ? old.savedWords : [],
-        badges: Array.isArray(old.badges) ? old.badges : []
-      });
-    });
-    return merged;
+    stateLoadedFromLS = true;
+    return normalizeState(p);
   } catch (e) { return def; }
 }
 
@@ -124,6 +248,33 @@ function saveToIDB(dataStr){
       try {
         const tx = req.result.transaction("kv", "readwrite");
         tx.objectStore("kv").put(dataStr, "state");
+      } catch(e){}
+    };
+  } catch(e){}
+}
+
+function restoreFromIDBIfNeeded(){
+  try {
+    if (stateLoadedFromLS || !("indexedDB" in window)) return;
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv"); };
+    req.onsuccess = () => {
+      try {
+        const tx = req.result.transaction("kv", "readonly");
+        const g = tx.objectStore("kv").get("state");
+        g.onsuccess = () => {
+          if (g.result) {
+            try {
+              const parsed = JSON.parse(g.result);
+              if (parsed && Array.isArray(parsed.students)) {
+                state = normalizeState(parsed);
+                saveState();
+                renderApp();
+                showToast("Recovered progress from offline backup!", "#059669");
+              }
+            } catch(e){}
+          }
+        };
       } catch(e){}
     };
   } catch(e){}
@@ -150,15 +301,60 @@ let screenTimeTick = null;
 
 function curScreen(){ return screenStack[screenStack.length - 1] || "gate"; }
 function pushScreen(s){ screenStack.push(s); renderApp(); }
-let doorHistory = []; let arenaNextTimer = null;
-function clearActiveTimers(){ activeIntervals.forEach(clearInterval); activeIntervals = []; if (arenaNextTimer) { clearTimeout(arenaNextTimer); arenaNextTimer = null; } }
+let doorHistory = []; let arenaNextTimer = null; let activeTimeouts = []; let activeTraceMouseUp = null;
+function safeTimeout(fn, ms){
+  const t = setTimeout(() => {
+    activeTimeouts = activeTimeouts.filter(x => x !== t);
+    fn();
+  }, ms);
+  activeTimeouts.push(t);
+  return t;
+}
+function clearTraceListeners(){
+  if (activeTraceMouseUp) {
+    window.removeEventListener("mouseup", activeTraceMouseUp);
+    activeTraceMouseUp = null;
+  }
+}
+function clearActiveTimers(){
+  activeIntervals.forEach(clearInterval); activeIntervals = [];
+  activeTimeouts.forEach(clearTimeout); activeTimeouts = [];
+  if (arenaNextTimer) { clearTimeout(arenaNextTimer); arenaNextTimer = null; }
+  clearTraceListeners();
+}
+function resetSessionUIState(){
+  doorHistory = [];
+  sylTermFilter = 0; sylSubjFilter = "ALL"; sylTrackFilter = "all"; sylManualOpen = false;
+  vbBoxFilter = 0; vbDrillMode = false;
+  activePaperObj = null; clinicTopicForce = null; activeStoryIdx = 0;
+  if (window.resetV9SessionState) window.resetV9SessionState();
+}
 
 // =========================================================================
 // 3. DATA ACCESSORS & HARD GRADE FILTER (ZERO CROSS-GRADE LEAK!)
 // =========================================================================
+function adaptCustomQToTuple(q){
+  if (Array.isArray(q) && q.length >= 5 && Array.isArray(q[4])) return q;
+  if (!q || typeof q !== "object" || !q.q || !Array.isArray(q.o) || q.o.length < 2) return null;
+  const opts = q.o.slice();
+  const ansIdx = Number(q.a || 0);
+  if (ansIdx > 0 && ansIdx < opts.length) {
+    const correctOpt = opts.splice(ansIdx, 1)[0];
+    opts.unshift(correctOpt); // Tuple convention: index 0 is always the correct answer
+  }
+  return [
+    String(q.id || ("cq_" + Math.random())),
+    Number(q.grade || 7),
+    String(q.topic || "Custom"),
+    String(q.q),
+    opts,
+    String(q.si || "")
+  ];
+}
 function getAllQuestions(){
   const base = (window.AIIA_BANK_ENGLISH || []).concat(window.AIIA_BANK_STEM || []).concat((window.AIIA_CONTENT && window.AIIA_CONTENT.islamicMcqs) || []);
-  return base.concat(state.customQs || []);
+  const customTuples = (state.customQs || []).map(adaptCustomQToTuple).filter(Boolean);
+  return base.concat(customTuples);
 }
 function getPhotoSrc(key){
   if (window.AIIA_PHOTOS && window.AIIA_PHOTOS[key]) return window.AIIA_PHOTOS[key];
@@ -279,22 +475,25 @@ function launchConfetti(pastel){
   requestAnimationFrame(step);
 }
 
-// Screen-time monitor (with Parent PIN 1234 override: +15 min or Exit)
+// Screen-time monitor (with Parent PIN override: +15 min or Exit)
 function startScreenTimeWatcher(){
   if (screenTimeTick) clearInterval(screenTimeTick);
   screenTimeTick = setInterval(() => {
+    if (typeof document !== "undefined" && document.hidden) return; // Do not count backgrounded time
     const td = todayStr();
     if (activeUserIdx >= 0 && activeUserIdx < 4) {
       const st = state.students[activeUserIdx];
-      if (st.usedDate !== td) { st.usedDate = td; st.usedMinToday = 0; }
+      if (st.usedDate !== td) { st.usedDate = td; st.usedMinToday = 0; st.extraMinToday = 0; }
       st.usedMinToday++;
       saveState();
-      if (st.timeLimitMin > 0 && st.usedMinToday >= st.timeLimitMin) showTimeLockOverlay(st.name);
+      const cap = (st.timeLimitMin || 0) + (st.extraMinToday || 0);
+      if (st.timeLimitMin > 0 && st.usedMinToday >= cap) showTimeLockOverlay(st.name);
     } else if (activeUserIdx === 99) {
-      if (state.tripleUsedDate !== td) { state.tripleUsedDate = td; state.tripleUsedMinToday = 0; }
+      if (state.tripleUsedDate !== td) { state.tripleUsedDate = td; state.tripleUsedMinToday = 0; state.tripleExtraMinToday = 0; }
       state.tripleUsedMinToday++;
       saveState();
-      if (state.settings.tripleTimeLimitMin > 0 && state.tripleUsedMinToday >= state.settings.tripleTimeLimitMin) showTimeLockOverlay("Triple I Force");
+      const tCap = (state.settings.tripleTimeLimitMin || 0) + (state.tripleExtraMinToday || 0);
+      if (state.settings.tripleTimeLimitMin > 0 && state.tripleUsedMinToday >= tCap) openDoor("t_sleepy");
     }
   }, 60000);
 }
@@ -306,16 +505,20 @@ function showTimeLockOverlay(who){
   el.classList.add("open");
 }
 window.parentOverrideTime = function(action){
-  openPinModal("Parent PIN to Unlock", state.adminPin, () => {
+  openPinModal("Parent PIN to Unlock", state.adminPinHash, () => {
     document.getElementById("timeLockModal").classList.remove("open");
     if (action === "add15") {
-      if (activeUserIdx >= 0 && activeUserIdx < 4) state.students[activeUserIdx].timeLimitMin += 15;
-      else if (activeUserIdx === 99) state.settings.tripleTimeLimitMin += 15;
+      if (activeUserIdx >= 0 && activeUserIdx < 4) {
+        const st = state.students[activeUserIdx];
+        st.extraMinToday = (st.extraMinToday || 0) + 15;
+      } else if (activeUserIdx === 99) {
+        state.tripleExtraMinToday = (state.tripleExtraMinToday || 0) + 15;
+      }
       saveState();
-      showToast("+15 minutes added!", "#059669");
+      showToast("+15 minutes added for today only!", "#059669");
     } else {
-      doorHistory = []; sylTermFilter = 0; sylSubjFilter = "ALL"; sylTrackFilter = "all"; sylManualOpen = false; vbBoxFilter = 0; vbDrillMode = false;
-  activeUserIdx = -1; screenStack = ["gate"]; renderApp();
+      resetSessionUIState();
+      activeUserIdx = -1; screenStack = ["gate"]; renderApp();
     }
   });
 };
@@ -344,7 +547,7 @@ window.goBackInstant = function(){
     if (curScreen() === "door_stage" && doorHistory.length > 0) {
       currentDoor = doorHistory.pop();
     }
-    if (curScreen() === "gate") { activeUserIdx = -1; doorHistory = []; }
+    if (curScreen() === "gate") { activeUserIdx = -1; resetSessionUIState(); }
     renderApp();
   }
 };
@@ -378,15 +581,15 @@ function openConfirmSwitch(){
 }
 window.confirmSwitchYes = function(){
   document.getElementById("confirmModal").classList.remove("open");
-  activeUserIdx = -1; screenStack = ["gate"]; renderApp();
+  resetSessionUIState(); activeUserIdx = -1; screenStack = ["gate"]; renderApp();
 };
 window.confirmSwitchNo = function(){ document.getElementById("confirmModal").classList.remove("open"); };
 
 window.handleTripleBack = function(){
   playSfx("tap");
   if (curScreen() === "triple_doors") {
-    openPinModal("Parent PIN to Exit Triple I Force", state.adminPin, () => {
-      activeUserIdx = -1; screenStack = ["gate"]; renderApp();
+    openPinModal("Parent PIN to Exit Triple I Force", state.adminPinHash, () => {
+      resetSessionUIState(); activeUserIdx = -1; screenStack = ["gate"]; renderApp();
     });
     return;
   }
@@ -415,11 +618,24 @@ window.toggleManualFullscreen = function(){
 // =========================================================================
 // 6. PIN MODAL (WITH 3-WRONG-PIN AUTO-RETURN TO GATE!)
 // =========================================================================
-let pinTarget = "", pinBuffer = "", pinOnSuccess = null, pinFails = 0;
+let pinTarget = "", pinBuffer = "", pinOnSuccess = null;
+const PIN_LOCK_KEY = "aiia_pin_lock_v9";
+function getPinLockState(){
+  try { return JSON.parse(localStorage.getItem(PIN_LOCK_KEY) || "{}") || {}; } catch(e){ return {}; }
+}
+function setPinLockState(obj){
+  try { localStorage.setItem(PIN_LOCK_KEY, JSON.stringify(obj)); } catch(e){}
+}
 
 function openPinModal(title, expectedPin, onSuccess, badgeHtml){
+  const lk = getPinLockState();
+  const remMs = (lk.lockUntil || 0) - Date.now();
+  if (remMs > 0) {
+    showToast("PIN locked for " + Math.ceil(remMs / 1000) + "s — ask a parent", "#DC2626");
+    return;
+  }
   pinTarget = String(expectedPin);
-  pinBuffer = ""; pinOnSuccess = onSuccess; pinFails = 0;
+  pinBuffer = ""; pinOnSuccess = onSuccess;
   document.getElementById("pinTitle").textContent = title;
   document.getElementById("pinBadge").innerHTML = badgeHtml || "";
   document.getElementById("pinError").textContent = "";
@@ -430,6 +646,11 @@ window.closePinModal = function(){ document.getElementById("pinModal").classList
 function updatePinDots(){ document.querySelectorAll("#pinDots span").forEach((d,i)=>d.classList.toggle("filled", i < pinBuffer.length)); }
 
 window.pinPress = function(ch){
+  const lk = getPinLockState();
+  if ((lk.lockUntil || 0) > Date.now()) {
+    document.getElementById("pinError").textContent = "Locked — wait " + Math.ceil((lk.lockUntil - Date.now()) / 1000) + "s";
+    return;
+  }
   playSfx("tap");
   if (ch === "C") { pinBuffer = ""; updatePinDots(); return; }
   if (ch === "B") { pinBuffer = pinBuffer.slice(0,-1); updatePinDots(); return; }
@@ -437,24 +658,28 @@ window.pinPress = function(ch){
   pinBuffer += String(ch);
   updatePinDots();
   if (pinBuffer.length === 4) {
-    if (pinBuffer === pinTarget) {
+    if (verifyPin(pinBuffer, pinTarget)) {
       playSfx("ok");
+      setPinLockState({ fails: 0, lockUntil: 0 });
       const cb = pinOnSuccess;
       window.closePinModal();
       if (cb) cb();
     } else {
       playSfx("no");
-      pinFails++;
+      const fails = Number(lk.fails || 0) + 1;
       pinBuffer = "";
       updatePinDots();
-      if (pinFails >= 3) {
+      if (fails >= 3) {
+        setPinLockState({ fails: 0, lockUntil: Date.now() + 30000 });
         window.closePinModal();
-        showToast("3 wrong PINs — returned to Main Gate", "#DC2626");
+        showToast("3 wrong PINs — 30s cooldown active", "#DC2626");
+        resetSessionUIState();
         activeUserIdx = -1;
         screenStack = ["gate"];
         renderApp();
       } else {
-        document.getElementById("pinError").textContent = "Wrong PIN (" + pinFails + "/3 attempts)";
+        setPinLockState({ fails, lockUntil: 0 });
+        document.getElementById("pinError").textContent = "Wrong PIN (" + fails + "/3 attempts)";
       }
     }
   }
@@ -488,7 +713,7 @@ window.openWordDrawer = function(clean, raw){
         <div class="wd-def">${escapeHtml(entry.en || entry.def || "")}</div>
       </div>
       <div class="wd-acts">
-        <button class="opt-btn active" onclick="saveVocabWord('${escapeJs(clean)}','${escapeJs(entry.en||"")}','${escapeJs(entry.si||"")}')">⭐ Save (+5 XP)</button>
+        <button class="opt-btn active" onclick="saveVocabWord('${escapeJs(clean)}','${escapeJs(entry.en||"")}','${escapeJs(entry.si||"")}')">${state.settings.hideXpForKids !== false ? "⭐ Save to Vault" : "⭐ Save (+5 XP)"}</button>
         <button class="opt-btn" onclick="closeWordDrawer()">✕</button>
       </div>
     </div>
@@ -509,7 +734,7 @@ window.saveVocabWord = function(w, en, si){
     st.savedWords.push({ w, en, si });
     st.xp += 5; st.updatedAt = Date.now();
     checkBadges(st); saveState(); playSfx("ok");
-    showToast("Saved '" + w + "' (+5 XP)!", "#059669");
+    showToast(state.settings.hideXpForKids !== false ? ("Saved '" + w + "' to Word Vault!") : ("Saved '" + w + "' (+5 XP)!"), "#059669");
   } else showToast("Already in Word Bank!", "#334155");
 };
 
@@ -523,67 +748,114 @@ function enqueueSync(type, payload){
   pushCloudSync(false);
 }
 
+let syncInFlight = false;
+
+function applyCloudMeta(data){
+  if (!data || typeof data !== "object") return;
+  if (Array.isArray(data.students)) mergeCloudStudents(data.students);
+  if (Array.isArray(data.customQs)) mergeCustomQs(data.customQs);
+  if (Array.isArray(data.hostSessions)) {
+    const hm = {};
+    (state.hostSessions || []).concat(data.hostSessions).forEach(h => { if (h && h.id) hm[h.id] = h; });
+    state.hostSessions = Object.values(hm).slice(-100);
+  }
+  if (typeof data.tripleStars === "number") state.tripleStars = Math.max(state.tripleStars || 0, data.tripleStars);
+  if (typeof data.tasbihCount === "number") state.tasbihCount = Math.max(state.tasbihCount || 0, data.tasbihCount);
+}
+
 function pushCloudSync(manual){
   const url = (state.settings.sheetsUrl || "").trim();
-  if (!url) { if (manual) showToast("Add Code.gs Web App URL in Master Admin first", "#B45309"); return; }
-  if (!navigator.onLine) { if (manual) showToast("Offline: " + state.syncQueue.length + " queued for Wi-Fi", "#334155"); return; }
+  if (!url) { if (manual) showToast("Add Code.gs Web App URL in Master Admin first", "#B45309"); return Promise.resolve(false); }
+  if (!navigator.onLine) { if (manual) showToast("Offline: " + state.syncQueue.length + " queued for Wi-Fi", "#334155"); return Promise.resolve(false); }
+  if (syncInFlight && !manual) return Promise.resolve(false);
+  syncInFlight = true;
   const batch = state.syncQueue.slice();
-  fetch(url, {
+  const sentCount = batch.length;
+  return fetch(url, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ app: "AIIA_FORCE_v8", device: navigator.platform || "Web", state, batch })
+    body: JSON.stringify({ app: "AIIA_FORCE_v9_0_2", action: "push", token: (state.settings.syncToken || "").trim(), device: navigator.platform || "Web", state, batch })
   }).then(r => r.json()).then(res => {
     if (res && res.ok) {
-      state.syncQueue = [];
+      // Remove only the items that were included in this batch (keep anything enqueued mid-flight)
+      state.syncQueue = state.syncQueue.slice(sentCount);
       state.lastSync = new Date().toLocaleTimeString();
-      if (res.state && Array.isArray(res.state.students)) mergeCloudStudents(res.state.students);
+      if (res.state) applyCloudMeta(res.state);
       saveState();
       if (manual) showToast("Two-Way Cloud Sync Complete!", "#059669");
       updateSyncPill();
+      return true;
+    } else if (manual && res && res.error) {
+      showToast("Sync error: " + res.error, "#DC2626");
     }
+    return false;
   }).catch(() => {
     if (manual) showToast("Sync queued — check Code.gs deployment", "#B45309");
-  });
+    return false;
+  }).finally(() => { syncInFlight = false; });
 }
 
 function pullCloudSync(manual){
   const url = (state.settings.sheetsUrl || "").trim();
-  if (!url || !navigator.onLine) return;
-  fetch(url).then(r => r.json()).then(data => {
-    if (data && Array.isArray(data.students)) {
-      mergeCloudStudents(data.students);
+  if (!url || !navigator.onLine) return Promise.resolve(false);
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ app: "AIIA_FORCE_v9_0_2", action: "pull", token: (state.settings.syncToken || "").trim() })
+  }).then(r => r.json()).then(data => {
+    if (data && data.ok && Array.isArray(data.students)) {
+      applyCloudMeta(data);
       state.lastSync = new Date().toLocaleTimeString();
       saveState();
       if (manual) { showToast("Pulled latest progress from Cloud!", "#059669"); renderApp(); }
       updateSyncPill();
+      return true;
+    } else if (manual && data && data.error) {
+      showToast("Pull error: " + data.error, "#DC2626");
     }
-  }).catch(()=>{});
+    return false;
+  }).catch(() => {
+    if (manual) showToast("Pull failed — check Code.gs URL & token", "#B45309");
+    return false;
+  });
 }
 
 function mergeCloudStudents(cloudList){
-  state.students = state.students.map((local, i) => {
-    const c = cloudList[i];
+  const byId = new Map();
+  (Array.isArray(cloudList) ? cloudList : []).forEach(c => { if (c && c.id) byId.set(c.id, c); });
+  state.students = state.students.map(local => {
+    const c = byId.get(local.id);
     if (!c) return local;
     const base = (c.updatedAt || 0) > (local.updatedAt || 0) ? Object.assign({}, local, c) : Object.assign({}, c, local);
+    base.id = local.id;
     base.seenIds = Object.assign({}, local.seenIds || {}, c.seenIds || {});
     base.completedUnits = Object.assign({}, local.completedUnits || {}, c.completedUnits || {});
+    base.flaggedUnits = Object.assign({}, local.flaggedUnits || {}, c.flaggedUnits || {});
+    base.currentTerm = Math.max(Number(local.currentTerm || 1), Number(c.currentTerm || 1));
     const vb = Object.assign({}, local.vocabBoxes || {});
-    Object.keys(c.vocabBoxes || {}).forEach(k => { vb[k] = Math.max(vb[k] || 1, c.vocabBoxes[k] || 1); });
+    Object.keys(c.vocabBoxes || {}).forEach(k => { vb[k] = Math.max(Number(vb[k] || 1), Number(c.vocabBoxes[k] || 1)); });
     base.vocabBoxes = vb;
     const seenGd = new Set();
     base.goodDeeds = (local.goodDeeds || []).concat(c.goodDeeds || []).filter(g => {
       if (!g || !g.id || seenGd.has(g.id)) return false;
       seenGd.add(g.id); return true;
     }).slice(-120);
-    base.savedWords = Array.from(new Set((local.savedWords || []).concat(c.savedWords || [])));
+    base.savedWords = dedupeSavedWords((local.savedWords || []).concat(c.savedWords || []));
     base.badges = Array.from(new Set((local.badges || []).concat(c.badges || [])));
     base.dailyDates = Array.from(new Set((local.dailyDates || []).concat(c.dailyDates || [])));
     base.duaDone = Object.assign({}, local.duaDone || {}, c.duaDone || {});
+    delete base.pin;
     return base;
   });
 }
 
-window.addEventListener("online", () => { updateSyncPill(); pullCloudSync(false); pushCloudSync(false); });
+function mergeCustomQs(cloudQs){
+  const map = {};
+  (state.customQs || []).concat(cloudQs || []).forEach(q => { if (q && q.id) map[q.id] = q; });
+  state.customQs = Object.values(map);
+}
+
+window.addEventListener("online", () => { updateSyncPill(); pullCloudSync(false).finally(() => pushCloudSync(false)); });
 window.addEventListener("offline", updateSyncPill);
 function updateSyncPill(){
   const el = document.getElementById("syncPill");
@@ -640,7 +912,7 @@ function renderApp(){
   const sc = curScreen();
   if (sc === "gate") renderThreeDoorGate(root);
   else if (sc === "grade_select") renderGradeStudentSelect(root);
-  else if (sc === "student_modes") renderStudentModes(root);
+  else if (sc === "student_modes") (window.renderV9StudentHome ? window.renderV9StudentHome(root) : renderStudentModes(root));
   else if (sc === "mode_hub") renderModeHub(root);
   else if (sc === "triple_doors") renderTripleIDoors(root);
   else if (sc === "triple_sub") renderTripleSubDoors(root);
@@ -660,12 +932,13 @@ function renderThreeDoorGate(root){
         <div class="brand">
           <span class="brand-logo">⚡</span>
           <div>
-            <h1>AIIA FORCE <span class="ver">v8.6</span></h1>
+            <h1>AIIA FORCE <span class="ver">v9.0.2</span></h1>
             <p class="sub">Sri Lanka Bilingual Learning • Shafi'i Values • Offline PWA</p>
           </div>
         </div>
         <div class="top-actions">
           <span id="syncPill" class="sync-pill">Offline Ready</span>
+          <button class="btn-admin" onclick="openParentHostStudio()">🎙️ Host</button>
           <button class="btn-admin" onclick="openMasterAdmin()">⚙️ Admin</button>
         </div>
       </header>
@@ -740,9 +1013,10 @@ window.enterTripleIForce = function(){
   renderApp();
 };
 
+window.openParentHostStudio = function(){ openPinModal("Parent Host Studio PIN", state.adminPinHash, () => { openDoor("v9_host_studio"); }); };
 window.openMasterAdmin = function(){
   playSfx("tap");
-  openPinModal("Master Admin PIN", state.adminPin, () => {
+  openPinModal("Master Admin PIN", state.adminPinHash, () => {
     currentDoor = "admin";
     pushScreen("door_stage");
   });
@@ -770,7 +1044,7 @@ function renderGradeStudentSelect(root){
                 <div class="lc-badge">GRADE ${st.grade} • 2027</div>
                 <div class="lc-avatar">${st.name}</div>
                 <div class="lc-name">${st.name}</div>
-                <div class="lc-meta">⭐ ${st.xp} XP • 🎯 ${acc}% • 🔥 ${st.streak}</div>
+                <div class="lc-meta">${state.settings.hideXpForKids !== false ? ("🎯 " + acc + "% • 🔥 " + st.streak + " Streak") : ("⭐ " + st.xp + " XP • 🎯 " + acc + "% • 🔥 " + st.streak)}</div>
                 <div class="lc-lock">🔒 Enter Personal PIN</div>
               </button>
             `;
@@ -783,8 +1057,9 @@ function renderGradeStudentSelect(root){
 
 window.loginStudent = function(idx){
   const st = state.students[idx];
-  const badge = `<span class="grade-pill" style="background:${st.color};font-size:0.9rem">${st.name} — Grade ${st.grade}</span>`;
-  openPinModal("Enter PIN for " + st.name, st.pin, () => {
+  const badge = `<span class="grade-pill" style="background:${escapeHtml(st.color)};font-size:0.9rem">${escapeHtml(st.name)} — Grade ${st.grade}</span>`;
+  openPinModal("Enter PIN for " + st.name, st.pinHash, () => {
+    resetSessionUIState();
     activeUserIdx = idx;
     pullCloudSync(false);
     screenStack = ["gate", "student_modes"];
@@ -939,7 +1214,8 @@ function renderTripleIDoors(root){
   const mainDoors = [
     { id:"booklets", photo:"sun", title:"Spoken English Booklets", sub:"Tap Real Photos • Daily Actions & Verbs!", badge:"CLASSROOM", col:"linear-gradient(135deg,#FB7185,#FDBA74)" },
     { id:"worlds", photo:"jungle_scene", title:"Explore Real Worlds", sub:"6 Real-Photo Panoramas • Real Animal Sounds!", badge:"6 WORLDS", col:"linear-gradient(135deg,#A78BFA,#F472B6)" },
-    { id:"studio", photo:"parrot", title:"Learn & Music Studio", sub:"ABC Tracing • Puzzles • Photo Cards • Xylophone", badge:"LEARNING", col:"linear-gradient(135deg,#34D399,#60A5FA)" }
+    { id:"studio", photo:"parrot", title:"Learn & Music Studio", sub:"ABC Tracing • Puzzles • Photo Cards • Xylophone", badge:"AGES 3-4", col:"linear-gradient(135deg,#34D399,#60A5FA)" },
+    { id:"phonics_direct", photo:"book", title:"Phonics & Early Readers", sub:"CVC Word Blending • Digraphs (sh/ch/th/ee)", badge:"AGES 5-6 PHONICS", col:"linear-gradient(135deg,#F59E0B,#FB7185)" }
   ];
   root.innerHTML = `
     <div class="triple-home">
@@ -953,12 +1229,13 @@ function renderTripleIDoors(root){
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <div class="star-pill">⭐ ${state.tripleStars}</div>
+          <button class="btn-parent-lock" style="background:#312E81;color:#FDE68A" onclick="openDoor('t_sleepy')">🌙 Sleepy World</button>
           <button class="btn-parent-lock" onclick="handleTripleBack()">🔒 Parent Exit</button>
         </div>
       </header>
       <div class="triple-3-grid">
         ${mainDoors.map(d => `
-          <button class="triple-door" onclick="openTripleGroup('${d.id}')">
+          <button class="triple-door" onclick="${d.id==='phonics_direct' ? "openDoor('t_phonics')" : `openTripleGroup('${d.id}')`}">
             <img src="${getPhotoSrc(d.photo)}" alt="${d.title}">
             <div class="td-overlay">
               <span class="td-badge" style="background:${d.col};color:#fff">${d.badge}</span>
@@ -1055,6 +1332,15 @@ function renderDoorStage(root){
   else if (d === "t_balloons") renderTripleBalloons(root);
   else if (d === "t_phone") renderTriplePhoneXylo(root);
   else if (d === "t_soundquiz") renderTripleSoundQuiz(root);
+  else if (d === "v9_packs_hub" && window.renderV9PacksHub) window.renderV9PacksHub(root);
+  else if (d === "v9_spatial_iq" && window.renderV9SpatialIQ) window.renderV9SpatialIQ(root);
+  else if (d === "v9_award_cabinet" && window.renderV9AwardCabinet) window.renderV9AwardCabinet(root);
+  else if (d === "v9_host_studio" && window.renderV9HostStudio) window.renderV9HostStudio(root);
+  else if (d === "v9_pack_manager" && window.renderV9PackManager) window.renderV9PackManager(root);
+  else if (d === "v9_shadowing" && window.renderV9Shadowing) window.renderV9Shadowing(root);
+  else if (d === "v9_lexicon" && window.renderV9Lexicon) window.renderV9Lexicon(root);
+  else if (d === "t_phonics" && window.renderTriplePhonics) window.renderTriplePhonics(root);
+  else if (d === "t_sleepy" && window.renderTripleSleepyWorld) window.renderTripleSleepyWorld(root);
 }
 
 // =========================================================================
@@ -1097,7 +1383,7 @@ function renderDailyWarmup(root){
             }).join("")}
           </div>
           <button class="btn-launch full-w" onclick="completeDailyWarmup()">
-            ${doneToday ? "✅ Warm-Up Completed Today! (+ Practice 5 Weak-Spot Qs)" : "🚀 Complete Warm-Up (+25 XP) & Start 5-Q Sprint"}
+            ${doneToday ? "✅ Warm-Up Completed Today! (+ Practice 5 Weak-Spot Qs)" : (state.settings.hideXpForKids !== false ? "🚀 Complete Warm-Up & Start 5-Q Sprint" : "🚀 Complete Warm-Up (+25 XP) & Start 5-Q Sprint")}
           </button>
         </div>
 
@@ -1292,7 +1578,7 @@ function renderQuizSetup(root){
           </div>
           <h3>2. Topic (${arenaCfg.mode==='4p' ? 'Shared English & GK' : 'Grade ' + st.grade + ' Strict Syllabus'})</h3>
           <select class="sel-input full-w" onchange="arenaCfg.topic=this.value">
-            ${topics.map(t => `<option value="${t}" ${arenaCfg.topic===t?'selected':''}>${t}</option>`).join("")}
+            ${topics.map(t => `<option value="${escapeHtml(t)}" ${arenaCfg.topic===t?'selected':''}>${escapeHtml(t)}</option>`).join("")}
           </select>
           <h3>3. Question Timer (Word-Tap OFF in Timed Quiz)</h3>
           <div class="seg-4">
@@ -1387,7 +1673,7 @@ function renderArenaBoard(){
             <button class="ap-opt ${p.answered ? (o.isCorrect?'opt-ok':'opt-dim') : ''}" ${p.answered?'disabled':''} onclick="answerArena(${pi},${oi})">${escapeHtml(o.txt)}</button>
           `).join("")}
         </div>
-        ${p.lastResult ? `<div class="ap-fb">${p.lastResult}</div>` : ""}
+        ${p.lastResult ? `<div class="ap-fb">${escapeHtml(p.lastResult)}</div>` : ""}
       </div>
     `;
   }).join("");
@@ -1532,7 +1818,7 @@ function renderExamRunner(){
       <div class="exam-layout">
         <div class="exam-main">
           <div class="exam-q-head">
-            <span class="pill-info">Q${examState.idx+1}/${examState.items.length} • ${cur.q[2]}</span>
+            <span class="pill-info">Q${examState.idx+1}/${examState.items.length} • ${escapeHtml(cur.q[2])}</span>
             <button class="opt-btn ${cur.flagged?'active':''}" onclick="toggleExamFlag()">${cur.flagged?'🚩 Flagged':'🏳 Flag'}</button>
           </div>
           <h3 class="exam-stem">${escapeHtml(cur.q[3])}</h3>
@@ -1583,7 +1869,7 @@ window.submitExam = function(){
         <div class="setup-card">
           <h2>Score: ${score} / ${examState.items.length} (${pct}%)</h2>
           <div class="topic-bars">
-            ${Object.keys(byTopic).map(k => { const p = Math.round((byTopic[k].c/byTopic[k].t)*100); return `<div class="tbar-row"><span>${k}</span><div class="tbar-track"><div class="tbar-fill" style="width:${p}%"></div></div><strong>${byTopic[k].c}/${byTopic[k].t}</strong></div>`; }).join("")}
+            ${Object.keys(byTopic).map(k => { const p = Math.round((byTopic[k].c/byTopic[k].t)*100); return `<div class="tbar-row"><span>${escapeHtml(k)}</span><div class="tbar-track"><div class="tbar-fill" style="width:${p}%"></div></div><strong>${byTopic[k].c}/${byTopic[k].t}</strong></div>`; }).join("")}
           </div>
           <h3>Missed Questions (Tap any word for EN + SI!)</h3>
           <div class="review-list">
@@ -1702,7 +1988,7 @@ function drawClinic(root, st){
       ${studentBar(clinicTitle, `<span class="pill-warn">${st.mistakes.length} in Clinic</span><button class="opt-btn" style="padding:6px 10px;font-size:.78rem" onclick="openDoor('mistake_sheet')">🖨️ Print Review</button>`)}
       <div class="setup-body">
         <div class="setup-card">
-          <span class="pill-info">${clinicQ[2]} • Grade ${st.grade}</span>
+          <span class="pill-info">${escapeHtml(clinicQ[2])} • Grade ${st.grade}</span>
           <h3 class="exam-stem">${makeTappableText(clinicQ[3])}</h3>
           <div class="grid-2x2">
             ${clinicOpts.map((o,i) => `<button class="big-ans-btn ${clinicAnswered ? (o.isCorrect?'opt-ok':'opt-dim') : ''}" ${clinicAnswered?'disabled':''} onclick="answerClinic(${i})">${escapeHtml(o.txt)}</button>`).join("")}
@@ -1734,12 +2020,19 @@ let activeStoryIdx = 0, storyRate = 0.88;
 
 let showStorySi = true;
 function renderStoriesDoor(root){
-  const stories = window.AIIA_CONTENT.stories || [];
+  const st = state.students[activeUserIdx] || null;
+  const allStories = Array.isArray(window.AIIA_CONTENT && window.AIIA_CONTENT.stories) ? window.AIIA_CONTENT.stories : [];
+  const stories = allStories.filter(item => {
+    if (!item || typeof item !== "object" || !item.title) return false;
+    if (st && item.grade && Number(item.grade) !== Number(st.grade)) return false;
+    return true;
+  });
   if (!stories.length) {
-    root.innerHTML = `<div class="fs-stage">${studentBar("📖 Tap-to-Learn Stories")}<div class="setup-body"><div class="setup-card"><p>No stories loaded.</p></div></div></div>`;
+    root.innerHTML = `<div class="fs-stage">${studentBar("📖 Tap-to-Learn Stories")}<div class="setup-body"><div class="setup-card"><p>No Grade ${st ? st.grade : ""} stories loaded.</p></div></div></div>`;
     return;
   }
-  const s = stories[activeStoryIdx % stories.length];
+  if (activeStoryIdx >= stories.length) activeStoryIdx = 0;
+  const s = stories[activeStoryIdx];
   const hasSi = Array.isArray(s.si_paragraphs) && s.si_paragraphs.length > 0;
   const showSi = state.settings.bilingualSinhala && showStorySi && hasSi;
   const quizzes = Array.isArray(s.quizzes) ? s.quizzes : (s.quiz ? (Array.isArray(s.quiz) ? s.quiz : [s.quiz]) : []);
@@ -1792,7 +2085,7 @@ window.checkStoryQ = function(qi, oi, ans){
   if (oi === ans) {
     playSfx("ok");
     const st = state.students[activeUserIdx]; if (st) { st.xp += 15; if (!st.badges.includes("story_1")) st.badges.push("story_1"); saveState(); }
-    if (fb) fb.innerHTML = "<div class='fb-ok'>✅ Excellent comprehension! +15 XP</div>";
+    if (fb) fb.innerHTML = state.settings.hideXpForKids !== false ? "<div class='fb-ok'>✅ Excellent comprehension!</div>" : "<div class='fb-ok'>✅ Excellent comprehension! +15 XP</div>";
   } else { playSfx("no"); if (fb) fb.innerHTML = "<div class='fb-no'>Read that paragraph again and try once more!</div>"; }
 };
 
@@ -1950,7 +2243,7 @@ window.checkMentalMath = function(v){
   if (v === mmState.ans) {
     playSfx("ok"); if (activeUserIdx>=0&&activeUserIdx<4){ state.students[activeUserIdx].xp+=8; saveState(); }
     if (fb) fb.innerHTML = "<div class='fb-ok'>✅ Correct! +8 XP</div>";
-    setTimeout(()=>{ mmState = genMentalMath(); renderApp(); }, 700);
+    safeTimeout(()=>{ mmState = genMentalMath(); renderApp(); }, 700);
   } else { playSfx("no"); if (fb) fb.innerHTML = "<div class='fb-no'>Answer: " + mmState.ans + "</div>"; }
 };
 window.checkQuickMcq = function(i, ans, ansTxt, tip){
@@ -1959,13 +2252,13 @@ window.checkQuickMcq = function(i, ans, ansTxt, tip){
   if (i === ans) {
     playSfx("ok"); if (activeUserIdx>=0&&activeUserIdx<4){ state.students[activeUserIdx].xp+=10; saveState(); }
     if (fb) fb.innerHTML = "<div class='fb-ok'>✅ Spot on! +10 XP</div>" + tipHtml;
-    setTimeout(()=>{ gIdx++; renderApp(); }, 1050);
+    safeTimeout(()=>{ gIdx++; renderApp(); }, 1050);
   } else { playSfx("no"); if (fb) fb.innerHTML = "<div class='fb-no'>Correct: " + escapeHtml(ansTxt) + "</div>" + tipHtml; }
 };
 window.checkSpelling = function(ans){
   const val = (document.getElementById("spellInp")?.value || "").trim().toLowerCase();
   const fb = document.getElementById("spellFb");
-  if (val === ans.toLowerCase()) { playSfx("ok"); if (activeUserIdx>=0&&activeUserIdx<4){ state.students[activeUserIdx].xp+=10; saveState(); } if (fb) fb.innerHTML="<div class='fb-ok'>✅ Perfect! +10 XP</div>"; setTimeout(()=>{gIdx++;renderApp();},900); }
+  if (val === ans.toLowerCase()) { playSfx("ok"); if (activeUserIdx>=0&&activeUserIdx<4){ state.students[activeUserIdx].xp+=10; saveState(); } if (fb) fb.innerHTML="<div class='fb-ok'>✅ Perfect! +10 XP</div>"; safeTimeout(()=>{gIdx++;renderApp();},900); }
   else { playSfx("no"); if (fb) fb.innerHTML="<div class='fb-no'>Correct: <strong>"+escapeHtml(ans)+"</strong></div>"; }
 };
 window.checkSentence = function(ans){
@@ -1982,7 +2275,7 @@ function renderTrophiesDoor(root){
   const st = state.students[activeUserIdx] || state.students[0];
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar("🏆 Trophies & Word Bank", `<span class="pill-info">⭐ ${st.xp} XP</span>`)}
+      ${studentBar("🏆 Trophies & Word Bank", state.settings.hideXpForKids !== false ? `<span class="pill-info">🏅 ${st.badges.length} Badges</span>` : `<span class="pill-info">⭐ ${st.xp} XP</span>`)}
       <div class="setup-body">
         <div class="setup-card">
           <h3>Achievement Badges (${st.badges.length}/${BADGES_DEF.length})</h3>
@@ -2128,7 +2421,7 @@ function renderTripleTracing(root){
   initTraceCanvas();
   speakText(ph, 0.86, 1.15);
 }
-window.finishTrace = function(){ state.tripleStars++; saveState(); playSfx("win"); launchConfetti(true); setTimeout(()=>{ traceIdx=(traceIdx+1)%TRACE_CHARS.length; renderApp(); }, 1000); };
+window.finishTrace = function(){ state.tripleStars++; saveState(); playSfx("win"); launchConfetti(true); safeTimeout(()=>{ traceIdx=(traceIdx+1)%TRACE_CHARS.length; renderApp(); }, 1000); };
 window.initTraceCanvas = function(){
   const cv = document.getElementById("traceCanvas"); if (!cv) return;
   const ctx = cv.getContext("2d"), ch = TRACE_CHARS[traceIdx];
@@ -2141,7 +2434,10 @@ window.initTraceCanvas = function(){
   const s = e => { e.preventDefault(); draw = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); };
   const m = e => { if (!draw) return; e.preventDefault(); const p = pt(e); ctx.lineTo(p.x,p.y); ctx.strokeStyle = traceColor; ctx.lineWidth = 22; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke(); };
   const u = () => { draw = false; };
-  cv.onmousedown = s; cv.onmousemove = m; window.onmouseup = u; cv.ontouchstart = s; cv.ontouchmove = m; cv.ontouchend = u;
+  clearTraceListeners();
+  activeTraceMouseUp = u;
+  window.addEventListener("mouseup", u);
+  cv.onmousedown = s; cv.onmousemove = m; cv.ontouchstart = s; cv.ontouchmove = m; cv.ontouchend = u;
 };
 
 // --- D. REAL PHOTO WORD CARDS, 4-PIECE PUZZLES (MOB-02), BALLOONS, PHONE & SOUND QUIZ ---
@@ -2239,7 +2535,7 @@ function renderTripleBalloons(root){
   `;
 }
 window.popBalloon = function(v, btn){
-  if (v === bTarget) { playSfx("pop"); playSfx("ok"); btn.style.opacity="0"; state.tripleStars++; saveState(); launchConfetti(true); speakText("Yay! " + v + "!",0.92,1.2); setTimeout(()=>renderApp(),950); }
+  if (v === bTarget) { playSfx("pop"); playSfx("ok"); btn.style.opacity="0"; state.tripleStars++; saveState(); launchConfetti(true); speakText("Yay! " + v + "!",0.92,1.2); safeTimeout(()=>renderApp(),950); }
   else { playSfx("tap"); speakText("That is " + v + "! Find " + bTarget + "!",0.88,1.12); }
 };
 
@@ -2285,18 +2581,18 @@ function renderTripleSoundQuiz(root){
   setTimeout(()=>playRealAnimalSound(sqTarget.id), 350);
 }
 window.pickSoundQuiz = function(id){
-  if (id === sqTarget.id) { state.tripleStars++; saveState(); playSfx("win"); launchConfetti(true); speakText("Yes! That is the " + sqTarget.name + "!",0.92,1.18); setTimeout(()=>renderApp(),1300); }
+  if (id === sqTarget.id) { state.tripleStars++; saveState(); playSfx("win"); launchConfetti(true); speakText("Yes! That is the " + sqTarget.name + "!",0.92,1.18); safeTimeout(()=>renderApp(),1300); }
   else { playSfx("no"); speakText("Listen again!",0.9,1.1); setTimeout(()=>playRealAnimalSound(sqTarget.id),550); }
 };
 
 // =========================================================================
-// 18. MASTER ADMIN PANEL (PIN 1234 — WEEKLY SUMMARY EXPORT, CLOUD SYNC, ROLES)
+// 18. MASTER ADMIN PANEL (HASHED PIN — WEEKLY SUMMARY EXPORT, CLOUD SYNC, ROLES)
 // =========================================================================
 function renderAdminDoor(root){
   const s = state.settings;
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar("⚙️ Master Admin v8.6", `<button class="opt-btn active" onclick="copyWeeklySummary()">📋 Copy Weekly Summary</button>`)}
+      ${studentBar("⚙️ Master Admin v9.0.2", `<button class="opt-btn active" onclick="copyWeeklySummary()">📋 Copy Weekly Summary</button>`)}
       <div class="admin-grid">
         <div class="setup-card">
           <h3>📊 Per-Student Analytics, Missions, PINs &amp; Time Limits</h3>
@@ -2309,9 +2605,10 @@ function renderAdminDoor(root){
                   <div class="muted" style="font-size:0.8rem;margin:3px 0">Weakest: ${escapeHtml(getWeakestTopic(st))} • Seen Qs: ${Object.keys(st.seenIds||{}).length} • 📅 ${Object.keys(st.completedUnits||{}).length} Units • 🧠 ${Object.values(st.vocabBoxes||{}).filter(b=>b===3).length} Vocab • 🏺 ${(st.goodDeeds||[]).length} Deeds</div>
                   <div class="an-row">
                     <input class="text-input" id="mis_${i}" value="${escapeHtml(st.mission||'')}" placeholder="Today's Mission...">
-                    <input class="text-input" style="max-width:74px" id="pin_${i}" value="${escapeHtml(st.pin)}" maxlength="4" placeholder="PIN">
+                    <input class="text-input" style="max-width:74px" id="pin_${i}" value="" maxlength="4" placeholder="New PIN">
                     <input class="text-input" style="max-width:86px" id="lim_${i}" type="number" min="0" value="${st.timeLimitMin||0}" title="Daily limit (min, 0=off)">
                     <button class="opt-btn active" onclick="saveStudentAdmin(${i})">Save</button>
+                    <button class="opt-btn" onclick="promoteStudentGrade(${i})" title="Promote to next grade (keeps Lifelong Vault)">🎓 Promote</button>
                   </div>
                 </div>
               `;
@@ -2335,19 +2632,24 @@ function renderAdminDoor(root){
               ["bilingualSinhala","Bilingual Sinhala Definitions (G5 & G7)"],
               ["readAloud","English Read-Aloud"],
               ["g5Handicap","4P Cross-Grade Fair Handicap for Grade 5 (+5s & 1.25x)"],
-              ["doublePoints","Double XP & Arena Points"],
+              ["hideXpForKids","Zero-XP Kid Interface (Hide raw XP from kids; keep stats in Admin)"],
+              ["examSeason","Exam Season Toggle (Adapts Today’s Mission to Exam Revision)"],
+              ["doublePoints","Double Internal Mastery Points"],
               ["autoFullscreen","Auto Browser Fullscreen on Door Open (OFF recommended on Android)"]
             ].map(([k,lbl]) => `<label class="toggle-row"><span>${lbl}</span><input type="checkbox" ${s[k]?'checked':''} onchange="state.settings['${k}']=this.checked;saveState();showToast('Saved!','#059669')"></label>`).join("")}
           </div>
           <h3 style="margin-top:14px">☁️ Two-Way Cloud Sync (Code.gs v8) &amp; Admin PIN</h3>
           <div class="an-row">
-            <input class="text-input" style="max-width:96px" id="adminPinInp" value="${escapeHtml(state.adminPin)}" maxlength="4" placeholder="Admin PIN">
+            <input class="text-input" style="max-width:96px" id="adminPinInp" value="" maxlength="4" placeholder="New Admin PIN">
             <input class="text-input" id="sheetsUrlInp" value="${escapeHtml(s.sheetsUrl||'')}" placeholder="Google Apps Script Web App URL">
+            <input class="text-input" style="max-width:150px" id="syncTokenInp" type="password" value="${escapeHtml(s.syncToken||'')}" placeholder="Sync Token (optional)">
             <button class="opt-btn active" onclick="saveMasterSystem()">Save</button>
           </div>
           <div class="opt-row" style="margin-top:10px">
             <button class="opt-btn active" onclick="pushCloudSync(true)">⬆️ Push Sync</button>
             <button class="opt-btn active" onclick="pullCloudSync(true)">⬇️ Pull Cloud</button>
+            <button class="opt-btn active" onclick="openDoor('v9_pack_manager')">📦 Offline Pack Manager</button>
+            <button class="opt-btn active" onclick="openDoor('v9_host_studio')">🎙️ Parent Host Studio</button>
             <button class="opt-btn" onclick="cacheAllRealSounds()">🔊 Cache Offline Sounds</button>
             <button class="opt-btn" onclick="exportBackupJson()">💾 Export JSON</button>
             <button class="opt-btn" onclick="document.getElementById('importFile').click()">📂 Import JSON</button>
@@ -2355,13 +2657,49 @@ function renderAdminDoor(root){
           </div>
           <div id="cacheStatus" class="muted" style="margin-top:8px;font-size:0.82rem">Queue: ${state.syncQueue.length} • Last sync: ${state.lastSync || "Not yet"}</div>
         </div>
+        <div class="setup-card" style="grid-column:1/-1">
+          <h3>📝 Custom Question Manager (${(state.customQs||[]).length} Saved)</h3>
+          <div class="an-row" style="margin-bottom:8px;flex-wrap:wrap">
+            <select class="sel-input" id="cqGrade" style="max-width:120px">
+              <option value="7">Grade 7</option>
+              <option value="5">Grade 5</option>
+            </select>
+            <input class="text-input" id="cqTopic" style="max-width:180px" placeholder="Subject / Topic (e.g. Science)">
+            <input class="text-input" id="cqPrompt" placeholder="Question text...">
+          </div>
+          <div class="an-row" style="margin-bottom:8px;flex-wrap:wrap">
+            <input class="text-input" id="cqOpt0" placeholder="Option A">
+            <input class="text-input" id="cqOpt1" placeholder="Option B">
+            <input class="text-input" id="cqOpt2" placeholder="Option C">
+            <input class="text-input" id="cqOpt3" placeholder="Option D">
+          </div>
+          <div class="an-row" style="margin-bottom:10px;flex-wrap:wrap">
+            <select class="sel-input" id="cqAns" style="max-width:150px">
+              <option value="0">Correct: Option A</option>
+              <option value="1">Correct: Option B</option>
+              <option value="2">Correct: Option C</option>
+              <option value="3">Correct: Option D</option>
+            </select>
+            <input class="text-input" id="cqSi" placeholder="Optional Sinhala hint / explanation...">
+            <button class="opt-btn active" onclick="saveCustomQ()">➕ Add Question</button>
+          </div>
+          <div class="analytics-list" style="max-height:220px;overflow:auto">
+            ${(state.customQs||[]).length ? (state.customQs||[]).map((q, qi) => `
+              <div class="an-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <div style="font-size:0.84rem"><strong>G${q.grade} • ${escapeHtml(q.topic||'Custom')}</strong>: ${escapeHtml(q.q)}</div>
+                <button class="opt-btn" onclick="deleteCustomQ(${qi})">🗑️</button>
+              </div>
+            `).join("") : `<div class="muted" style="font-size:0.84rem">No custom questions yet. Added questions automatically join that grade's quizzes and sync to Google Sheets.</div>`}
+          </div>
+        </div>
+
       </div>
     </div>
   `;
 }
 
 window.copyWeeklySummary = function(){
-  const lines = ["AIIA FORCE v8.6 — Weekly Family Progress Summary (" + todayStr() + ")"];
+  const lines = ["AIIA FORCE v9.0.2 — Weekly Family Progress Summary (" + todayStr() + ")"];
   state.students.forEach(st => {
     const acc = st.total ? Math.round((st.correct/st.total)*100) : 0;
     lines.push("• " + st.name + " (G" + st.grade + "): " + st.xp + " XP | " + acc + "% acc (" + st.correct + "/" + st.total + ") | Units " + Object.keys(st.completedUnits||{}).length + " | Vocab " + Object.values(st.vocabBoxes||{}).filter(b=>b===3).length + " | Deeds " + (st.goodDeeds||[]).length + " | Clinic " + st.mistakes.length + " | Weakest: " + getWeakestTopic(st));
@@ -2381,24 +2719,49 @@ function fallbackCopy(txt){
 window.saveStudentAdmin = function(i){
   state.students[i].mission = document.getElementById("mis_"+i)?.value || "";
   const p = (document.getElementById("pin_"+i)?.value || "").replace(/\D/g,"");
-  if (p.length === 4) state.students[i].pin = p;
+  if (p.length === 4) { state.students[i].pinHash = hashPin(p); delete state.students[i].pin; }
   state.students[i].timeLimitMin = Math.max(0, Number(document.getElementById("lim_"+i)?.value || 0));
   state.students[i].updatedAt = Date.now();
   saveState(); showToast("Updated " + state.students[i].name + "!", "#059669");
 };
 window.saveMasterSystem = function(){
   const p = (document.getElementById("adminPinInp")?.value || "").replace(/\D/g,"");
-  if (p.length === 4) state.adminPin = p;
+  if (p.length === 4) { state.adminPinHash = hashPin(p); delete state.adminPin; }
   state.settings.sheetsUrl = (document.getElementById("sheetsUrlInp")?.value || "").trim();
+  state.settings.syncToken = (document.getElementById("syncTokenInp")?.value || "").trim();
   state.settings.tripleTimeLimitMin = Math.max(0, Number(document.getElementById("tLimInp")?.value || 0));
   saveState(); showToast("Master Settings Saved!", "#059669");
 };
+
+window.saveCustomQ = function(){
+  const grade = Number(document.getElementById("cqGrade")?.value || 7);
+  const topic = (document.getElementById("cqTopic")?.value || "Custom").trim();
+  const q = (document.getElementById("cqPrompt")?.value || "").trim();
+  const opts = [0,1,2,3].map(i => (document.getElementById("cqOpt"+i)?.value || "").trim());
+  const ans = Number(document.getElementById("cqAns")?.value || 0);
+  const si = (document.getElementById("cqSi")?.value || "").trim();
+  if (!q || opts.some(o => !o)) { showToast("Fill question and all 4 options", "#B45309"); return; }
+  state.customQs = state.customQs || [];
+  state.customQs.push({ id: "cq_" + Date.now(), grade, topic, q, o: opts, a: ans, si });
+  saveState();
+  enqueueSync("custom_q_add", { grade, topic });
+  showToast("Custom question added for Grade " + grade + "!", "#059669");
+  renderApp();
+};
+window.deleteCustomQ = function(idx){
+  if (!Array.isArray(state.customQs)) return;
+  state.customQs.splice(idx, 1);
+  saveState();
+  showToast("Custom question removed", "#334155");
+  renderApp();
+};
+
 window.cacheAllRealSounds = async function(){
   const stEl = document.getElementById("cacheStatus");
   if (!("caches" in window)) { showToast("Offline cache works on live HTTPS GitHub Pages", "#B45309"); return; }
   const urls = Object.values(REAL_AUDIO_URLS); let ok = 0;
   try {
-    const cache = await caches.open("aiia-force-v8-6-audio");
+    const cache = await caches.open(window.AIIA_CONFIG.audioCache);
     for (const u of urls) {
       try { const res = await fetch(u, { mode:"cors" }); if (res.ok) { await cache.put(u, res); ok++; } } catch(e){}
       if (stEl) stEl.textContent = "Caching real sounds: " + ok + "/" + urls.length;
@@ -2408,14 +2771,16 @@ window.cacheAllRealSounds = async function(){
 };
 window.exportBackupJson = function(){
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)], { type:"application/json" }));
-  a.download = "AIIA_FORCE_V8.6_Backup.json"; a.click();
+  const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)], { type:"application/json" }));
+  a.href = blobUrl;
+  a.download = "AIIA_FORCE_V9.0.2_Backup.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
   showToast("Backup JSON downloaded!", "#059669");
 };
 window.importBackupJson = function(ev){
   const f = ev.target.files && ev.target.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { try { const o = JSON.parse(r.result); if (o && Array.isArray(o.students)) { localStorage.setItem(STORAGE_KEY, JSON.stringify(o)); state = loadState(); saveState(); showToast("Backup imported & upgraded to V8.6!", "#059669"); renderApp(); } } catch(e){ showToast("Invalid JSON", "#DC2626"); } };
+  r.onload = () => { try { const o = JSON.parse(r.result); if (o && Array.isArray(o.students)) { localStorage.setItem(STORAGE_KEY, JSON.stringify(o)); state = loadState(); saveState(); showToast("Backup imported & upgraded to v9.0.2!", "#059669"); renderApp(); } } catch(e){ showToast("Invalid JSON", "#DC2626"); } };
   r.readAsText(f);
 };
 
@@ -2448,6 +2813,8 @@ window.addEventListener("load", () => {
   else if (modeParam === "g7") { activeGradeDoor = 7; screenStack = ["gate", "grade_select"]; }
   else if (modeParam === "g5") { activeGradeDoor = 5; screenStack = ["gate", "grade_select"]; }
   renderApp();
+  restoreFromIDBIfNeeded();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
   startScreenTimeWatcher();
   pullCloudSync(false);
 });
@@ -2636,7 +3003,7 @@ window.markSylUnit = function(uid, val){
     st.xp += 15;
     st.lastCheckinDate = todayStr();
     playSfx("win");
-    showToast("✅ Lesson marked complete (+15 XP)!");
+    showToast(state.settings.hideXpForKids !== false ? "✅ Lesson marked complete!" : "✅ Lesson marked complete (+15 XP)!");
   } else {
     delete st.completedUnits[uid];
     playSfx("tap");
@@ -2719,10 +3086,10 @@ window.__AIIA_QA__ = {
   openGradeGate: g => { activeGradeDoor = g; screenStack = ["gate", "grade_select"]; renderApp(); },
   openDoor: d => window.openDoor(d),
   enterTripleI: () => { activeUserIdx = 99; screenStack = ["gate", "triple_doors"]; renderApp(); },
-  openTripleSub: s => { activeTripleSub = s; screenStack = ["gate", "triple_doors", "triple_sub"]; renderApp(); },
+  openTripleSub: s => { tripleSubGroup = s; screenStack = ["gate", "triple_doors", "triple_sub"]; renderApp(); },
   openWrittenPaper: (g, i) => window.openWrittenPaper(g, i),
-  startArenaTest: p => { window.openDoor("quiz_arena"); arenaCfg.players = p; window.launchArena(); },
-  startExamTest: () => { window.openDoor("exam_sim"); window.launchExam("ALL", 10, 10, "QA Mock"); },
+  startArenaTest: m => { window.openDoor("quiz_arena"); arenaCfg.mode = m || "1p"; window.startArenaCountdown(); },
+  startExamTest: () => { window.openDoor("exam_sim"); window.startExam(10, 10, "ALL", "QA Mock"); },
   renderApp: () => renderApp()
 };
 
@@ -2833,21 +3200,21 @@ function getStudentVocabList(st){
   const dict = window.AIIA_CONTENT.dict || {};
   const baseWords = new Set(base.map(v => String(v.word || "").toLowerCase()));
   const seenSaved = new Set();
-  const extras = (st.savedWords || []).filter(w => {
-    const lw = String(w || "").toLowerCase();
+  const extras = dedupeSavedWords(st.savedWords).filter(item => {
+    const lw = item.w;
     if (!lw || baseWords.has(lw) || seenSaved.has(lw)) return false;
     seenSaved.add(lw); return true;
-  }).map((w, i) => {
-    const d = dict[w.toLowerCase()] || {};
+  }).map(item => {
+    const d = dict[item.w] || {};
     return {
-      id: "sw_" + w.toLowerCase(),
+      id: "sw_" + item.w,
       grade: st.grade,
       cat: "Saved Words",
       icon: "⭐",
-      word: w,
-      en: d.en || "Saved from your Tap-to-Learn reading!",
-      si: d.si || "",
-      ex: d.ex || ("Practice using '" + w + "' in a sentence today.")
+      word: item.w,
+      en: item.en || d.en || "Saved from your Tap-to-Learn reading!",
+      si: item.si || d.si || "",
+      ex: d.ex || ("Practice using '" + item.w + "' in a sentence today.")
     };
   });
   return base.concat(extras);
@@ -3019,7 +3386,7 @@ function renderDeedsJar(root){
             <div class="jar-lid"></div>
             <div class="jar-glass">
               ${st.goodDeeds.length === 0 ? `<div class="muted" style="margin:auto;font-size:.86rem">Log your first good deed to drop a glowing star inside!</div>` :
-                st.goodDeeds.slice(-36).map(g => `<span class="jar-star" style="background:${g.color||'#F59E0B'}" title="${escapeHtml(g.text)}">${g.icon||'⭐'}</span>`).join("")
+                st.goodDeeds.slice(-36).map(g => `<span class="jar-star" style="background:${escapeHtml(g.color||'#F59E0B')}" title="${escapeHtml(g.text)}">${escapeHtml(g.icon||'⭐')}</span>`).join("")
               }
             </div>
             <div style="margin-top:12px;font-weight:800;font-size:1.05rem;color:#FCD34D">${escapeHtml(st.name)}'s Barakah Jar • ${todayCnt} Today</div>
@@ -3056,7 +3423,7 @@ function renderDeedsJar(root){
               ${recent.map(g => `
                 <div class="syl-mini-row">
                   <div style="display:flex;align-items:center;gap:10px">
-                    <span class="jar-star" style="background:${g.color||'#10B981'}">${g.icon||'⭐'}</span>
+                    <span class="jar-star" style="background:${escapeHtml(g.color||'#10B981')}">${escapeHtml(g.icon||'⭐')}</span>
                     <div>
                       <div style="font-weight:700;font-size:.92rem">${escapeHtml(g.text)}</div>
                       <div class="muted" style="font-size:.76rem">${escapeHtml(g.date)}</div>
@@ -3084,7 +3451,7 @@ window.addGoodDeed = function(icon, text, color){
   enqueueSync("good_deed", entry);
   playSfx("win");
   launchConfetti(false);
-  showToast("✨ MashaAllah! Star added to your Barakah Jar (+10 XP)!");
+  showToast(state.settings.hideXpForKids !== false ? "✨ MashaAllah! Star added to your Barakah Jar!" : "✨ MashaAllah! Star added to your Barakah Jar (+10 XP)!");
   renderDeedsJar(document.getElementById("appRoot"));
 };
 
@@ -3098,7 +3465,7 @@ window.addCustomDeed = function(){
 window.copyDeedsSummary = function(){
   const st = state.students[activeUserIdx] || state.students[0];
   const deeds = (st.goodDeeds || []).slice(-10).reverse();
-  const txt = "AIIA FORCE v8.6 — " + st.name + "'s Good Deeds Jar (" + (st.goodDeeds||[]).length + " total)\n" +
+  const txt = "AIIA FORCE v9.0.2 — " + st.name + "'s Good Deeds Jar (" + (st.goodDeeds||[]).length + " total)\n" +
     deeds.map(d => "• [" + d.date + "] " + d.icon + " " + d.text).join("\n");
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).then(() => showToast("📋 Good Deeds summary copied!", "#059669")).catch(() => {

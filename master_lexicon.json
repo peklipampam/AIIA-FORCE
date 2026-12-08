@@ -1,0 +1,4184 @@
+{
+  "version": "1.0.0",
+  "term": 1,
+  "total_words": 163,
+  "tier_counts": {
+    "tier1_golden_overlap": 12,
+    "tier2_subject_terms": 145,
+    "tier3_general_fluency": 6
+  },
+  "entries": [
+    {
+      "id": "lex_duration",
+      "word": "duration",
+      "display": "Duration",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 Mathematics concept: Duration",
+      "si_meaning": "කාල අන්තරය",
+      "context_sentence": "Convert between 12-hour and 24-hour clocks, calculate ____s, and understand time zones.",
+      "answer": "duration",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 6,
+          "page": 6
+        }
+      ]
+    },
+    {
+      "id": "lex_element",
+      "word": "element",
+      "display": "Element",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 Mathematics concept: Element",
+      "si_meaning": "අවයවය",
+      "context_sentence": "Group well-defined ____s into sets using curly braces and Venn diagrams.",
+      "answer": "element",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_environment",
+      "word": "environment",
+      "display": "Environment",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 Scholarship Paper II (Written) concept: Environment",
+      "si_meaning": "පරිසරය",
+      "context_sentence": "Answer concise 1-line structured questions on Sri Lankan science, ____, and heritage.",
+      "answer": "environment",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Scholarship Paper II (Written)",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_instruction",
+      "word": "instruction",
+      "display": "Instruction",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 English Language concept: Instruction",
+      "si_meaning": "උපදෙස",
+      "context_sentence": "Use opposites, prepositions of place, imperative ____s, and descriptive observation sentences.",
+      "answer": "instruction",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "English Language",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_latitude",
+      "word": "latitude",
+      "display": "Latitude",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 Geography concept: Latitude",
+      "si_meaning": "අක්ෂාංශ",
+      "context_sentence": "Understand Earth's rotation/revolution, hemispheres, ____s, longitudes, and map scales.",
+      "answer": "latitude",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Geography",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_longitude",
+      "word": "longitude",
+      "display": "Longitude",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 Geography concept: Longitude",
+      "si_meaning": "දේශාංශ",
+      "context_sentence": "Understand Earth's rotation/revolution, hemispheres, latitudes, ____s, and map scales.",
+      "answer": "longitude",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Geography",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_opposite",
+      "word": "opposite",
+      "display": "Opposite",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 English Language concept: Opposite",
+      "si_meaning": "විරුද්ධ පදය",
+      "context_sentence": "Use ____s, prepositions of place, imperative instructions, and descriptive observation sentences.",
+      "answer": "opposite",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "English Language",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_parallel",
+      "word": "parallel",
+      "display": "Parallel",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 Mathematics concept: Parallel",
+      "si_meaning": "සමාන්තර",
+      "context_sentence": "Identify ____ lines, draw them with set squares, and recognize equal spacing.",
+      "answer": "parallel",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 7,
+          "page": 7
+        }
+      ]
+    },
+    {
+      "id": "lex_posture",
+      "word": "posture",
+      "display": "Posture",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 Health & PE concept: Posture",
+      "si_meaning": "ඉරියව්ව",
+      "context_sentence": "Maintain healthy spinal ____ while sitting, walking, and sleeping to prevent injury and fatigue.",
+      "answer": "posture",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Health & PE",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_set",
+      "word": "set",
+      "display": "Set",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 Mathematics concept: Set",
+      "si_meaning": "කුලකය",
+      "context_sentence": "Group well-defined elements into ____s using curly braces and Venn diagrams.",
+      "answer": "set",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_symmetry",
+      "word": "symmetry",
+      "display": "Symmetry",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 Mathematics concept: Symmetry",
+      "si_meaning": "සමමිතිය",
+      "context_sentence": "Identify plane figures that fold into two identical halves and count axes of ____.",
+      "answer": "symmetry",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_water",
+      "word": "water",
+      "display": "Water cycle",
+      "tier": 1,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Key Term 1 Environment (Parisaraya) concept: Water cycle",
+      "si_meaning": "ජල චක්‍රය",
+      "context_sentence": "Explain the ____ cycle, clean drinking ____, monsoon seasons, and preventing dengue/diseases.",
+      "answer": "water",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Environment (Parisaraya)",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_abundant",
+      "word": "abundant",
+      "display": "abundant",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Existing in plentiful, large amounts",
+      "si_meaning": "බහුල / සුලභ",
+      "context_sentence": "Use the word ____ correctly in a sentence (Existing in plentiful, large amounts).",
+      "answer": "abundant",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_adjective",
+      "word": "adjective",
+      "display": "Adjective",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 English Language concept: Adjective",
+      "si_meaning": "නාම විශේෂණය",
+      "context_sentence": "Introduce friends, use polite modals (should/should not), ____s, and personal descriptions.",
+      "answer": "adjective",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "English Language",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_ancient",
+      "word": "ancient",
+      "display": "ancient",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Belonging to the very distant past",
+      "si_meaning": "පෞරාණික / පැරණි",
+      "context_sentence": "Use the word ____ correctly in a sentence (Belonging to the very distant past).",
+      "answer": "ancient",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_antivirus",
+      "word": "antivirus",
+      "display": "Antivirus",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 ICT concept: Antivirus",
+      "si_meaning": "වෛරස් නාශකය",
+      "context_sentence": "Protect hardware (UPS, surge protectors, dust/heat control) and software (____, passwords).",
+      "answer": "antivirus",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "ICT",
+          "term": 1,
+          "unit": 3,
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "lex_apologize",
+      "word": "apologize",
+      "display": "apologize",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "To say sorry sincerely for a mistake",
+      "si_meaning": "සමාව ඉල්ලීම",
+      "context_sentence": "Use the word ____ correctly in a sentence (To say sorry sincerely for a mistake).",
+      "answer": "apologize",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_axis",
+      "word": "axis",
+      "display": "Axis of symmetry",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Mathematics concept: Axis of symmetry",
+      "si_meaning": "සමමිතික අක්ෂය",
+      "context_sentence": "In Grade 7 Mathematics, we study ____ (Key Term 1 Mathematics concept: Axis of symmetry).",
+      "answer": "axis",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_banyan",
+      "word": "banyan",
+      "display": "banyan",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A huge shade tree with hanging aerial roots",
+      "si_meaning": "නුග ගස",
+      "context_sentence": "Use the word ____ correctly in a sentence (A huge shade tree with hanging aerial roots).",
+      "answer": "banyan",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_base",
+      "word": "base",
+      "display": "Base",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Mathematics concept: Base",
+      "si_meaning": "පාදය",
+      "context_sentence": "Express repeated multiplication in index form (____ and power) and simplify products.",
+      "answer": "base",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 5,
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "lex_biodiversity",
+      "word": "biodiversity",
+      "display": "biodiversity",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Rich variety of plants and animals living in one habitat",
+      "si_meaning": "ජෛව විවිධත්වය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Rich variety of plants and animals living in ).",
+      "answer": "biodiversity",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_blessing",
+      "word": "blessing",
+      "display": "blessing",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A gift of goodness and favor from Allah",
+      "si_meaning": "ආශීර්වාදය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A gift of goodness and favor from Allah).",
+      "answer": "blessing",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_bodmas",
+      "word": "bodmas",
+      "display": "BODMAS",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Mathematics concept: BODMAS",
+      "si_meaning": "කර්ම පිළිවෙළ",
+      "context_sentence": "Apply ____ order of operations to multi-step whole number expressions.",
+      "answer": "bodmas",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 3,
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "lex_borrow",
+      "word": "borrow",
+      "display": "borrow",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "To take and use something temporarily and return it",
+      "si_meaning": "ණයට ගන්නවා / ඉල්ලා ගන්නවා",
+      "context_sentence": "Use the word ____ correctly in a sentence (To take and use something temporarily and ret).",
+      "answer": "borrow",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_breeze",
+      "word": "breeze",
+      "display": "breeze",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A gentle, refreshing wind",
+      "si_meaning": "මඳ සුළඟ",
+      "context_sentence": "Use the word ____ correctly in a sentence (A gentle, refreshing wind).",
+      "answer": "breeze",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_bridge",
+      "word": "bridge",
+      "display": "bridge",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A structure built to cross a river or road",
+      "si_meaning": "පාලම",
+      "context_sentence": "Use the word ____ correctly in a sentence (A structure built to cross a river or road).",
+      "answer": "bridge",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_calculate",
+      "word": "calculate",
+      "display": "calculate",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "To find a number or answer using mathematics",
+      "si_meaning": "ගණනය කරන්න",
+      "context_sentence": "Use the word ____ correctly in a sentence (To find a number or answer using mathematics).",
+      "answer": "calculate",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_canopy",
+      "word": "canopy",
+      "display": "canopy",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "The high leafy roof formed by tall forest trees",
+      "si_meaning": "වන වියන",
+      "context_sentence": "Use the word ____ correctly in a sentence (The high leafy roof formed by tall forest tre).",
+      "answer": "canopy",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_capacitor",
+      "word": "capacitor",
+      "display": "Capacitor",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Science concept: Capacitor",
+      "si_meaning": "ධාරිත්‍රකය",
+      "context_sentence": "Generate positive and negative charges by rubbing, observe attraction/repulsion, and study ____s.",
+      "answer": "capacitor",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Science",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_chena",
+      "word": "chena",
+      "display": "Chena cultivation",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 History concept: Chena cultivation",
+      "si_meaning": "හේන් ගොවිතැන",
+      "context_sentence": "Explore ancient Sri Lankan paddy & ____ agriculture, handicraft industries, trade, and folk culture.",
+      "answer": "chena",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "History",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_chlorophyll",
+      "word": "chlorophyll",
+      "display": "chlorophyll",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Green pigment in leaves that traps sunlight",
+      "si_meaning": "හරිතප්‍රද",
+      "context_sentence": "Use the word ____ correctly in a sentence (Green pigment in leaves that traps sunlight).",
+      "answer": "chlorophyll",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_cinnamon",
+      "word": "cinnamon",
+      "display": "cinnamon",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A sweet aromatic bark spice famous in Sri Lanka",
+      "si_meaning": "කුරුඳු",
+      "context_sentence": "Use the word ____ correctly in a sentence (A sweet aromatic bark spice famous in Sri Lan).",
+      "answer": "cinnamon",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_cleanliness",
+      "word": "cleanliness",
+      "display": "cleanliness",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "The habit of keeping oneself and surroundings clean",
+      "si_meaning": "පිරිසිදුකම",
+      "context_sentence": "Use the word ____ correctly in a sentence (The habit of keeping oneself and surroundings).",
+      "answer": "cleanliness",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_compass",
+      "word": "compass",
+      "display": "compass",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "An instrument showing direction (North, South, East, West)",
+      "si_meaning": "මාලිමාව",
+      "context_sentence": "Use the word ____ correctly in a sentence (An instrument showing direction (North, South).",
+      "answer": "compass",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_compassion",
+      "word": "compassion",
+      "display": "compassion",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Deep kindness and desire to help someone who is suffering",
+      "si_meaning": "කරුණාව",
+      "context_sentence": "Use the word ____ correctly in a sentence (Deep kindness and desire to help someone who ).",
+      "answer": "compassion",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_condensation",
+      "word": "condensation",
+      "display": "condensation",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Water vapour cooling to form tiny cloud droplets",
+      "si_meaning": "ඝනීභවනය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Water vapour cooling to form tiny cloud dropl).",
+      "answer": "condensation",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_coolant",
+      "word": "coolant",
+      "display": "Coolant",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Science concept: Coolant",
+      "si_meaning": "සිසිලනකාරකය",
+      "context_sentence": "Demonstrate water's role as a universal solvent, a ____, and a medium for biological life.",
+      "answer": "coolant",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Science",
+          "term": 1,
+          "unit": 4,
+          "page": 4
+        }
+      ]
+    },
+    {
+      "id": "lex_cooperation",
+      "word": "cooperation",
+      "display": "cooperation",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Working together peacefully for a shared goal",
+      "si_meaning": "සහයෝගීතාව",
+      "context_sentence": "Use the word ____ correctly in a sentence (Working together peacefully for a shared goal).",
+      "answer": "cooperation",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_courage",
+      "word": "courage",
+      "display": "courage",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Bravery to do what is right even when you feel afraid",
+      "si_meaning": "ධෛර්යය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Bravery to do what is right even when you fee).",
+      "answer": "courage",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_courageous",
+      "word": "courageous",
+      "display": "courageous",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Brave and fearless in facing challenges",
+      "si_meaning": "ධෛර්යවන්ත",
+      "context_sentence": "Use the word ____ correctly in a sentence (Brave and fearless in facing challenges).",
+      "answer": "courageous",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_curious",
+      "word": "curious",
+      "display": "curious",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Eager to learn and discover new things",
+      "si_meaning": "කුතුහලයෙන් පිරි",
+      "context_sentence": "Use the word ____ correctly in a sentence (Eager to learn and discover new things).",
+      "answer": "curious",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_dawn",
+      "word": "dawn",
+      "display": "dawn",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "The first light of morning before sunrise",
+      "si_meaning": "අලුයම",
+      "context_sentence": "Use the word ____ correctly in a sentence (The first light of morning before sunrise).",
+      "answer": "dawn",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_dicot",
+      "word": "dicot",
+      "display": "Dicot",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Science concept: Dicot",
+      "si_meaning": "ද්විබීජපත්‍රී",
+      "context_sentence": "Compare flowering and non-flowering plants, monocot vs. ____ features, and parts of a ____ flower.",
+      "answer": "dicot",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Science",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_diligent",
+      "word": "diligent",
+      "display": "diligent",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Working carefully and steadily with effort",
+      "si_meaning": "උත්සාහවන්ත / කඩිසර",
+      "context_sentence": "Use the word ____ correctly in a sentence (Working carefully and steadily with effort).",
+      "answer": "diligent",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_disciplined",
+      "word": "disciplined",
+      "display": "disciplined",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Following good habits and rules with self-control",
+      "si_meaning": "විනයගරුක",
+      "context_sentence": "Use the word ____ correctly in a sentence (Following good habits and rules with self-con).",
+      "answer": "disciplined",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_discovered",
+      "word": "discovered",
+      "display": "discovered",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Found something unexpectedly or for the first time",
+      "si_meaning": "සොයා ගත්තා",
+      "context_sentence": "Use the word ____ correctly in a sentence (Found something unexpectedly or for the first).",
+      "answer": "discovered",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_dynamo",
+      "word": "dynamo",
+      "display": "Dynamo",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Science concept: Dynamo",
+      "si_meaning": "ඩයිනමෝව",
+      "context_sentence": "Explain chemical cells, electromagnetic induction in ____s, solar cells, and AC vs. DC current.",
+      "answer": "dynamo",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Science",
+          "term": 1,
+          "unit": 3,
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "lex_ecosystem",
+      "word": "ecosystem",
+      "display": "ecosystem",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A community of living things and their natural environment",
+      "si_meaning": "පරිසර පද්ධතිය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A community of living things and their natura).",
+      "answer": "ecosystem",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_electromagnetic",
+      "word": "electromagnetic",
+      "display": "Electromagnetic induction",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Science concept: Electromagnetic induction",
+      "si_meaning": "",
+      "context_sentence": "Explain chemical cells, ____ induction in dynamos, solar cells, and AC vs. DC current.",
+      "answer": "electromagnetic",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Science",
+          "term": 1,
+          "unit": 3,
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "lex_elephant",
+      "word": "elephant",
+      "display": "elephant",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "The largest land mammal, treasured in Sri Lanka",
+      "si_meaning": "අලියා",
+      "context_sentence": "Use the word ____ correctly in a sentence (The largest land mammal, treasured in Sri Lan).",
+      "answer": "elephant",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_endemic",
+      "word": "endemic",
+      "display": "endemic",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Found naturally only in one specific country or island",
+      "si_meaning": "ආවේණික",
+      "context_sentence": "Use the word ____ correctly in a sentence (Found naturally only in one specific country ).",
+      "answer": "endemic",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_evaporation",
+      "word": "evaporation",
+      "display": "evaporation",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Water turning into vapour when heated by the sun",
+      "si_meaning": "වාෂ්පීකරණය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Water turning into vapour when heated by the ).",
+      "answer": "evaporation",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_experiment",
+      "word": "experiment",
+      "display": "experiment",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A scientific test to discover how something works",
+      "si_meaning": "පරීක්ෂණය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A scientific test to discover how something w).",
+      "answer": "experiment",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_flourish",
+      "word": "flourish",
+      "display": "flourish",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "To grow strongly and healthily",
+      "si_meaning": "සශ්‍රීකව වැඩෙනවා",
+      "context_sentence": "Use the word ____ correctly in a sentence (To grow strongly and healthily).",
+      "answer": "flourish",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_food",
+      "word": "food",
+      "display": "Food chain",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Environment (Parisaraya) concept: Food chain",
+      "si_meaning": "ආහාර දාමය",
+      "context_sentence": "Classify local Sri Lankan plants, flowering habits, ____ chains, and animal habitats.",
+      "answer": "food",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Environment (Parisaraya)",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_forgive",
+      "word": "forgive",
+      "display": "forgive",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "To stop feeling angry toward someone who erred",
+      "si_meaning": "සමාව දීම",
+      "context_sentence": "Use the word ____ correctly in a sentence (To stop feeling angry toward someone who erre).",
+      "answer": "forgive",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_fortress",
+      "word": "fortress",
+      "display": "fortress",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A strong historic building protected by walls",
+      "si_meaning": "බලකොටුව",
+      "context_sentence": "Use the word ____ correctly in a sentence (A strong historic building protected by walls).",
+      "answer": "fortress",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_fragile",
+      "word": "fragile",
+      "display": "fragile",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Delicate and easily broken",
+      "si_meaning": "බිඳෙනසුළු",
+      "context_sentence": "Use the word ____ correctly in a sentence (Delicate and easily broken).",
+      "answer": "fragile",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_friction",
+      "word": "friction",
+      "display": "friction",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Force that slows down moving objects rubbing together",
+      "si_meaning": "ඝර්ෂණය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Force that slows down moving objects rubbing ).",
+      "answer": "friction",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_garden",
+      "word": "garden",
+      "display": "garden",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A piece of land used to grow plants and flowers",
+      "si_meaning": "ගෙවත්ත",
+      "context_sentence": "Use the word ____ correctly in a sentence (A piece of land used to grow plants and flowe).",
+      "answer": "garden",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_generous",
+      "word": "generous",
+      "display": "generous",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Willing to share freely with others",
+      "si_meaning": "ත්‍යාගශීලී",
+      "context_sentence": "Use the word ____ correctly in a sentence (Willing to share freely with others).",
+      "answer": "generous",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_gentle",
+      "word": "gentle",
+      "display": "gentle",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Soft, kind, and careful in touch or voice",
+      "si_meaning": "මෘදු / කරුණාවන්ත",
+      "context_sentence": "Use the word ____ correctly in a sentence (Soft, kind, and careful in touch or voice).",
+      "answer": "gentle",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_gently",
+      "word": "gently",
+      "display": "gently",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "In a soft, careful, and kind manner",
+      "si_meaning": "මෘදුව / ප්‍රවේශමෙන්",
+      "context_sentence": "Use the word ____ correctly in a sentence (In a soft, careful, and kind manner).",
+      "answer": "gently",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_grateful",
+      "word": "grateful",
+      "display": "grateful",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Feeling and showing thankfulness (Shukr)",
+      "si_meaning": "කෘතඥ",
+      "context_sentence": "Use the word ____ correctly in a sentence (Feeling and showing thankfulness (Shukr)).",
+      "answer": "grateful",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_gratitude",
+      "word": "gratitude",
+      "display": "gratitude",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Feeling and showing deep thankfulness",
+      "si_meaning": "කෘතඥතාව (ශුක්ර්)",
+      "context_sentence": "Use the word ____ correctly in a sentence (Feeling and showing deep thankfulness).",
+      "answer": "gratitude",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_gravity",
+      "word": "gravity",
+      "display": "gravity",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Invisible force that pulls objects toward Earth",
+      "si_meaning": "ගුරුත්වාකර්ෂණය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Invisible force that pulls objects toward Ear).",
+      "answer": "gravity",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_habitat",
+      "word": "habitat",
+      "display": "Habitat",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Environment (Parisaraya) concept: Habitat",
+      "si_meaning": "වාසස්ථානය",
+      "context_sentence": "Classify local Sri Lankan plants, flowering habits, food chains, and animal ____s.",
+      "answer": "habitat",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Environment (Parisaraya)",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_harbor",
+      "word": "harbor",
+      "display": "harbor",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A sheltered coastal port where ships dock",
+      "si_meaning": "වරාය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A sheltered coastal port where ships dock).",
+      "answer": "harbor",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_harmony",
+      "word": "harmony",
+      "display": "harmony",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Peaceful agreement and unity",
+      "si_meaning": "සමගිය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Peaceful agreement and unity).",
+      "answer": "harmony",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_harvest",
+      "word": "harvest",
+      "display": "harvest",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Gathering ripe crops from the fields",
+      "si_meaning": "අස්වැන්න",
+      "context_sentence": "Use the word ____ correctly in a sentence (Gathering ripe crops from the fields).",
+      "answer": "harvest",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_heritage",
+      "word": "heritage",
+      "display": "heritage",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Valuable traditions and landmarks passed down through history",
+      "si_meaning": "උරුමය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Valuable traditions and landmarks passed down).",
+      "answer": "heritage",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_hobby",
+      "word": "hobby",
+      "display": "Hobby",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 English Language concept: Hobby",
+      "si_meaning": "විනෝදාංශය",
+      "context_sentence": "In Grade 7 English Language, we study ____ (Key Term 1 English Language concept: Hobby).",
+      "answer": "hobby",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "English Language",
+          "term": 1,
+          "unit": 3,
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "lex_honest",
+      "word": "honest",
+      "display": "honest",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Truthful and refusing to lie or cheat",
+      "si_meaning": "අවංක",
+      "context_sentence": "Use the word ____ correctly in a sentence (Truthful and refusing to lie or cheat).",
+      "answer": "honest",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_horizon",
+      "word": "horizon",
+      "display": "horizon",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "The line where the earth or ocean seems to meet the sky",
+      "si_meaning": "ක්ෂිතිජය",
+      "context_sentence": "Use the word ____ correctly in a sentence (The line where the earth or ocean seems to me).",
+      "answer": "horizon",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_humble",
+      "word": "humble",
+      "display": "humble",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Modest and not boastful about oneself",
+      "si_meaning": "නිහතමානී",
+      "context_sentence": "Use the word ____ correctly in a sentence (Modest and not boastful about oneself).",
+      "answer": "humble",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_humility",
+      "word": "humility",
+      "display": "humility",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Being modest and not boastful even after great success",
+      "si_meaning": "නිහතමානීකම",
+      "context_sentence": "Use the word ____ correctly in a sentence (Being modest and not boastful even after grea).",
+      "answer": "humility",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_hygiene",
+      "word": "hygiene",
+      "display": "Hygiene",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Environment (Parisaraya) concept: Hygiene",
+      "si_meaning": "පිරිසිදුකම",
+      "context_sentence": "In Grade 5 Environment (Parisaraya), we study ____ (Key Term 1 Environment (Parisaraya) concept: Hyg).",
+      "answer": "hygiene",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Environment (Parisaraya)",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_iman",
+      "word": "iman",
+      "display": "Iman",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Islam (Grade 5) concept: Iman",
+      "si_meaning": "විශ්වාසය",
+      "context_sentence": "Master the 6 Articles of Faith (____) and 5 Pillars of Islam with love and understanding.",
+      "answer": "iman",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Islam (Grade 5)",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_injured",
+      "word": "injured",
+      "display": "injured",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Hurt or physically harmed",
+      "si_meaning": "තුවාල වූ",
+      "context_sentence": "Use the word ____ correctly in a sentence (Hurt or physically harmed).",
+      "answer": "injured",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_integer",
+      "word": "integer",
+      "display": "Integer",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Mathematics concept: Integer",
+      "si_meaning": "පූර්ණ සංඛ්‍යාව",
+      "context_sentence": "Add and subtract positive and negative ____s using a number line.",
+      "answer": "integer",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 8,
+          "page": 8
+        }
+      ]
+    },
+    {
+      "id": "lex_integrated",
+      "word": "integrated",
+      "display": "Integrated Circuit",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 ICT concept: Integrated Circuit",
+      "si_meaning": "IC",
+      "context_sentence": "In Grade 7 ICT, we study ____ (Key Term 1 ICT concept: Integrated Circuit).",
+      "answer": "integrated",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "ICT",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_integrity",
+      "word": "integrity",
+      "display": "integrity",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Doing what is right even when nobody watches",
+      "si_meaning": "ඍජු ගුණය / අවංකභාවය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Doing what is right even when nobody watches).",
+      "answer": "integrity",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_irrigation",
+      "word": "irrigation",
+      "display": "Irrigation",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 History concept: Irrigation",
+      "si_meaning": "වාරිමාර්ග",
+      "context_sentence": "In Grade 7 History, we study ____ (Key Term 1 History concept: Irrigation).",
+      "answer": "irrigation",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "History",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_island",
+      "word": "island",
+      "display": "island",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Land completely surrounded by water",
+      "si_meaning": "දූපත",
+      "context_sentence": "Use the word ____ correctly in a sentence (Land completely surrounded by water).",
+      "answer": "island",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_lantern",
+      "word": "lantern",
+      "display": "lantern",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A portable lamp with a protective cover",
+      "si_meaning": "ලන්තෑරුම",
+      "context_sentence": "Use the word ____ correctly in a sentence (A portable lamp with a protective cover).",
+      "answer": "lantern",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_library",
+      "word": "library",
+      "display": "library",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A quiet place filled with books for learning",
+      "si_meaning": "පුස්තකාලය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A quiet place filled with books for learning).",
+      "answer": "library",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_lighthouse",
+      "word": "lighthouse",
+      "display": "lighthouse",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A tall tower with a bright light that guides ships safely at night",
+      "si_meaning": "ප්‍රදීපාගාරය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A tall tower with a bright light that guides ).",
+      "answer": "lighthouse",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_mango",
+      "word": "mango",
+      "display": "mango",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A sweet, juicy tropical fruit",
+      "si_meaning": "අඹ",
+      "context_sentence": "Use the word ____ correctly in a sentence (A sweet, juicy tropical fruit).",
+      "answer": "mango",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_merchant",
+      "word": "merchant",
+      "display": "merchant",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A person who buys and sells goods fairly",
+      "si_meaning": "වෙළෙන්දා",
+      "context_sentence": "Use the word ____ correctly in a sentence (A person who buys and sells goods fairly).",
+      "answer": "merchant",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_mercy",
+      "word": "mercy",
+      "display": "mercy",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Compassion and forgiveness shown to others",
+      "si_meaning": "දයාව / කරුණාව",
+      "context_sentence": "Use the word ____ correctly in a sentence (Compassion and forgiveness shown to others).",
+      "answer": "mercy",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_meticulous",
+      "word": "meticulous",
+      "display": "meticulous",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Showing extreme care for tiny details",
+      "si_meaning": "ඉතා සූක්ෂ්ම / පිළිවෙළ",
+      "context_sentence": "Use the word ____ correctly in a sentence (Showing extreme care for tiny details).",
+      "answer": "meticulous",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_modern",
+      "word": "modern",
+      "display": "modern",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Relating to the present time",
+      "si_meaning": "නවීන",
+      "context_sentence": "Use the word ____ correctly in a sentence (Relating to the present time).",
+      "answer": "modern",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_monocot",
+      "word": "monocot",
+      "display": "Monocot",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Science concept: Monocot",
+      "si_meaning": "ඒකබීජපත්‍රී",
+      "context_sentence": "Compare flowering and non-flowering plants, ____ vs. dicot features, and parts of a dicot flower.",
+      "answer": "monocot",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Science",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_monsoon",
+      "word": "monsoon",
+      "display": "monsoon",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A seasonal wind that brings heavy tropical rain to Sri Lanka",
+      "si_meaning": "මෝසම් වැස්ස",
+      "context_sentence": "Use the word ____ correctly in a sentence (A seasonal wind that brings heavy tropical ra).",
+      "answer": "monsoon",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_morals",
+      "word": "morals",
+      "display": "Morals",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Civic Education concept: Morals",
+      "si_meaning": "සදාචාරය",
+      "context_sentence": "Identify personal talents, use leisure constructively, practice good ____, and use data effectively.",
+      "answer": "morals",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Civic Education",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_mountains",
+      "word": "mountains",
+      "display": "mountains",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Very high natural elevations of Earth",
+      "si_meaning": "කඳු",
+      "context_sentence": "Use the word ____ correctly in a sentence (Very high natural elevations of Earth).",
+      "answer": "mountains",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_navigate",
+      "word": "navigate",
+      "display": "navigate",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "To plan and steer a route accurately",
+      "si_meaning": "මඟ පෙන්වීම / යාත්‍රා කිරීම",
+      "context_sentence": "Use the word ____ correctly in a sentence (To plan and steer a route accurately).",
+      "answer": "navigate",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_negative",
+      "word": "negative",
+      "display": "Negative",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Mathematics concept: Negative",
+      "si_meaning": "සෘණ",
+      "context_sentence": "Add and subtract positive and ____ integers using a number line.",
+      "answer": "negative",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 8,
+          "page": 8
+        }
+      ]
+    },
+    {
+      "id": "lex_neighbor",
+      "word": "neighbor",
+      "display": "neighbor",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A person living near your home",
+      "si_meaning": "අසල්වැසියා",
+      "context_sentence": "Use the word ____ correctly in a sentence (A person living near your home).",
+      "answer": "neighbor",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_neighbors",
+      "word": "neighbors",
+      "display": "neighbors",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "People living nearby in your community",
+      "si_meaning": "අසල්වැසියන්",
+      "context_sentence": "Use the word ____ correctly in a sentence (People living nearby in your community).",
+      "answer": "neighbors",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_notebook",
+      "word": "notebook",
+      "display": "notebook",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A book of paper pages for writing notes",
+      "si_meaning": "සටහන් පොත",
+      "context_sentence": "Use the word ____ correctly in a sentence (A book of paper pages for writing notes).",
+      "answer": "notebook",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_noun",
+      "word": "noun",
+      "display": "Noun",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Sinhala & English (G5) concept: Noun",
+      "si_meaning": "නාම පදය",
+      "context_sentence": "Master singular/plural, pro____s, simple tenses in English alongside Sinhala grammar (නාම පද / ක්‍රියා පද).",
+      "answer": "noun",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Sinhala & English (G5)",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_observe",
+      "word": "observe",
+      "display": "observe",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "To watch carefully in order to learn something",
+      "si_meaning": "නිරීක්ෂණය කරන්න",
+      "context_sentence": "Use the word ____ correctly in a sentence (To watch carefully in order to learn somethin).",
+      "answer": "observe",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_obstacle",
+      "word": "obstacle",
+      "display": "obstacle",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Something that blocks progress",
+      "si_meaning": "බාධකය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Something that blocks progress).",
+      "answer": "obstacle",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_operating",
+      "word": "operating",
+      "display": "Operating System",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 ICT concept: Operating System",
+      "si_meaning": "මෙහෙයුම් පද්ධතිය",
+      "context_sentence": "In Grade 7 ICT, we study ____ (Key Term 1 ICT concept: Operating System).",
+      "answer": "operating",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "ICT",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_orchard",
+      "word": "orchard",
+      "display": "orchard",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A piece of land where fruit trees grow",
+      "si_meaning": "පලතුරු වත්ත",
+      "context_sentence": "Use the word ____ correctly in a sentence (A piece of land where fruit trees grow).",
+      "answer": "orchard",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_patience",
+      "word": "patience",
+      "display": "patience",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Staying calm and steadfast during difficulty (Sabr)",
+      "si_meaning": "ඉවසීම",
+      "context_sentence": "Use the word ____ correctly in a sentence (Staying calm and steadfast during difficulty ).",
+      "answer": "patience",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_patient",
+      "word": "patient",
+      "display": "patient",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Able to wait calmly without getting angry",
+      "si_meaning": "ඉවසිලිවන්ත",
+      "context_sentence": "Use the word ____ correctly in a sentence (Able to wait calmly without getting angry).",
+      "answer": "patient",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_pattern",
+      "word": "pattern",
+      "display": "Pattern",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Scholarship Paper I (IQ) concept: Pattern",
+      "si_meaning": "රටාව",
+      "context_sentence": "Spot arithmetic, doubling, square, and alternating ____s fast under exam timing.",
+      "answer": "pattern",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Scholarship Paper I (IQ)",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_peacock",
+      "word": "peacock",
+      "display": "peacock",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A colorful bird famous for its fan-like tail feathers",
+      "si_meaning": "මොනරා",
+      "context_sentence": "Use the word ____ correctly in a sentence (A colorful bird famous for its fan-like tail ).",
+      "answer": "peacock",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_perpendicular",
+      "word": "perpendicular",
+      "display": "Perpendicular",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Mathematics concept: Perpendicular",
+      "si_meaning": "ලම්බක",
+      "context_sentence": "In Grade 7 Mathematics, we study ____ (Key Term 1 Mathematics concept: Perpendicular).",
+      "answer": "perpendicular",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 7,
+          "page": 7
+        }
+      ]
+    },
+    {
+      "id": "lex_perseverance",
+      "word": "perseverance",
+      "display": "perseverance",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Continuing to try steadily without giving up",
+      "si_meaning": "නොපසුබට උත්සාහය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Continuing to try steadily without giving up).",
+      "answer": "perseverance",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_photosynthesis",
+      "word": "photosynthesis",
+      "display": "photosynthesis",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Process by which green plants make food using sunlight",
+      "si_meaning": "ප්‍රභාසංශ්ලේෂණය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Process by which green plants make food using).",
+      "answer": "photosynthesis",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_place",
+      "word": "place",
+      "display": "Place value",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Grade 5 Mathematics concept: Place value",
+      "si_meaning": "ස්ථානීය අගය",
+      "context_sentence": "In Grade 5 Grade 5 Mathematics, we study ____ (Key Term 1 Grade 5 Mathematics concept: Place va).",
+      "answer": "place",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Grade 5 Mathematics",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_polite",
+      "word": "polite",
+      "display": "Polite modal",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Showing good manners and respect when speaking",
+      "si_meaning": "විනීත",
+      "context_sentence": "Introduce friends, use ____ modals (should/should not), adjectives, and personal descriptions.",
+      "answer": "polite",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "English Language",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_precious",
+      "word": "precious",
+      "display": "precious",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Of great value and not to be wasted",
+      "si_meaning": "වටිනා",
+      "context_sentence": "Use the word ____ correctly in a sentence (Of great value and not to be wasted).",
+      "answer": "precious",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_prime",
+      "word": "prime",
+      "display": "Prime factor",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Mathematics concept: Prime factor",
+      "si_meaning": "ප්‍රථමක සාධකය",
+      "context_sentence": "Find ____ factors, HCF (Highest Common Factor), and LCM (Lowest Common Multiple).",
+      "answer": "prime",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 4,
+          "page": 4
+        }
+      ]
+    },
+    {
+      "id": "lex_product",
+      "word": "product",
+      "display": "Product",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Grade 5 Mathematics concept: Product",
+      "si_meaning": "ගුණිතය",
+      "context_sentence": "In Grade 5 Grade 5 Mathematics, we study ____ (Key Term 1 Grade 5 Mathematics concept: Product).",
+      "answer": "product",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Grade 5 Mathematics",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_promise",
+      "word": "promise",
+      "display": "promise",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A firm pledge to do what you say",
+      "si_meaning": "පොරොන්දුව",
+      "context_sentence": "Use the word ____ correctly in a sentence (A firm pledge to do what you say).",
+      "answer": "promise",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_protractor",
+      "word": "protractor",
+      "display": "Protractor",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Mathematics concept: Protractor",
+      "si_meaning": "කෝණමානය",
+      "context_sentence": "Measure, classify (acute, right, obtuse, straight, reflex), and draw angles with a ____.",
+      "answer": "protractor",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 9,
+          "page": 9
+        }
+      ]
+    },
+    {
+      "id": "lex_quotient",
+      "word": "quotient",
+      "display": "Quotient",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Mathematics concept: Quotient",
+      "si_meaning": "ලබ්ධිය",
+      "context_sentence": "In Grade 7 Mathematics, we study ____ (Key Term 1 Mathematics concept: Quotient).",
+      "answer": "quotient",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 3,
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "lex_rainforest",
+      "word": "rainforest",
+      "display": "rainforest",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A dense tropical forest with heavy rainfall",
+      "si_meaning": "වැසි වනාන්තරය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A dense tropical forest with heavy rainfall).",
+      "answer": "rainforest",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_reflex",
+      "word": "reflex",
+      "display": "Reflex angle",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Mathematics concept: Reflex angle",
+      "si_meaning": "පරාවර්ත කෝණය",
+      "context_sentence": "Measure, classify (acute, right, obtuse, straight, ____), and draw angles with a protractor.",
+      "answer": "reflex",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Mathematics",
+          "term": 1,
+          "unit": 9,
+          "page": 9
+        }
+      ]
+    },
+    {
+      "id": "lex_remainder",
+      "word": "remainder",
+      "display": "Remainder",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Grade 5 Mathematics concept: Remainder",
+      "si_meaning": "ඉතිරිය",
+      "context_sentence": "In Grade 5 Grade 5 Mathematics, we study ____ (Key Term 1 Grade 5 Mathematics concept: Remainde).",
+      "answer": "remainder",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Grade 5 Mathematics",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_resilient",
+      "word": "resilient",
+      "display": "resilient",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Able to bounce back quickly from setbacks",
+      "si_meaning": "ඔරොත්තු දීමේ ශක්තිය ඇති",
+      "context_sentence": "Use the word ____ correctly in a sentence (Able to bounce back quickly from setbacks).",
+      "answer": "resilient",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_reward",
+      "word": "reward",
+      "display": "reward",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Something good given for noble effort or action",
+      "si_meaning": "ත්‍යාගය / ප්‍රතිඵලය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Something good given for noble effort or acti).",
+      "answer": "reward",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_river",
+      "word": "river",
+      "display": "river",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A large natural flowing stream of fresh water",
+      "si_meaning": "ගංගාව",
+      "context_sentence": "Use the word ____ correctly in a sentence (A large natural flowing stream of fresh water).",
+      "answer": "river",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_sanctuary",
+      "word": "sanctuary",
+      "display": "sanctuary",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A safe, protected place for wildlife or people",
+      "si_meaning": "අභයභූමිය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A safe, protected place for wildlife or peopl).",
+      "answer": "sanctuary",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_scarce",
+      "word": "scarce",
+      "display": "scarce",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Very rare or in short supply",
+      "si_meaning": "දුර්ලභ / හිඟ",
+      "context_sentence": "Use the word ____ correctly in a sentence (Very rare or in short supply).",
+      "answer": "scarce",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_schedule",
+      "word": "schedule",
+      "display": "schedule",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A planned timetable of activities",
+      "si_meaning": "කාලසටහන",
+      "context_sentence": "Use the word ____ correctly in a sentence (A planned timetable of activities).",
+      "answer": "schedule",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_sequence",
+      "word": "sequence",
+      "display": "Sequence",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Scholarship Paper I (IQ) concept: Sequence",
+      "si_meaning": "අනුක්‍රමය",
+      "context_sentence": "In Grade 5 Scholarship Paper I (IQ), we study ____ (Key Term 1 Scholarship Paper I (IQ) concept: Seq).",
+      "answer": "sequence",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Scholarship Paper I (IQ)",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_shelter",
+      "word": "shelter",
+      "display": "shelter",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A safe place that protects from rain, sun, or danger",
+      "si_meaning": "ආරක්ෂිත ස්ථානය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A safe place that protects from rain, sun, or).",
+      "answer": "shelter",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_shimmering",
+      "word": "shimmering",
+      "display": "shimmering",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Shining with a soft, gently moving light",
+      "si_meaning": "දිලිසෙන",
+      "context_sentence": "Use the word ____ correctly in a sentence (Shining with a soft, gently moving light).",
+      "answer": "shimmering",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_simple",
+      "word": "simple",
+      "display": "Simple Present",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 English Language concept: Simple Present",
+      "si_meaning": "",
+      "context_sentence": "Talk about hobbies, daily timetables, ____ present tense, and time expressions.",
+      "answer": "simple",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "English Language",
+          "term": 1,
+          "unit": 3,
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "lex_sincere",
+      "word": "sincere",
+      "display": "sincere",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Honest and genuine from the heart",
+      "si_meaning": "අවංක",
+      "context_sentence": "Use the word ____ correctly in a sentence (Honest and genuine from the heart).",
+      "answer": "sincere",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_smiling",
+      "word": "smiling",
+      "display": "smiling",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Showing warmth and happiness on your face",
+      "si_meaning": "සිනාසෙමින්",
+      "context_sentence": "Use the word ____ correctly in a sentence (Showing warmth and happiness on your face).",
+      "answer": "smiling",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_solution",
+      "word": "solution",
+      "display": "solution",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "An answer to a problem",
+      "si_meaning": "විසඳුම",
+      "context_sentence": "Use the word ____ correctly in a sentence (An answer to a problem).",
+      "answer": "solution",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_solvent",
+      "word": "solvent",
+      "display": "Solvent",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Science concept: Solvent",
+      "si_meaning": "ද්‍රාවකය",
+      "context_sentence": "Demonstrate water's role as a universal ____, a coolant, and a medium for biological life.",
+      "answer": "solvent",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Science",
+          "term": 1,
+          "unit": 4,
+          "page": 4
+        }
+      ]
+    },
+    {
+      "id": "lex_sparrow",
+      "word": "sparrow",
+      "display": "sparrow",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A small, cheerful brown songbird",
+      "si_meaning": "ගේ කුරුල්ලා",
+      "context_sentence": "Use the word ____ correctly in a sentence (A small, cheerful brown songbird).",
+      "answer": "sparrow",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_spine",
+      "word": "spine",
+      "display": "Spine",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Health & PE concept: Spine",
+      "si_meaning": "කොඳු ඇට පෙළ",
+      "context_sentence": "In Grade 7 Health & PE, we study ____ (Key Term 1 Health & PE concept: Spine).",
+      "answer": "spine",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Health & PE",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_static",
+      "word": "static",
+      "display": "Static charge",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Science concept: Static charge",
+      "si_meaning": "ස්ථිති ආරෝපණය",
+      "context_sentence": "In Grade 7 Science, we study ____ (Key Term 1 Science concept: Static charge).",
+      "answer": "static",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "Science",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_stewardship",
+      "word": "stewardship",
+      "display": "stewardship",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Responsible care for nature and resources entrusted to us",
+      "si_meaning": "වගකීමෙන් රැකබලා ගැනීම",
+      "context_sentence": "Use the word ____ correctly in a sentence (Responsible care for nature and resources ent).",
+      "answer": "stewardship",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_storage",
+      "word": "storage",
+      "display": "Storage media",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 ICT concept: Storage media",
+      "si_meaning": "",
+      "context_sentence": "Identify Windows, macOS, Linux, Android; manage folders, ____ media (HDD, Flash, CD/DVD), and file properties.",
+      "answer": "storage",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "ICT",
+          "term": 1,
+          "unit": 2,
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "lex_stream",
+      "word": "stream",
+      "display": "stream",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A small, narrow flowing river",
+      "si_meaning": "දිය පහර",
+      "context_sentence": "Use the word ____ correctly in a sentence (A small, narrow flowing river).",
+      "answer": "stream",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_structured",
+      "word": "structured",
+      "display": "Structured answer",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Scholarship Paper II (Written) concept: Structured answer",
+      "si_meaning": "",
+      "context_sentence": "Answer concise 1-line ____ questions on Sri Lankan science, environment, and heritage.",
+      "answer": "structured",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Scholarship Paper II (Written)",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_sunlight",
+      "word": "sunlight",
+      "display": "sunlight",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Natural light coming from the sun",
+      "si_meaning": "හිරු එළිය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Natural light coming from the sun).",
+      "answer": "sunlight",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_tawhid",
+      "word": "tawhid",
+      "display": "Tawhid",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Islam (Grade 5) concept: Tawhid",
+      "si_meaning": "ඒකදේවවාදය",
+      "context_sentence": "In Grade 5 Islam (Grade 5), we study ____ (Key Term 1 Islam (Grade 5) concept: Tawhid).",
+      "answer": "tawhid",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Islam (Grade 5)",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_thirsty",
+      "word": "thirsty",
+      "display": "thirsty",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Feeling a strong need to drink water",
+      "si_meaning": "පිපාසිත",
+      "context_sentence": "Use the word ____ correctly in a sentence (Feeling a strong need to drink water).",
+      "answer": "thirsty",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_triumph",
+      "word": "triumph",
+      "display": "triumph",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A great victory or proud achievement",
+      "si_meaning": "විශිෂ්ට ජයග්‍රහණය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A great victory or proud achievement).",
+      "answer": "triumph",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_trustworthy",
+      "word": "trustworthy",
+      "display": "trustworthy",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Honest and reliable so others can depend on you",
+      "si_meaning": "විශ්වාසවන්ත",
+      "context_sentence": "Use the word ____ correctly in a sentence (Honest and reliable so others can depend on y).",
+      "answer": "trustworthy",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_ups",
+      "word": "ups",
+      "display": "UPS",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 ICT concept: UPS",
+      "si_meaning": "",
+      "context_sentence": "Protect hardware (____, surge protectors, dust/heat control) and software (antivirus, passwords).",
+      "answer": "ups",
+      "appearances": [
+        {
+          "grade": 7,
+          "subject": "ICT",
+          "term": 1,
+          "unit": 3,
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "lex_verb",
+      "word": "verb",
+      "display": "Verb",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "B1",
+      "en_meaning": "Key Term 1 Sinhala & English (G5) concept: Verb",
+      "si_meaning": "ක්‍රියා පදය",
+      "context_sentence": "In Grade 5 Sinhala & English (G5), we study ____ (Key Term 1 Sinhala & English (G5) concept: Verb).",
+      "answer": "verb",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "Sinhala & English (G5)",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_village",
+      "word": "village",
+      "display": "village",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A small rural settlement",
+      "si_meaning": "ගම",
+      "context_sentence": "Use the word ____ correctly in a sentence (A small rural settlement).",
+      "answer": "village",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_wallet",
+      "word": "wallet",
+      "display": "wallet",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "A small folding case for holding money",
+      "si_meaning": "මුදල් පසුම්බිය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A small folding case for holding money).",
+      "answer": "wallet",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_wasting",
+      "word": "wasting",
+      "display": "wasting",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Using carelessly without purpose",
+      "si_meaning": "නාස්ති කිරීම",
+      "context_sentence": "Use the word ____ correctly in a sentence (Using carelessly without purpose).",
+      "answer": "wasting",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_whispered",
+      "word": "whispered",
+      "display": "whispered",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Spoke very softly",
+      "si_meaning": "මුමුණමින් කීවා",
+      "context_sentence": "Use the word ____ correctly in a sentence (Spoke very softly).",
+      "answer": "whispered",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_wisdom",
+      "word": "wisdom",
+      "display": "wisdom",
+      "tier": 2,
+      "oxford_3000": false,
+      "cefr": "A2",
+      "en_meaning": "Using knowledge with good judgment",
+      "si_meaning": "ප්‍රඥාව / නුවණ",
+      "context_sentence": "Use the word ____ correctly in a sentence (Using knowledge with good judgment).",
+      "answer": "wisdom",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_charity",
+      "word": "charity",
+      "display": "charity",
+      "tier": 3,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Giving help or money willingly to people in need (Sadaqah)",
+      "si_meaning": "දානමය / සදකා",
+      "context_sentence": "Use the word ____ correctly in a sentence (Giving help or money willingly to people in n).",
+      "answer": "charity",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_community",
+      "word": "community",
+      "display": "community",
+      "tier": 3,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "A group of people living together in one area",
+      "si_meaning": "ප්‍රජාව / සමාජය",
+      "context_sentence": "Use the word ____ correctly in a sentence (A group of people living together in one area).",
+      "answer": "community",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_honesty",
+      "word": "honesty",
+      "display": "honesty",
+      "tier": 3,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Speaking and acting truthfully (Amanah)",
+      "si_meaning": "අවංකකම",
+      "context_sentence": "Use the word ____ correctly in a sentence (Speaking and acting truthfully (Amanah)).",
+      "answer": "honesty",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_kindness",
+      "word": "kindness",
+      "display": "kindness",
+      "tier": 3,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Being friendly, generous, and caring",
+      "si_meaning": "කරුණාවන්තභාවය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Being friendly, generous, and caring).",
+      "answer": "kindness",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_knowledge",
+      "word": "knowledge",
+      "display": "knowledge",
+      "tier": 3,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Facts, skills, and understanding gained by learning",
+      "si_meaning": "දැනුම",
+      "context_sentence": "Use the word ____ correctly in a sentence (Facts, skills, and understanding gained by le).",
+      "answer": "knowledge",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "lex_respect",
+      "word": "respect",
+      "display": "respect",
+      "tier": 3,
+      "oxford_3000": true,
+      "cefr": "A2",
+      "en_meaning": "Treating others politely and valuing their feelings",
+      "si_meaning": "ගෞරවය",
+      "context_sentence": "Use the word ____ correctly in a sentence (Treating others politely and valuing their fe).",
+      "answer": "respect",
+      "appearances": [
+        {
+          "grade": 5,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        },
+        {
+          "grade": 7,
+          "subject": "English",
+          "term": 1,
+          "unit": 1,
+          "page": 1
+        }
+      ]
+    }
+  ]
+}

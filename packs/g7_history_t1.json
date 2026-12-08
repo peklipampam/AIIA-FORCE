@@ -1,0 +1,58 @@
+{
+  "pack_id": "g7_history_t1",
+  "version": "1.0.0",
+  "grade": 7,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "History",
+  "icon": "🏛️",
+  "term": 1,
+  "source_pdf_extracted_locally": true,
+  "diagrams": [
+    {
+      "path": "./diagrams/g7_hist_paddy_tools.webp",
+      "kb": 58.7,
+      "pdf_page": 14
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "g7h_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. Life of Our Ancient People",
+      "en_summary": "Explore ancient Sri Lankan paddy & chena agriculture, handicraft industries, trade, and folk culture.",
+      "si_summary": "පැරණි ජන ජීවිතය: වී හා හේන් ගොවිතැන, කර්මාන්ත, වෙළඳාම සහ ජන සංස්කෘතිය.",
+      "textbook_excerpt": "1\nChapter\nLifestyle of Our Ancestors\nAgriculture\nMost of the ancient people of our country\nlived in villages. Unlike the present-day\nsociety, they led very simple lives, and their\nneeds were very limited. One of the biggest\nchallenges they had to face was to produce\nthe food they needed for subsistence. In\norder to overcome this challenge, most of\nthe people selected agriculture as their main\nsource of livelihood. Th",
+      "diagram": "./diagrams/g7_hist_paddy_tools.webp",
+      "vocab": [
+        "Chena cultivation (හේන් ගොවිතැන)",
+        "Irrigation (වාරිමාර්ග)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '1. Life of Our Ancient People'?",
+        "o": [
+          "Explore ancient Sri Lankan paddy & chena agriculture, handicraft industries, trade, and folk cu",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. Life of Our Ancient People' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. Life of Our Ancient People' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. Life of Our Ancient People in your physical notebook.",
+        "model_answer": "Explore ancient Sri Lankan paddy & chena agriculture, handicraft industries, trade, and folk culture."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. Life of Our Ancient People' shows up at home or school.",
+        "parent_key": "Explore ancient Sri Lankan paddy & chena agriculture, handicraft industries, trade, and folk culture."
+      }
+    }
+  ]
+}

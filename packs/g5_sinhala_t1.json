@@ -1,0 +1,58 @@
+{
+  "pack_id": "g5_sinhala_t1",
+  "version": "1.0.0",
+  "grade": 5,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "Sinhala & English (G5)",
+  "icon": "📖",
+  "term": 1,
+  "source_pdf_extracted_locally": true,
+  "diagrams": [
+    {
+      "path": "./diagrams/g5_si_thumb_lesson.webp",
+      "kb": 55.7,
+      "pdf_page": 11
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "g5se_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. Bilingual Grammar & Nouns/Verbs",
+      "en_summary": "Master singular/plural, pronouns, simple tenses in English alongside Sinhala grammar (නාම පද / ක්‍රියා පද).",
+      "si_summary": "ඉංග්‍රීසි හා සිංහල මූලික ව්‍යාකරණ: නාම පද, ක්‍රියා පද සහ කාල භේද.",
+      "textbook_excerpt": "1\nමහපටැඟිල්ලක අරුමය\nඩබ්ලිව්. ටී. එම්. මහින්දරත්න මහතා රචනා කළ බින්දුගේ ලෝකය (විද්‍යා\nදැනුම සංග්‍රහය) පොතෙන් උපුටා ගත් මේ පාඩම, අපගේ ශරීර අවයවයක් වන\nමහපටැඟිල්ලේ තතු කියා දෙන්නකි. අපගේ එදිනෙදා කටයුතුවල දී මහපටැඟිල්ල\nප්‍රයෝජනවත් වන ආකාරය සහ මහපටැඟිල්ල සකස් වී ඇත්තේ කෙසේ ද යන්න\nපිළිබඳ තොරතුරු රැසක් දැන ගැනීමට මේ පාඩම හොඳින් කියවමු.\nසති අන්තේ නිවාඩුවට බින්දුලා ගමේ ගියා. ගමේ ගෙදර ආච්චිත් සීයාත් හරි\nආසාවෙන් බලා ගෙන ඉන්නේ බි",
+      "diagram": "./diagrams/g5_si_thumb_lesson.webp",
+      "vocab": [
+        "Noun (නාම පදය)",
+        "Verb (ක්‍රියා පදය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '1. Bilingual Grammar & Nouns/Verbs'?",
+        "o": [
+          "Master singular/plural, pronouns, simple tenses in English alongside Sinhala grammar (නාම පද / ",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. Bilingual Grammar & Nouns/Verbs' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. Bilingual Grammar & Nouns/Verbs' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. Bilingual Grammar & Nouns/Verbs in your physical notebook.",
+        "model_answer": "Master singular/plural, pronouns, simple tenses in English alongside Sinhala grammar (නාම පද / ක්‍රියා පද)."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. Bilingual Grammar & Nouns/Verbs' shows up at home or school.",
+        "parent_key": "Master singular/plural, pronouns, simple tenses in English alongside Sinhala grammar (නාම පද / ක්‍රියා පද)."
+      }
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "pack_id": "g7_ict_t1",
+  "version": "1.0.0",
+  "grade": 7,
+  "track": "subjects",
+  "exam_medium": "bilingual",
+  "subject": "ICT",
+  "icon": "💻",
+  "term": 1,
+  "source_pdf_extracted_locally": true,
+  "diagrams": [
+    {
+      "path": "./diagrams/g7_ict_cpu.webp",
+      "kb": 43.3,
+      "pdf_page": 12
+    },
+    {
+      "path": "./diagrams/g7_ict_alu_cu.webp",
+      "kb": 42.8,
+      "pdf_page": 13
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "g7i_01",
+      "unit_num": 1,
+      "term": 1,
+      "title": "1. CPU & Computer Evolution",
+      "en_summary": "Explain ALU and Control Unit (CU) inside the CPU and trace Vacuum Tubes → Transistors → ICs.",
+      "si_summary": "මධ්‍ය සැකසුම් ඒකකය (ALU, CU) සහ පරිගණක පරම්පරා විකාශනය.",
+      "textbook_excerpt": "01 Central Processing Unit\nHave you seen the\nCentral Processing\nUnit?\nYes, I have.\nWhat is the Central\nProcessing Unit?\nWhere is it located? CPU can't be\nobserved from\nthe outside.\n• Computer is like a kitchen in a hotel, and the Central Processing Unit is like a\nchef in that kitchen.\n• As a chef prepares food, the Central Processing Unit processes data in the\ncomputer and converts them into information.\n• As the foo",
+      "diagram": "./diagrams/g7_ict_cpu.webp",
+      "vocab": [
+        "ALU & CU",
+        "Integrated Circuit (IC)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '1. CPU & Computer Evolution'?",
+        "o": [
+          "Explain ALU and Control Unit (CU) inside the CPU and trace Vacuum Tubes → Transistors → ICs.",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '1. CPU & Computer Evolution' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '1. CPU & Computer Evolution' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 1. CPU & Computer Evolution in your physical notebook.",
+        "model_answer": "Explain ALU and Control Unit (CU) inside the CPU and trace Vacuum Tubes → Transistors → ICs."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '1. CPU & Computer Evolution' shows up at home or school.",
+        "parent_key": "Explain ALU and Control Unit (CU) inside the CPU and trace Vacuum Tubes → Transistors → ICs."
+      }
+    },
+    {
+      "unit_id": "g7i_02",
+      "unit_num": 2,
+      "term": 1,
+      "title": "2. Operating Systems & File Management",
+      "en_summary": "Identify Windows, macOS, Linux, Android; manage folders, storage media (HDD, Flash, CD/DVD), and file properties.",
+      "si_summary": "මෙහෙයුම් පද්ධති, ගොනු කළමනාකරණය සහ ආචයන මාධ්‍ය.",
+      "textbook_excerpt": "1.1\nLet’s identify the Central Processing Unit\nThe Central Processing Unit – (CPU) can be identified as a digital circuit that\nprocesses data according to given instructions. Whatever task performed by the\ncomputer, in all such instances, the Central Processing Unit runs in the background.\nThe main function of the processor is to execute instructions stored in a computer\nprogramme. That is, it gets data and processes",
+      "diagram": "./diagrams/g7_ict_alu_cu.webp",
+      "vocab": [
+        "Operating System (මෙහෙයුම් පද්ධතිය)",
+        "Storage media"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '2. Operating Systems & File Management'?",
+        "o": [
+          "Identify Windows, macOS, Linux, Android; manage folders, storage media (HDD, Flash, CD/DVD), an",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '2. Operating Systems & File Management' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '2. Operating Systems & File Management' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 2. Operating Systems & File Management in your physical notebook.",
+        "model_answer": "Identify Windows, macOS, Linux, Android; manage folders, storage media (HDD, Flash, CD/DVD), and file properties."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '2. Operating Systems & File Management' shows up at home or school.",
+        "parent_key": "Identify Windows, macOS, Linux, Android; manage folders, storage media (HDD, Flash, CD/DVD), and file properties."
+      }
+    },
+    {
+      "unit_id": "g7i_03",
+      "unit_num": 3,
+      "term": 1,
+      "title": "3. Computer Lab Safety & Security",
+      "en_summary": "Protect hardware (UPS, surge protectors, dust/heat control) and software (antivirus, passwords).",
+      "si_summary": "පරිගණක විද්‍යාගාර ආරක්ෂාව: UPS, වෛරස් නාශක සහ මුරපද ආරක්ෂාව.",
+      "textbook_excerpt": "Let’s identify the Components of the Central\n1.2\nProcessing Unit\nThe Central Processing Unit consists of three main components.\nA L U Arithmetic & Logical Unit\nCU Control Unit\nMemory Register Memory Registers\nFigure 1.3 - Main components of the Central Processing Unit\n1.2.1 Arithmetic and Logical Unit\nMathematical and logical functions are performed in the Arithmetic and Logical\nUnit. The functions of this unit can b",
+      "diagram": null,
+      "vocab": [
+        "UPS",
+        "Antivirus (වෛරස් නාශකය)"
+      ],
+      "fast_skip_check": {
+        "q": "Which statement best describes '3. Computer Lab Safety & Security'?",
+        "o": [
+          "Protect hardware (UPS, surge protectors, dust/heat control) and software (antivirus, passwords)",
+          "Unrelated Grade 9 syllabus topic",
+          "Not part of Term 1 curriculum",
+          "Skip without checking"
+        ],
+        "a": 0
+      },
+      "feynman_teach_back": {
+        "prompt_en": "In 30 seconds, explain '3. Computer Lab Safety & Security' in your own words with one everyday example.",
+        "prompt_si": "තත්පර 30කින් '3. Computer Lab Safety & Security' ඔබේ ම වචනවලින් එදිනෙදා උදාහරණයක් සමඟ පැහැදිලි කරන්න."
+      },
+      "notebook_companion": {
+        "duration_min": 5,
+        "prompt": "Write 3 key points and draw 1 quick sketch for 3. Computer Lab Safety & Security in your physical notebook.",
+        "model_answer": "Protect hardware (UPS, surge protectors, dust/heat control) and software (antivirus, passwords)."
+      },
+      "host_guide": {
+        "mode": "Smart Table Talk",
+        "warm_up": "Ask your child to name 1 real-life place where '3. Computer Lab Safety & Security' shows up at home or school.",
+        "parent_key": "Protect hardware (UPS, surge protectors, dust/heat control) and software (antivirus, passwords)."
+      }
+    }
+  ]
+}

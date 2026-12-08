@@ -1,0 +1,208 @@
+{
+  "catalog_version": "1.0.1",
+  "generated_at": "2026-12-07",
+  "term": 1,
+  "lexicon": {
+    "file": "./master_lexicon.json",
+    "total_words": 163,
+    "size_bytes": 110931,
+    "sha256": "f9f3e4df3adc1737"
+  },
+  "packs": [
+    {
+      "pack_id": "g7_maths_t1",
+      "file": "./packs/g7_maths_t1.json",
+      "grade": 7,
+      "track": "subjects",
+      "subject": "Mathematics",
+      "term": 1,
+      "units": 9,
+      "diagrams": 0,
+      "size_bytes": 17303,
+      "sha256": "4ee4b79e3d1623c9",
+      "diagram_files": []
+    },
+    {
+      "pack_id": "g7_science_t1",
+      "file": "./packs/g7_science_t1.json",
+      "grade": 7,
+      "track": "subjects",
+      "subject": "Science",
+      "term": 1,
+      "units": 4,
+      "diagrams": 0,
+      "size_bytes": 8291,
+      "sha256": "afcf2aa5550ad733",
+      "diagram_files": []
+    },
+    {
+      "pack_id": "g7_english_t1",
+      "file": "./packs/g7_english_t1.json",
+      "grade": 7,
+      "track": "subjects",
+      "subject": "English Language",
+      "term": 1,
+      "units": 3,
+      "diagrams": 1,
+      "size_bytes": 7574,
+      "sha256": "4533f782998351dc",
+      "diagram_files": [
+        "./diagrams/g7_eng_quantifiers.webp"
+      ]
+    },
+    {
+      "pack_id": "g7_ict_t1",
+      "file": "./packs/g7_ict_t1.json",
+      "grade": 7,
+      "track": "subjects",
+      "subject": "ICT",
+      "term": 1,
+      "units": 3,
+      "diagrams": 2,
+      "size_bytes": 7817,
+      "sha256": "ce69ee2caa179ad1",
+      "diagram_files": [
+        "./diagrams/g7_ict_cpu.webp",
+        "./diagrams/g7_ict_alu_cu.webp"
+      ]
+    },
+    {
+      "pack_id": "g7_history_t1",
+      "file": "./packs/g7_history_t1.json",
+      "grade": 7,
+      "track": "subjects",
+      "subject": "History",
+      "term": 1,
+      "units": 1,
+      "diagrams": 1,
+      "size_bytes": 2896,
+      "sha256": "363fc3578a7b3ea8",
+      "diagram_files": [
+        "./diagrams/g7_hist_paddy_tools.webp"
+      ]
+    },
+    {
+      "pack_id": "g7_geo_t1",
+      "file": "./packs/g7_geo_t1.json",
+      "grade": 7,
+      "track": "subjects",
+      "subject": "Geography",
+      "term": 1,
+      "units": 1,
+      "diagrams": 0,
+      "size_bytes": 2280,
+      "sha256": "d0dcd47bbbf71862",
+      "diagram_files": []
+    },
+    {
+      "pack_id": "g7_civic_t1",
+      "file": "./packs/g7_civic_t1.json",
+      "grade": 7,
+      "track": "subjects",
+      "subject": "Civic Education",
+      "term": 1,
+      "units": 1,
+      "diagrams": 0,
+      "size_bytes": 2366,
+      "sha256": "546961be5d1fcf4f",
+      "diagram_files": []
+    },
+    {
+      "pack_id": "g7_health_t1",
+      "file": "./packs/g7_health_t1.json",
+      "grade": 7,
+      "track": "subjects",
+      "subject": "Health & PE",
+      "term": 1,
+      "units": 1,
+      "diagrams": 1,
+      "size_bytes": 2953,
+      "sha256": "73ec367e16ac9011",
+      "diagram_files": [
+        "./diagrams/g7_health_family.webp"
+      ]
+    },
+    {
+      "pack_id": "g5_maths_t1",
+      "file": "./packs/g5_maths_t1.json",
+      "grade": 5,
+      "track": "subjects",
+      "subject": "Grade 5 Mathematics",
+      "term": 1,
+      "units": 2,
+      "diagrams": 1,
+      "size_bytes": 5820,
+      "sha256": "ef79012eb6f8247c",
+      "diagram_files": [
+        "./diagrams/g5_math_worksheet1.webp"
+      ]
+    },
+    {
+      "pack_id": "g5_era_t1",
+      "file": "./packs/g5_era_t1.json",
+      "grade": 5,
+      "track": "subjects",
+      "subject": "Environment (Parisaraya)",
+      "term": 1,
+      "units": 2,
+      "diagrams": 0,
+      "size_bytes": 4322,
+      "sha256": "779df97c3b371905",
+      "diagram_files": []
+    },
+    {
+      "pack_id": "g5_islam_t1",
+      "file": "./packs/g5_islam_t1.json",
+      "grade": 5,
+      "track": "subjects",
+      "subject": "Islam (Grade 5)",
+      "term": 1,
+      "units": 1,
+      "diagrams": 0,
+      "size_bytes": 2208,
+      "sha256": "8af0503bb71e4ec3",
+      "diagram_files": []
+    },
+    {
+      "pack_id": "g5_sinhala_t1",
+      "file": "./packs/g5_sinhala_t1.json",
+      "grade": 5,
+      "track": "subjects",
+      "subject": "Sinhala & English (G5)",
+      "term": 1,
+      "units": 1,
+      "diagrams": 1,
+      "size_bytes": 3686,
+      "sha256": "361dc8157f4b8969",
+      "diagram_files": [
+        "./diagrams/g5_si_thumb_lesson.webp"
+      ]
+    },
+    {
+      "pack_id": "g5_schol_p1_t1",
+      "file": "./packs/g5_schol_p1_t1.json",
+      "grade": 5,
+      "track": "scholarship",
+      "subject": "Scholarship Paper I (IQ)",
+      "term": 1,
+      "units": 1,
+      "diagrams": 0,
+      "size_bytes": 2297,
+      "sha256": "56e39b987fcc3ef0",
+      "diagram_files": []
+    },
+    {
+      "pack_id": "g5_schol_p2_t1",
+      "file": "./packs/g5_schol_p2_t1.json",
+      "grade": 5,
+      "track": "scholarship",
+      "subject": "Scholarship Paper II (Written)",
+      "term": 1,
+      "units": 1,
+      "diagrams": 0,
+      "size_bytes": 2367,
+      "sha256": "37236d499226812e",
+      "diagram_files": []
+    }
+  ]
+}
