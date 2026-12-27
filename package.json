@@ -1,10 +1,10 @@
 {
   "name": "aiia-force-pwa",
-  "version": "9.0.2",
+  "version": "9.3.0",
   "private": true,
-  "description": "AIIA FORCE — Offline-First Family Bilingual Learning PWA (Grade 7, Grade 5 & Triple I Force)",
+  "description": "AIIA FORCE: an offline-first family learning app (Grade 7, Grade 5 and Triple I)",
   "scripts": {
-    "lint": "node --check app.js && node --check v9-engines.js && node --check sw.js && node --check data-english.js && node --check data-stem.js && node --check data-content.js",
+    "lint": "node --check app.js && node --check v9-engines.js && node --check iq-engine.js && node --check games.js && node --check sw.js && node --check data-english.js && node --check data-stem.js && node --check data-content.js && node --check data-v91.js",
     "test": "node tests/run_qa.mjs",
     "verify": "npm run lint && npm test"
   },

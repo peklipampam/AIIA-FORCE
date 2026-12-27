@@ -6,17 +6,18 @@
 // 0. SHARED RUNTIME CONFIG (SINGLE SOURCE OF TRUTH FOR VERSION & CACHES)
 // =========================================================================
 window.AIIA_CONFIG = {
-  version: "9.0.2",
-  storageKey: "aiia_force_v9_0_2_state",
-  coreCache: "aiia-force-v9-0-2",
-  packsCache: "aiia-force-v9-0-2-packs",
-  audioCache: "aiia-force-v9-0-2-audio"
+  version: "9.3.0",
+  storageKey: "aiia_force_v9_1_state",
+  coreCache: "aiia-force-v9-3-0",      // changes with every release
+  packsCache: "aiia-force-packs-v2",   // stays between releases, files are checked by sha256
+  audioCache: "aiia-force-audio-v1"
 };
 
 // =========================================================================
 // 1. 100% OFFLINE AUDIO ENGINE (ZERO RUNTIME EXTERNAL CDN CALLS) + HAPTICS
 // =========================================================================
-const REAL_AUDIO_URLS = {};
+// Real sounds (public-domain recordings) live in audio/real_sounds.bin. Everything else uses a spoken line.
+const REAL_SOUND_KEYS = ["dog","rooster","cow","frog","cat","sheep","airplane","train","firetruck","taxi","tractor","clock","rain_cloud","watering_can"];
 
 const AUDIO_FALLBACK_LINES = {
   lion:"Roar! The lion roars!", tiger:"Grrr! The tiger growls!", elephant:"Pa-wooo! The elephant trumpets!",
@@ -108,8 +109,8 @@ const DEFAULT_STUDENTS = [
 
 const BADGES_DEF = [
   { id:"first_win", icon:"🏆", name:"First Victory", desc:"Win a Quiz Arena match" },
-  { id:"xp_100", icon:"⭐", name:"Rising Star", desc:"Earn 100+ XP" },
-  { id:"xp_500", icon:"🌟", name:"Force Scholar", desc:"Earn 500+ XP" },
+  { id:"xp_100", icon:"⭐", name:"Rising Star", desc:"Answer 10 questions correctly" },
+  { id:"xp_500", icon:"🌟", name:"Force Scholar", desc:"Answer 50 questions correctly" },
   { id:"streak_5", icon:"🔥", name:"5-Streak", desc:"5 correct answers in a row" },
   { id:"vocab_5", icon:"📚", name:"Word Collector", desc:"Save 5 bilingual words" },
   { id:"story_1", icon:"📖", name:"Story Explorer", desc:"Complete a Tap-to-Learn story" },
@@ -117,11 +118,14 @@ const BADGES_DEF = [
   { id:"clinic_fix", icon:"🩺", name:"Mistake Healer", desc:"Fix 3 mistakes in Weak-Spot Clinic" }
 ];
 
-function todayStr(){ return new Date().toISOString().slice(0,10); }
+// Local calendar date (UTC would still say "yesterday" before 05:30 in Sri Lanka)
+function dateStr(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function todayStr(){ return dateStr(new Date()); }
+function dayNumber(){ const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
 
 function makeDefaultState(){
   return {
-    version: "9.0.2",
+    version: window.AIIA_CONFIG.version,
     students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
     adminPinHash: "db70ebc4821680d3d8d243ca8119f7ddf72eada553b470f44faa9dda01ddf8bb",
     settings: {
@@ -130,12 +134,22 @@ function makeDefaultState(){
       doublePoints: false,
       g5Handicap: true,
       autoFullscreen: false, // BUG-02 FIX: OFF by default so Android never spams fullscreen toast
-      deviceRole: "shared", // shared | triple | g5 | g7
+      deviceRole: "shared", // shared | triple | g5 | g7 | games
+      gateGames: true,       // "Family games" on the front page
+      gameMin: 30,           // minutes of games a day on one tablet, 0 = no limit
       tripleTimeLimitMin: 0,
       sheetsUrl: "",
       syncToken: "",
       hideXpForKids: true,
-      examSeason: false
+      examSeason: false,
+      packsOff: {},          // pack_id -> true when a parent hides it
+      lexUnlockAll: false,   // parent override of unit-paced words
+      questGoal: 20,
+      questReward: "",
+      calendar: "national",  // national | muslim (term dates)
+      mutedClips: {},        // audio clips a parent marked as wrong
+      autoPacks: true,
+      familyAt: 0
     },
     customQs: [],
     syncQueue: [],
@@ -174,15 +188,20 @@ function dedupeSavedWords(list) {
 
 function normalizeState(p){
   const def = makeDefaultState();
-  if (!p || typeof p !== "object") return def;
+  if (!p || typeof p !== "object") p = {}; // fresh installs get every field too
   const merged = Object.assign({}, def, p);
-  merged.version = "9.0.2";
+  merged.version = window.AIIA_CONFIG.version;
   // Migrate legacy plaintext adminPin -> adminPinHash and strip plaintext
   if (p.adminPinHash && isPinHash(p.adminPinHash)) merged.adminPinHash = p.adminPinHash;
   else if (p.adminPin && /^\d{4}$/.test(String(p.adminPin))) merged.adminPinHash = hashPin(String(p.adminPin));
   delete merged.adminPin;
 
   merged.settings = Object.assign({}, def.settings, p.settings || {});
+  ["packsOff", "mutedClips"].forEach(k => { if (!merged.settings[k] || typeof merged.settings[k] !== "object") merged.settings[k] = {}; });
+  merged.syncQueue = Array.isArray(p.syncQueue) ? p.syncQueue : [];
+  merged.adminPinAt = Number(p.adminPinAt || 0);
+  merged.errs = Array.isArray(p.errs) ? p.errs.slice(-15) : []; // stays on this tablet
+  merged.devId = /^[a-z0-9]{2,8}$/.test(String(p.devId || "")) ? p.devId : Math.random().toString(36).slice(2, 6) || "tab1";
   merged.customQs = Array.isArray(p.customQs) ? p.customQs : [];
   merged.hostSessions = Array.isArray(p.hostSessions) ? p.hostSessions : [];
   merged.tripleExtraMinToday = Number(p.tripleExtraMinToday || 0);
@@ -198,13 +217,36 @@ function normalizeState(p){
       duaDone: Object.assign({}, ds.duaDone, old.duaDone || {}),
       completedUnits: Object.assign({}, ds.completedUnits || {}, old.completedUnits || {}),
       flaggedUnits: Object.assign({}, old.flaggedUnits || {}),
+      seals: Object.assign({}, old.seals || {}),               // unit id -> time a real check was passed
+      unitClock: Object.assign({}, old.unitClock || {}),       // unit id -> last change, so un-marking survives a sync
+      mistakeClock: Object.assign({}, old.mistakeClock || {}), // question id -> +time (wrong) or -time (repaired)
+      trustQueue: Array.isArray(old.trustQueue) ? old.trustQueue : [],
+      vocabDue: Object.assign({}, old.vocabDue || {}),
+      missionDay: old.missionDay && typeof old.missionDay === "object" ? old.missionDay : null,
+      missionsDone: Number(old.missionsDone || 0),
+      hostLevel: Object.assign({}, old.hostLevel || {}),
+      langMode: ["both", "en", "si"].includes(old.langMode) ? old.langMode : "both",
+      gate: !!old.gate,
+      cfgAt: Number(old.cfgAt || 0),                           // time of the last change by a parent
+      reward: String(old.reward || ""),
+      rewardGoal: Number(old.rewardGoal || 5),
+      door: old.door === 5 || old.door === 7 ? old.door : ds.grade,
+      gradeHistory: Array.isArray(old.gradeHistory) ? old.gradeHistory : [],
+      mindDone: Object.assign({}, old.mindDone || {}),         // legends and riddles finished
+      readLog: Array.isArray(old.readLog) ? old.readLog : [],  // { id, d, min }
+      examLog: Array.isArray(old.examLog) ? old.examLog : [],  // { id, k, d, s, t }
+      read: Object.assign({}, old.read || {}),                 // unit id -> parts that were read (one bit for each part)
+      asked: Object.assign({}, old.asked || {}),               // unit id -> its questions in the order in which they were asked
+      rev: Object.assign({}, old.rev || {}),                   // unit id -> planned revision [stage, due, last]
+      days: Object.assign({}, old.days || {}),                 // date -> tablet -> what was done that day
+      famDays: Array.isArray(old.famDays) ? old.famDays : [],  // days with a finished family challenge
       lastCheckinDate: old.lastCheckinDate || "",
       currentTerm: Number(old.currentTerm || 1),
       extraMinToday: Number(old.extraMinToday || 0),
       vocabBoxes: Object.assign({}, old.vocabBoxes || {}),
       goodDeeds: Array.isArray(old.goodDeeds) ? old.goodDeeds : [],
       dailyDates: Array.isArray(old.dailyDates) ? old.dailyDates : [],
-      mistakes: Array.isArray(old.mistakes) ? old.mistakes : [],
+      mistakes: Array.isArray(old.mistakes) ? Array.from(new Set(old.mistakes.map(id => (window.AIIA_SAME || {})[id] || id))) : [],
       savedWords: dedupeSavedWords(old.savedWords),
       badges: Array.isArray(old.badges) ? old.badges : []
     });
@@ -222,6 +264,7 @@ function loadState(){
   const def = makeDefaultState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
+      || localStorage.getItem("aiia_force_v9_0_2_state")
       || localStorage.getItem("aiia_force_v9_0_1_state")
       || localStorage.getItem("aiia_force_v9_0_state")
       || localStorage.getItem("aiia_force_v8_6_1_state")
@@ -232,11 +275,11 @@ function loadState(){
       || localStorage.getItem("aiia_force_v8_state")
       || localStorage.getItem("aiia_force_v7_state")
       || localStorage.getItem("aiia_force_v5_state");
-    if (!raw) return def;
+    if (!raw) return normalizeState({});
     const p = JSON.parse(raw);
     stateLoadedFromLS = true;
     return normalizeState(p);
-  } catch (e) { return def; }
+  } catch (e) { return normalizeState({}); }
 }
 
 function saveToIDB(dataStr){
@@ -283,19 +326,25 @@ function restoreFromIDBIfNeeded(){
 function saveState(){
   try {
     const str = JSON.stringify(state);
-    localStorage.setItem(STORAGE_KEY, str);
     saveToIDB(str);
+    localStorage.setItem(STORAGE_KEY, str);
   } catch(e){}
 }
 
-let state = loadState();
-let activeUserIdx = -1; // 0..3 or 99 (Triple I Force)
+let state = loadState(), errLock = false;
+function noteError(m, src){
+  if (errLock || !state) return; errLock = true;
+  try { const txt = String(m || "error").slice(0, 160), at = (String(src || "").split("/").pop() || "app") + " • " + (curScreen() === "door_stage" ? currentDoor : curScreen()), L = state.errs = Array.isArray(state.errs) ? state.errs : [], last = L[L.length - 1]; if (!last || last.m !== txt || last.s !== at) { L.push({ t: Date.now(), m: txt, s: at }); state.errs = L.slice(-15); saveState(); } } catch(e){}
+  errLock = false;
+}
+window.addEventListener("error", e => { if (e && e.message) noteError(e.message, (e.filename || "") + ":" + (e.lineno || 0)); });
+window.addEventListener("unhandledrejection", e => { const r = e && e.reason; if (r && r.name !== "AbortError" && r.name !== "NotAllowedError") noteError(r.message || r, "promise"); });
+let activeUserIdx = -1; // 0..3 = a student, 99 = Triple I Force, -1 = nobody
 let activeGradeDoor = 0; // 7 or 5 when inside student selector
-let screenStack = ["gate"]; // gate | grade_select | student_modes | mode_hub | triple_doors | triple_sub | door_stage
-let activeMode = ""; // study | game | arena | exam
+let screenStack = ["gate"]; // gate | grade_select | student_modes | triple_doors | triple_sub | door_stage
 let currentDoor = null;
 let tripleSubGroup = ""; // booklets | worlds | studio
-let audioCtx = null, currentAudioEl = null, audioStopTimer = null;
+let audioCtx = null;
 let activeIntervals = [];
 let screenTimeTick = null;
 
@@ -317,6 +366,7 @@ function clearTraceListeners(){
   }
 }
 function clearActiveTimers(){
+  if (window.FG) window.FG.halt();
   activeIntervals.forEach(clearInterval); activeIntervals = [];
   activeTimeouts.forEach(clearTimeout); activeTimeouts = [];
   if (arenaNextTimer) { clearTimeout(arenaNextTimer); arenaNextTimer = null; }
@@ -326,7 +376,7 @@ function resetSessionUIState(){
   doorHistory = [];
   sylTermFilter = 0; sylSubjFilter = "ALL"; sylTrackFilter = "all"; sylManualOpen = false;
   vbBoxFilter = 0; vbDrillMode = false;
-  activePaperObj = null; clinicTopicForce = null; activeStoryIdx = 0;
+  activePaperObj = null; clinicTopicForce = null; activeStoryIdx = 0; examState = null; clinicFixed = 0;
   if (window.resetV9SessionState) window.resetV9SessionState();
 }
 
@@ -351,9 +401,21 @@ function adaptCustomQToTuple(q){
     String(q.si || "")
   ];
 }
+// Questions of the lesson packs. Id "pk:<unit>:<n>", so a mistake can be found again in the clinic.
+const packTuples = new Map(), laterTuples = new Map(); // laterTuples: id -> term, for terms that have not begun
+const eachTerm = (g, subject) => [1, 2, 3].map(t => g + " Term " + t + " " + subject);
+function registerPackQuestions(pack){
+  const si = pack.exam_medium === "si";
+  (pack.units || []).forEach(u => (u.questions || []).forEach((q, i) => {
+    const opts = (si && q.o_si) || q.o, order = [q.a].concat([0, 1, 2, 3].filter(k => k !== q.a));
+    const topic = pack.track === "scholarship" ? "G5 Scholarship " + (pack.pack_id.indexOf("p2") > 0 ? "Paper II" : "Paper I") : "G" + pack.grade + " Term " + (pack.term || 1) + " " + pack.subject;
+    laterTuples.set("pk:" + u.unit_id + ":" + i, Number(pack.term || 1));
+    packTuples.set("pk:" + u.unit_id + ":" + i, ["pk:" + u.unit_id + ":" + i, pack.grade, topic, (si && q.q_si) || q.q, order.map(k => opts[k]), (si && q.why_si) || q.why || ""]);
+  }));
+}
 function getAllQuestions(){
-  const base = (window.AIIA_BANK_ENGLISH || []).concat(window.AIIA_BANK_STEM || []).concat((window.AIIA_CONTENT && window.AIIA_CONTENT.islamicMcqs) || []);
-  const customTuples = (state.customQs || []).map(adaptCustomQToTuple).filter(Boolean);
+  const base = Array.from(packTuples.values()).filter(q => laterTuples.get(q[0]) <= termNow()).concat( window.AIIA_BANK_ENGLISH || [], window.AIIA_BANK_STEM || [], (window.AIIA_CONTENT && window.AIIA_CONTENT.islamicMcqs) || []);
+  const customTuples = (state.customQs || []).filter(q => q && !q.deleted).map(adaptCustomQToTuple).filter(Boolean);
   return base.concat(customTuples);
 }
 function getPhotoSrc(key){
@@ -361,6 +423,13 @@ function getPhotoSrc(key){
   return "./assets/" + key + ".jpg";
 }
 
+// one paper or practice button can use several topics; the textbook questions come from the packs
+const TOPIC_GROUPS = {
+  "Science and Geography": eachTerm("G7", "Science").concat(eachTerm("G7", "Geography"), ["G7 Science", "G7 History & Geo"]),
+  "Environment": eachTerm("G5", "Environment").concat(["G5 Environment & SL"])
+};
+let justAsked = []; // the last questions on this tablet, for any child
+const EXTRA_TOPIC = "Extra science (harder)"; // not in the Grade 7 book: only when a child chooses it
 function pickZeroRepeatQuestions(count, topic, strictGrade, studentIdx){
   const st = (studentIdx >= 0 && studentIdx < 4) ? state.students[studentIdx] : null;
   let pool = getAllQuestions().filter(q => {
@@ -374,21 +443,26 @@ function pickZeroRepeatQuestions(count, topic, strictGrade, studentIdx){
       if (tp.indexOf("G7") === 0) return false;
     } else if (strictGrade === "cross") {
       // 4P Cross-Grade: English, Islamic & General Knowledge only (no grade-locked syllabus)
-      if (tp.indexOf("G5") === 0 || tp.indexOf("G7") === 0) return false;
+      if (tp.indexOf("G5") === 0 || tp.indexOf("G7") === 0 || tp.indexOf("Scholarship") >= 0) return false;
+    } else if (strictGrade) {
+      // A promoted child (Grade 6, 8 ...): shared topics plus that grade's own questions, never locked G5/G7 syllabus items
+      if (g !== 0 && g !== strictGrade && (tp.indexOf("G5") === 0 || tp.indexOf("G7") === 0 || tp.indexOf("Scholarship") >= 0)) return false;
     }
-    if (topic && topic !== "ALL" && tp !== topic) return false;
-    return true;
+    if (!topic || topic === "ALL") return tp !== EXTRA_TOPIC;
+    return tp === topic || (TOPIC_GROUPS[topic] || []).includes(tp);
   });
-  if (pool.length === 0) pool = getAllQuestions().filter(q => !strictGrade || q[1] === strictGrade || q[1] === 0);
-  const seen = st ? (st.seenIds || {}) : {};
-  let unseen = pool.filter(q => !seen[q[0]]);
-  if (unseen.length < count) {
-    if (st) pool.forEach(q => delete st.seenIds[q[0]]);
-    unseen = pool.slice();
-  }
+  if (pool.length === 0) pool = getAllQuestions().filter(q => q[1] === strictGrade || q[1] === 0);
+  const readPool = pool.filter(q => lessonOpen(q[0], st)); if (readPool.length) pool = readPool; else pool = pool.filter(q => String(q[0]).indexOf("pk:") !== 0);
+  const seen = st ? (st.seenIds || {}) : {}, just = new Set(justAsked);
+  let unseen = pool.filter(q => !seen[q[0]] && !just.has(q[0]));
   shuffleArr(unseen);
+  if (unseen.length < count) { // the old ones may come again, but never the ones of the last minutes
+    if (st) pool.forEach(q => { if (!just.has(q[0])) delete st.seenIds[q[0]]; });
+    const have = new Set(unseen.map(q => q[0])), old = pool.filter(q => !have.has(q[0]) && !just.has(q[0])), last = pool.filter(q => just.has(q[0])); shuffleArr(old); shuffleArr(last); unseen = unseen.concat(old, last);
+  }
   const chosen = unseen.slice(0, count);
-  if (st) { chosen.forEach(q => { st.seenIds[q[0]] = 1; }); st.updatedAt = Date.now(); saveState(); }
+  chosen.forEach(q => { justAsked.push(q[0]); }); justAsked = justAsked.slice(-80);
+  if (st) { chosen.forEach(q => { st.seenIds[q[0]] = 1; window.noteAskedId(st, q[0]); }); st.updatedAt = Date.now(); saveState(); }
   return chosen;
 }
 
@@ -422,41 +496,99 @@ function playSfx(kind){
   else if (kind === "tap") { playTone(440,0.04,"sine",0.08); }
   else if (kind === "win") { [523,659,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,0.22,"triangle",0.17),i*105)); }
 }
+function englishVoice(){
+  try {
+    const vs = window.speechSynthesis.getVoices() || [];
+    return vs.find(v => /en[-_]GB/i.test(v.lang) && v.localService) || vs.find(v => /^en/i.test(v.lang) && v.localService) || vs.find(v => /^en/i.test(v.lang)) || null;
+  } catch(e){ return null; }
+}
 function speakText(text, rate, pitch){
   if (!state.settings.readAloud && activeUserIdx !== 99) return;
+  stopClip();
   try {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = "en-US"; u.rate = rate || 0.9; u.pitch = pitch || 1.05;
+    const v = englishVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    u.rate = rate || 0.9; u.pitch = pitch || 1.05;
     window.speechSynthesis.speak(u);
   } catch(e){}
 }
-function stopCurrentAnimalAudio(){
-  if (audioStopTimer) { clearTimeout(audioStopTimer); audioStopTimer = null; }
-  if (currentAudioEl) { try { currentAudioEl.pause(); currentAudioEl.currentTime = 0; } catch(e){} currentAudioEl = null; }
+// --- Audio packs: one file per pack (4-byte length + JSON index + MP3 clips). Clips play offline without the device voice.
+const audioPacks = {}, audioLoading = {};
+let clipPlayer = null, clipUrl = "", clipQueue = [];
+function parseAudioPack(ab){
+  const n = new DataView(ab).getUint32(0, true);
+  const idx = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n)));
+  return { clips: idx.clips, base: 4 + n, ab };
 }
-function playRealAnimalSound(key){
-  stopCurrentAnimalAudio();
-  const url = REAL_AUDIO_URLS[key];
-  const fallback = () => {
-    if (key === "firetruck") { playTone(660,0.22,"sawtooth",0.11); setTimeout(()=>playTone(880,0.22,"sawtooth",0.11),240); }
-    else if (key === "bus") { playTone(392,0.16,"square",0.11); setTimeout(()=>playTone(392,0.2,"square",0.11),220); }
-    else if (key === "train") { playTone(310,0.4,"sawtooth",0.09); playTone(370,0.4,"sawtooth",0.09); }
-    else playSfx("pop");
-    setTimeout(() => speakText(AUDIO_FALLBACK_LINES[key] || ("This is the " + key + "!"), 0.92, 1.15), 260);
-  };
-  if (!url || (IS_IOS && (url.endsWith(".ogg") || url.endsWith(".oga") || url.endsWith(".flac")))) { fallback(); return; }
+function loadAudioPack(id){
+  if (audioPacks[id]) return Promise.resolve(true);
+  if (audioLoading[id]) return audioLoading[id];
+  audioLoading[id] = fetch("./audio/" + id + ".bin")
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+    .then(ab => { audioPacks[id] = parseAudioPack(ab); return true; })
+    .catch(() => false)
+    .finally(() => { delete audioLoading[id]; });
+  return audioLoading[id];
+}
+// The family's own recordings of the single phonics sounds. They stay on this tablet.
+const ownSounds = {}; // "ph_s" -> address of the recording
+function soundsDb(mode, work){
+  return new Promise((done, fail) => {
+    const rq = indexedDB.open("AIIA_FORCE_SOUNDS", 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore("clips");
+    rq.onerror = () => fail(rq.error);
+    rq.onsuccess = () => { const tx = rq.result.transaction("clips", mode); work(tx.objectStore("clips")); tx.oncomplete = () => { rq.result.close(); done(true); }; tx.onerror = () => fail(tx.error); };
+  });
+}
+function loadOwnSounds(){
+  if (!("indexedDB" in window)) return Promise.resolve();
+  return soundsDb("readonly", st => { const c = st.openCursor(); c.onsuccess = () => { const k = c.result; if (k) { ownSounds[k.key] = URL.createObjectURL(k.value); k.continue(); } }; }).catch(() => {});
+}
+function findClip(clipId, evenIfMuted){
+  if (ownSounds[clipId]) return { own: ownSounds[clipId] };
+  if (!evenIfMuted && state.settings.mutedClips && state.settings.mutedClips[clipId]) return null;
+  for (const id of Object.keys(audioPacks)) {
+    const c = audioPacks[id].clips[clipId];
+    if (c) return { pack: audioPacks[id], at: c };
+  }
+  return null;
+}
+function stopClip(){
+  clipQueue = [];
+  if (clipPlayer) { try { clipPlayer.pause(); } catch(e){} }
+}
+function playClip(clipId, evenIfMuted){
+  const f = findClip(clipId, evenIfMuted);
+  if (!f) return false;
   try {
-    const el = new Audio();
-    el.crossOrigin = "anonymous"; el.src = url; el.volume = 1.0;
-    currentAudioEl = el;
-    let done = false;
-    const onFail = () => { if (!done) { done = true; fallback(); } };
-    el.onerror = onFail;
-    const p = el.play();
-    if (p && p.then) p.then(() => { done = true; audioStopTimer = setTimeout(stopCurrentAnimalAudio, 3200); }).catch(onFail);
-  } catch(e) { fallback(); }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (!clipPlayer) {
+      clipPlayer = new Audio();
+      clipPlayer.addEventListener("ended", () => { const next = clipQueue.shift(); if (next) { const rest = clipQueue; playClip(next); clipQueue = rest; } });
+    }
+    clipQueue = [];
+    if (clipUrl) URL.revokeObjectURL(clipUrl);
+    clipUrl = f.own ? "" : URL.createObjectURL(new Blob([new Uint8Array(f.pack.ab, f.pack.base + f.at[0], f.at[1])], { type: "audio/mpeg" }));
+    clipPlayer.src = f.own || clipUrl;
+    const pr = clipPlayer.play();
+    if (pr && pr.catch) pr.catch(() => {});
+    return true;
+  } catch(e){ return false; }
+}
+// say(): recorded clip first, device voice as the fallback. A list of clip ids plays in order.
+function say(clipIds, text, rate, pitch){
+  const ids = Array.isArray(clipIds) ? clipIds : [clipIds];
+  if ((state.settings.readAloud || activeUserIdx === 99) && ids.every(id => findClip(id)) && playClip(ids[0])) { clipQueue = ids.slice(1); return; }
+  if (text) speakText(text, rate, pitch);
+}
+function stopCurrentAnimalAudio(){ stopClip(); try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch(e){} }
+function playRealAnimalSound(key){
+  if (playClip("rs_" + key)) return;
+  const line = AUDIO_FALLBACK_LINES[key] || ("This is the " + key.replace(/_/g, " ") + "!");
+  playSfx("pop");
+  safeTimeout(() => say("av_" + key, line, 0.92, 1.15), 200);
 }
 
 function launchConfetti(pastel){
@@ -476,6 +608,22 @@ function launchConfetti(pastel){
 }
 
 // Screen-time monitor (with Parent PIN override: +15 min or Exit)
+function studentOverLimit(st){
+  if (!st || !(st.timeLimitMin > 0)) return false;
+  if (st.usedDate !== todayStr()) return false;
+  return st.usedMinToday >= st.timeLimitMin + (st.extraMinToday || 0);
+}
+function tripleOverLimit(){
+  if (!(state.settings.tripleTimeLimitMin > 0) || state.tripleUsedDate !== todayStr()) return false;
+  return state.tripleUsedMinToday >= state.settings.tripleTimeLimitMin + (state.tripleExtraMinToday || 0);
+}
+function enforceScreenTime(){
+  if (activeUserIdx >= 0 && activeUserIdx < 4) {
+    if (studentOverLimit(state.students[activeUserIdx])) showTimeLockOverlay(state.students[activeUserIdx].name);
+  } else if (activeUserIdx === 99 && tripleOverLimit()) {
+    if (!(curScreen() === "door_stage" && currentDoor === "t_sleepy" && window.sleepyForced)) { window.sleepyForced = true; screenStack = ["gate", "triple_doors"]; openDoor("t_sleepy"); }
+  }
+}
 function startScreenTimeWatcher(){
   if (screenTimeTick) clearInterval(screenTimeTick);
   screenTimeTick = setInterval(() => {
@@ -484,29 +632,29 @@ function startScreenTimeWatcher(){
     if (activeUserIdx >= 0 && activeUserIdx < 4) {
       const st = state.students[activeUserIdx];
       if (st.usedDate !== td) { st.usedDate = td; st.usedMinToday = 0; st.extraMinToday = 0; }
-      st.usedMinToday++;
+      st.usedMinToday++; logDay(st, { m: 1 });
       saveState();
-      const cap = (st.timeLimitMin || 0) + (st.extraMinToday || 0);
-      if (st.timeLimitMin > 0 && st.usedMinToday >= cap) showTimeLockOverlay(st.name);
     } else if (activeUserIdx === 99) {
       if (state.tripleUsedDate !== td) { state.tripleUsedDate = td; state.tripleUsedMinToday = 0; state.tripleExtraMinToday = 0; }
       state.tripleUsedMinToday++;
       saveState();
-      const tCap = (state.settings.tripleTimeLimitMin || 0) + (state.tripleExtraMinToday || 0);
-      if (state.settings.tripleTimeLimitMin > 0 && state.tripleUsedMinToday >= tCap) openDoor("t_sleepy");
-    }
+    } else return;
+    enforceScreenTime();
   }, 60000);
 }
 
 function showTimeLockOverlay(who){
   const el = document.getElementById("timeLockModal");
-  if (!el) return;
+  if (!el || el.classList.contains("open")) return;
+  stopCurrentAnimalAudio();
+  clearActiveTimers();
   document.getElementById("timeLockWho").textContent = "Great job today, " + who + "! Time for a healthy break.";
   el.classList.add("open");
 }
 window.parentOverrideTime = function(action){
   openPinModal("Parent PIN to Unlock", state.adminPinHash, () => {
     document.getElementById("timeLockModal").classList.remove("open");
+    window.sleepyForced = false;
     if (action === "add15") {
       if (activeUserIdx >= 0 && activeUserIdx < 4) {
         const st = state.students[activeUserIdx];
@@ -516,6 +664,8 @@ window.parentOverrideTime = function(action){
       }
       saveState();
       showToast("+15 minutes added for today only!", "#059669");
+      if (activeUserIdx === 99 && currentDoor === "t_sleepy") screenStack = ["gate", "triple_doors"];
+      renderApp();
     } else {
       resetSessionUIState();
       activeUserIdx = -1; screenStack = ["gate"]; renderApp();
@@ -537,11 +687,19 @@ function showToast(msg, bg){
 
 let tripleBackTaps = 0, tripleBackTimer = null;
 
+function goToGate(){
+  resetSessionUIState(); clearActiveTimers(); stopCurrentAnimalAudio(); closeWordDrawer();
+  activeUserIdx = -1; window.sleepyForced = false; screenStack = ["gate"]; renderApp();
+}
 window.goBackInstant = function(){
   playSfx("tap");
+  if (examState && !examState.submitted) { askConfirm("Leave this paper?", "Your answers will be lost.", "Leave", () => { examState = null; window.goBackInstant(); }); return; }
+  if (arenaState && arenaState.live) { askConfirm("Stop this game?", "The points of this round are lost.", "Stop", () => { arenaState.live = false; window.goBackInstant(); }, "Play on"); return; }
+  if (window.FG && curScreen() === "door_stage" && currentDoor === "focus_games" && window.FG.back()) return;
   clearActiveTimers();
   stopCurrentAnimalAudio();
   closeWordDrawer();
+  if (curScreen() === "student_modes") { openConfirmSwitch(); return; }
   if (screenStack.length > 1) {
     screenStack.pop();
     if (curScreen() === "door_stage" && doorHistory.length > 0) {
@@ -551,9 +709,29 @@ window.goBackInstant = function(){
     renderApp();
   }
 };
+// Phone "back" button or gesture: behaves like the on-screen Back button and never throws a child out of the app
+let gateBackAt = 0;
+function armBackGuard(){ try { history.pushState({ aiia: 1 }, ""); } catch(e){} }
+window.addEventListener("popstate", () => {
+  const open = id => { const el = document.getElementById(id); return el && el.classList.contains("open"); };
+  if (open("pinModal")) { armBackGuard(); window.closePinModal(); return; }
+  if (open("timeLockModal")) { armBackGuard(); return; }
+  if (open("confirmModal")) { armBackGuard(); window.confirmSwitchNo(); return; }
+  if (document.getElementById("wordDrawer") && document.getElementById("wordDrawer").classList.contains("open")) { armBackGuard(); window.closeWordDrawer(); return; }
+  if (curScreen() === "gate") {
+    if (Date.now() - gateBackAt < 2500) { try { history.back(); } catch(e){} return; }
+    gateBackAt = Date.now(); armBackGuard(); showToast("Press back again to close AIIA FORCE"); return;
+  }
+  armBackGuard();
+  if (activeUserIdx === 99) window.handleTripleBack();
+  else if (curScreen() === "student_modes") openConfirmSwitch();
+  else window.goBackInstant();
+});
 
 window.goHomeInstant = function(){
   playSfx("tap");
+  if (examState && !examState.submitted) { askConfirm("Leave this paper?", "Your answers will be lost.", "Leave", () => { examState = null; window.goHomeInstant(); }); return; }
+  if (window.FG && curScreen() === "door_stage" && currentDoor === "focus_games" && window.FG.home(() => window.goHomeInstant())) return;
   clearActiveTimers();
   stopCurrentAnimalAudio();
   closeWordDrawer();
@@ -573,23 +751,33 @@ window.goHomeInstant = function(){
   }
 };
 
+// One small yes/no window for the whole app
+let confirmYesCb = null;
+function askConfirm(title, msg, yes, onYes, no){
+  document.getElementById("confirmTitle").textContent = title;
+  document.getElementById("confirmMsg").textContent = msg;
+  document.getElementById("confirmYesBtn").textContent = yes || "Yes";
+  document.getElementById("confirmNoBtn").textContent = no || "Stay";
+  confirmYesCb = onYes;
+  document.getElementById("confirmModal").classList.add("open");
+}
 function openConfirmSwitch(){
   const st = state.students[activeUserIdx];
-  if (!st) { activeUserIdx = -1; screenStack = ["gate"]; renderApp(); return; }
-  document.getElementById("confirmMsg").textContent = "Leave " + st.name + "'s profile and return to the 3-Door Gate?";
-  document.getElementById("confirmModal").classList.add("open");
+  if (!st) { goToGate(); return; }
+  askConfirm("Switch profile?", "Leave " + st.name + "'s profile and go back to the front page?", "Switch", goToGate);
 }
 window.confirmSwitchYes = function(){
   document.getElementById("confirmModal").classList.remove("open");
-  resetSessionUIState(); activeUserIdx = -1; screenStack = ["gate"]; renderApp();
+  const cb = confirmYesCb; confirmYesCb = null; if (cb) cb();
 };
-window.confirmSwitchNo = function(){ document.getElementById("confirmModal").classList.remove("open"); };
+window.confirmSwitchNo = function(){ document.getElementById("confirmModal").classList.remove("open"); confirmYesCb = null; };
 
 window.handleTripleBack = function(){
   playSfx("tap");
+  if (window.sleepyForced && currentDoor === "t_sleepy" && curScreen() === "door_stage") { window.parentOverrideTime("exit"); return; }
   if (curScreen() === "triple_doors") {
     openPinModal("Parent PIN to Exit Triple I Force", state.adminPinHash, () => {
-      resetSessionUIState(); activeUserIdx = -1; screenStack = ["gate"]; renderApp();
+      goToGate();
     });
     return;
   }
@@ -605,6 +793,7 @@ window.handleTripleBack = function(){
   clearActiveTimers();
   stopCurrentAnimalAudio();
   if (screenStack.length > 1) screenStack.pop();
+  if (curScreen() === "door_stage" && doorHistory.length) currentDoor = doorHistory.pop(); else doorHistory = [];
   renderApp();
 };
 
@@ -672,11 +861,8 @@ window.pinPress = function(ch){
       if (fails >= 3) {
         setPinLockState({ fails: 0, lockUntil: Date.now() + 30000 });
         window.closePinModal();
-        showToast("3 wrong PINs — 30s cooldown active", "#DC2626");
-        resetSessionUIState();
-        activeUserIdx = -1;
-        screenStack = ["gate"];
-        renderApp();
+        showToast("3 wrong PINs — wait 30 seconds", "#DC2626");
+        if (!document.getElementById("timeLockModal").classList.contains("open") && !window.sleepyForced) goToGate();
       } else {
         setPinLockState({ fails, lockUntil: 0 });
         document.getElementById("pinError").textContent = "Wrong PIN (" + fails + "/3 attempts)";
@@ -689,40 +875,37 @@ window.pinPress = function(ch){
 // 7. UNIVERSAL WORD-TAP-TO-TRANSLATE (EN <-> SI) — OFF IN TIMED QUIZZES
 // =========================================================================
 function makeTappableText(text){
-  const dict = (window.AIIA_CONTENT && window.AIIA_CONTENT.dict) || {};
   return String(text || "").split(/(\s+)/).map(tok => {
     const clean = tok.toLowerCase().replace(/[^a-z]/g, "");
     if (!clean) return escapeHtml(tok);
-    const has = !!dict[clean];
+    const hit = findWord(clean), has = !!hit && !!hit.en; // a dotted line: the word has a full explanation
     return `<span class="tap-word ${has?'has-def':''}" onclick="openWordDrawer('${clean}','${escapeJs(tok.trim())}')">${escapeHtml(tok)}</span>`;
   }).join("");
 }
 
-window.openWordDrawer = function(clean, raw){
-  speakText(raw, 0.88, 1.0);
-  const dict = (window.AIIA_CONTENT && window.AIIA_CONTENT.dict) || {};
-  const entry = dict[clean];
+window.openWordDrawer = function(clean, raw, again){
   const dr = document.getElementById("wordDrawer");
   if (!dr) return;
-  const showSi = state.settings.bilingualSinhala && activeUserIdx !== 99;
-  dr.innerHTML = entry ? `
+  const hit = findWord(clean), shown = raw.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "") || raw;
+  if (!again) {
+    say(hit && hit.audio && hit.w === clean ? hit.audio : "none", shown, 0.88, 1.0);
+    if (!v9Lex) ensureLexicon().then(() => { if (dr.classList.contains("open") && dr.dataset.word === clean) window.openWordDrawer(clean, raw, true); }).catch(() => {});
+  }
+  dr.dataset.word = clean;
+  const showSi = state.settings.bilingualSinhala && activeUserIdx !== 99, useful = hit && (hit.en || (showSi && hit.si));
+  dr.innerHTML = `
     <div class="wd-inner">
       <div>
-        <strong class="wd-word">${escapeHtml(raw)}</strong>
-        ${showSi && entry.si ? `<span class="si-badge">${escapeHtml(entry.si)}</span>` : ""}
-        <div class="wd-def">${escapeHtml(entry.en || entry.def || "")}</div>
+        <strong class="wd-word">${escapeHtml(shown)}</strong>
+        ${useful && hit.w !== clean ? `<span class="muted wd-from">from: ${escapeHtml(hit.w)}</span>` : ""}
+        ${useful && showSi && hit.si ? `<span class="si-badge">${escapeHtml(hit.si)}</span>` : ""}
+        <div class="wd-def">${useful ? escapeHtml(hit.en) : "Listen and say it aloud. This word has no meaning in the app yet."}</div>
       </div>
       <div class="wd-acts">
-        <button class="opt-btn active" onclick="saveVocabWord('${escapeJs(clean)}','${escapeJs(entry.en||"")}','${escapeJs(entry.si||"")}')">${state.settings.hideXpForKids !== false ? "⭐ Save to Vault" : "⭐ Save (+5 XP)"}</button>
-        <button class="opt-btn" onclick="closeWordDrawer()">✕</button>
+        ${useful ? `<button class="opt-btn active" onclick="saveVocabWord('${escapeJs(hit.w)}','${escapeJs(hit.en)}','${escapeJs(hit.si)}')">${state.settings.hideXpForKids !== false ? "⭐ Save to Vault" : "⭐ Save (+5 XP)"}</button>` : ""}
+        <button class="opt-btn" aria-label="Close" onclick="closeWordDrawer()">✕</button>
       </div>
-    </div>
-  ` : `
-    <div class="wd-inner">
-      <div><strong class="wd-word">${escapeHtml(raw)}</strong> — Pronounced aloud! Tap underlined words for full English + Sinhala definitions.</div>
-      <button class="opt-btn" onclick="closeWordDrawer()">✕</button>
-    </div>
-  `;
+    </div>`;
   dr.classList.add("open");
 };
 window.closeWordDrawer = function(){ const dr = document.getElementById("wordDrawer"); if (dr) dr.classList.remove("open"); };
@@ -734,7 +917,7 @@ window.saveVocabWord = function(w, en, si){
     st.savedWords.push({ w, en, si });
     st.xp += 5; st.updatedAt = Date.now();
     checkBadges(st); saveState(); playSfx("ok");
-    showToast(state.settings.hideXpForKids !== false ? ("Saved '" + w + "' to Word Vault!") : ("Saved '" + w + "' (+5 XP)!"), "#059669");
+    showToast("Saved '" + w + "' to Word Vault!" + xpNote(5), "#059669");
   } else showToast("Already in Word Bank!", "#334155");
 };
 
@@ -744,11 +927,16 @@ window.saveVocabWord = function(w, en, si){
 function enqueueSync(type, payload){
   state.syncQueue.push({ ts: new Date().toISOString(), user: activeUserIdx>=0&&activeUserIdx<4 ? state.students[activeUserIdx].id : "TRIPLE_I", type, payload });
   if (state.syncQueue.length > 200) state.syncQueue = state.syncQueue.slice(-200);
+  if (!(state.settings.sheetsUrl || "").trim()) state.syncQueue = state.syncQueue.slice(-50);
   saveState();
-  pushCloudSync(false);
+  clearTimeout(window.aiiaPushTimer);
+  window.aiiaPushTimer = setTimeout(() => pushCloudSync(false), 1500);
 }
 
 let syncInFlight = false;
+const FAMILY_SETTINGS = ["bilingualSinhala","readAloud","doublePoints","g5Handicap","hideXpForKids","examSeason","packsOff","lexUnlockAll","questGoal","questReward","calendar","mutedClips","week","gateGames","gameMin","termMode","readFirst","showLater"];
+// Call after a parent changes something the whole family shares
+function touchFamily(){ state.settings.familyAt = Date.now(); }
 
 function applyCloudMeta(data){
   if (!data || typeof data !== "object") return;
@@ -757,101 +945,163 @@ function applyCloudMeta(data){
   if (Array.isArray(data.hostSessions)) {
     const hm = {};
     (state.hostSessions || []).concat(data.hostSessions).forEach(h => { if (h && h.id) hm[h.id] = h; });
-    state.hostSessions = Object.values(hm).slice(-100);
+    state.hostSessions = Object.values(hm).sort((a, b) => String(a.id) < String(b.id) ? -1 : 1).slice(-100);
   }
-  if (typeof data.tripleStars === "number") state.tripleStars = Math.max(state.tripleStars || 0, data.tripleStars);
-  if (typeof data.tasbihCount === "number") state.tasbihCount = Math.max(state.tasbihCount || 0, data.tasbihCount);
+  if (typeof data.tripleStars === "number") { if (window.AIIA_TRIPLE) window.AIIA_TRIPLE.count(); state.tripleStars = Math.max(state.tripleStars || 0, data.tripleStars); state.tripleMark = state.tripleStars; }
+  ["tripleKids", "tripleStick"].forEach(k => { if (Array.isArray(data[k])) { const own = Array.isArray(state[k]) ? state[k] : [0, 0, 0]; state[k] = own.map((v, i) => Math.max(Number(v || 0), Number(data[k][i] || 0))); } });
+  // Shared family settings and the admin PIN hash: the newest change wins on every tablet
+  const cs = data.settings || {};
+  if (Number(cs.familyAt || 0) > Number(state.settings.familyAt || 0)) {
+    FAMILY_SETTINGS.forEach(k => { if (cs[k] !== undefined) state.settings[k] = cs[k]; });
+    state.settings.familyAt = Number(cs.familyAt);
+  }
+  if (isPinHash(data.adminPinHash) && Number(data.adminPinAt || 0) > Number(state.adminPinAt || 0)) {
+    state.adminPinHash = data.adminPinHash; state.adminPinAt = Number(data.adminPinAt);
+  }
 }
 
-function pushCloudSync(manual){
-  const url = (state.settings.sheetsUrl || "").trim();
-  if (!url) { if (manual) showToast("Add Code.gs Web App URL in Master Admin first", "#B45309"); return Promise.resolve(false); }
-  if (!navigator.onLine) { if (manual) showToast("Offline: " + state.syncQueue.length + " queued for Wi-Fi", "#334155"); return Promise.resolve(false); }
-  if (syncInFlight && !manual) return Promise.resolve(false);
-  syncInFlight = true;
-  const batch = state.syncQueue.slice();
-  const sentCount = batch.length;
-  return fetch(url, {
+// What leaves the tablet: progress only. The sync token, web app URL, queue and device settings stay here.
+function cloudState(){
+  const s = {}; FAMILY_SETTINGS.concat(["familyAt"]).forEach(k => { s[k] = state.settings[k]; });
+  return { version: state.version, students: state.students.map(st => { const c = Object.assign({}, st); delete c.pin; return c; }), settings: s,
+    customQs: state.customQs, hostSessions: state.hostSessions, tripleStars: state.tripleStars, tripleKids: state.tripleKids || [0, 0, 0], tripleStick: state.tripleStick || [0, 0, 0], adminPinHash: state.adminPinHash, adminPinAt: state.adminPinAt || 0 };
+}
+function syncPost(body){
+  return fetch((state.settings.sheetsUrl || "").trim(), {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ app: "AIIA_FORCE_v9_0_2", action: "push", token: (state.settings.syncToken || "").trim(), device: navigator.platform || "Web", state, batch })
-  }).then(r => r.json()).then(res => {
-    if (res && res.ok) {
-      // Remove only the items that were included in this batch (keep anything enqueued mid-flight)
-      state.syncQueue = state.syncQueue.slice(sentCount);
-      state.lastSync = new Date().toLocaleTimeString();
-      if (res.state) applyCloudMeta(res.state);
-      saveState();
-      if (manual) showToast("Two-Way Cloud Sync Complete!", "#059669");
-      updateSyncPill();
-      return true;
-    } else if (manual && res && res.error) {
-      showToast("Sync error: " + res.error, "#DC2626");
-    }
-    return false;
-  }).catch(() => {
-    if (manual) showToast("Sync queued — check Code.gs deployment", "#B45309");
-    return false;
-  }).finally(() => { syncInFlight = false; });
+    body: JSON.stringify(Object.assign({ app: "AIIA_FORCE", version: window.AIIA_CONFIG.version, token: (state.settings.syncToken || "").trim() }, body))
+  }).then(r => r.text()).then(t => {
+    try { return JSON.parse(t); } catch(e){ return { ok: false, error: "The link did not answer with data. In Apps Script choose Deploy, then Web app, access: Anyone." }; }
+  });
+}
+function syncProblem(manual, msg){ state.syncError = msg; saveState(); updateSyncPill(); if (manual) showToast(msg, "#B45309"); return false; }
+function syncDone(){ state.syncError = ""; state.lastSync = todayStr() + " " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+
+function pushCloudSync(manual){
+  if (!(state.settings.sheetsUrl || "").trim()) { if (manual) showToast("Cloud sync is not set up yet", "#B45309"); return Promise.resolve(false); }
+  if (!navigator.onLine) { if (manual) showToast("Offline: " + state.syncQueue.length + " waiting for Wi-Fi", "#334155"); return Promise.resolve(false); }
+  if (syncInFlight) return Promise.resolve(false);
+  syncInFlight = true;
+  const batch = state.syncQueue.slice();
+  return syncPost({ action: "push", device: navigator.platform || "Web", state: cloudState(), batch }).then(res => {
+    if (!res || !res.ok) return syncProblem(manual, "Sync: " + ((res && res.error) || "no answer"));
+    // Remove only what was in this batch (keep anything added while it was travelling)
+    state.syncQueue = state.syncQueue.filter(x => !batch.includes(x));
+    if (res.state) applyCloudMeta(res.state);
+    syncDone(); saveState(); updateSyncPill();
+    if (manual) showToast("Cloud sync complete", "#059669");
+    return true;
+  }).catch(() => syncProblem(manual, "Sync could not reach Google. It will try again.")).finally(() => { syncInFlight = false; });
 }
 
 function pullCloudSync(manual){
-  const url = (state.settings.sheetsUrl || "").trim();
-  if (!url || !navigator.onLine) return Promise.resolve(false);
-  return fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ app: "AIIA_FORCE_v9_0_2", action: "pull", token: (state.settings.syncToken || "").trim() })
-  }).then(r => r.json()).then(data => {
-    if (data && data.ok && Array.isArray(data.students)) {
-      applyCloudMeta(data);
-      state.lastSync = new Date().toLocaleTimeString();
-      saveState();
-      if (manual) { showToast("Pulled latest progress from Cloud!", "#059669"); renderApp(); }
-      updateSyncPill();
-      return true;
-    } else if (manual && data && data.error) {
-      showToast("Pull error: " + data.error, "#DC2626");
-    }
-    return false;
-  }).catch(() => {
-    if (manual) showToast("Pull failed — check Code.gs URL & token", "#B45309");
-    return false;
-  });
+  if (!(state.settings.sheetsUrl || "").trim() || !navigator.onLine) return Promise.resolve(false);
+  return syncPost({ action: "pull" }).then(data => {
+    if (!data || !data.ok) return syncProblem(manual, "Sync: " + ((data && data.error) || "no answer"));
+    if (Array.isArray(data.students)) applyCloudMeta(data);
+    syncDone(); saveState(); updateSyncPill();
+    if (manual) { showToast("Latest progress loaded", "#059669"); renderApp(); }
+    return true;
+  }).catch(() => syncProblem(manual, "Sync could not reach Google. It will try again."));
 }
 
+// One link connects a tablet: ...#sync=<address and token>. The parent PIN is needed before anything is saved.
+function readSetupLink(){
+  const m = /[#&]sync=([A-Za-z0-9_-]+)/.exec(window.location.hash || "");
+  if (!m) return;
+  try { history.replaceState(history.state, "", window.location.pathname + window.location.search); } catch(e){}
+  if (window.useSetupCode) window.useSetupCode(m[1]);
+}
+window.useSetupCode = function(code){
+  let o = null;
+  try { o = JSON.parse(decodeURIComponent(escape(atob(String(code).trim().replace(/^.*[#&]sync=/, "").replace(/-/g, "+").replace(/_/g, "/"))))); } catch(e){}
+  if (!o || !/^https:\/\/script\.google\.com\//.test(o.u || "") || String(o.t || "").length < 8) { showToast("This setup link is not complete. Copy it again.", "#DC2626"); return; }
+  openPinModal("Parent PIN to connect this tablet", state.adminPinHash, () => {
+    state.settings.sheetsUrl = o.u; state.settings.syncToken = o.t; saveState();
+    pullCloudSync(false).then(ok => ok && pushCloudSync(false)).then(() => { showToast(state.syncError ? state.syncError : "This tablet is connected", state.syncError ? "#B45309" : "#059669"); renderApp(); });
+  });
+};
+
+// set by a parent: the latest parent change wins, not the latest use of the app
+const PARENT_FIELDS = ["grade", "door", "pinHash", "mission", "reward", "rewardGoal", "langMode", "timeLimitMin", "gate", "gradeHistory"];
+function mergeFocus(a, b){
+  if (!a || !b) return a || b;
+  const o = { b: {}, h: {}, n: Math.max(Number(a.n || 0), Number(b.n || 0)) }, ab = a.b || {}, bb = b.b || {}, ah = a.h || {}, bh = b.h || {};
+  new Set(Object.keys(ab).concat(Object.keys(bb))).forEach(k => { const x = ab[k], y = bb[k]; o.b[k] = typeof x !== "number" ? y : typeof y !== "number" ? x : k.indexOf("t_") === 0 ? Math.min(x, y) : Math.max(x, y); });
+  new Set(Object.keys(ah).concat(Object.keys(bh))).forEach(k => { const m = {}; (ah[k] || []).concat(bh[k] || []).forEach(x => { if (Array.isArray(x)) m[x[0]] = x; }); o.h[k] = Object.keys(m).sort((x, y) => x - y).map(t => m[t]).slice(-8); });
+  return o;
+}
+const moreOf = (x, y, f) => { const a = f(x), b = f(y); return a !== b ? (a > b ? x : y) : JSON.stringify(x || "") >= JSON.stringify(y || "") ? x : y; }; // the same choice on every tablet
+function mergeStudent(local, c){
+  const base = (c.updatedAt || 0) > (local.updatedAt || 0) ? Object.assign({}, local, c) : Object.assign({}, c, local);
+  base.id = local.id;
+  const lp = Number(local.cfgAt || 0), cp = Number(c.cfgAt || 0), parent = cp > lp ? c : local;
+  if (lp !== cp) PARENT_FIELDS.forEach(k => { if (parent[k] !== undefined) base[k] = parent[k]; });
+  base.cfgAt = Math.max(lp, cp);
+  const L = k => local[k] || {}, C = k => c[k] || {};
+  ["seenIds", "duaDone", "seals", "mindDone"].forEach(k => { base[k] = Object.assign({}, L(k), C(k)); });
+  // unit marks: the latest tap on each unit wins, so "not finished" is not undone by an old copy
+  base.completedUnits = {}; base.flaggedUnits = {}; base.unitClock = {};
+  new Set([].concat(Object.keys(L("completedUnits")), Object.keys(C("completedUnits")), Object.keys(L("flaggedUnits")), Object.keys(C("flaggedUnits")), Object.keys(L("unitClock")), Object.keys(C("unitClock")))).forEach(u => {
+    const lt = Number(L("unitClock")[u] || 0), ct = Number(C("unitClock")[u] || 0);
+    const both = lt === ct, from = lt > ct ? local : c;
+    const val = k => both ? (L(k)[u] || C(k)[u]) : (from[k] || {})[u];
+    const d = val("completedUnits"), f = val("flaggedUnits");
+    if (d) base.completedUnits[u] = d;
+    if (f) base.flaggedUnits[u] = f;
+    if (Math.max(lt, ct)) base.unitClock[u] = Math.max(lt, ct);
+  });
+  // mistakes: +time = still wrong, -time = repaired; the latest event wins
+  const mc = {}; const lm = new Set(local.mistakes || []), cm = new Set(c.mistakes || []);
+  new Set([].concat([...lm], [...cm], Object.keys(L("mistakeClock")), Object.keys(C("mistakeClock")))).forEach(q => {
+    const a = Number(L("mistakeClock")[q] || (lm.has(q) ? 1 : 0)), b = Number(C("mistakeClock")[q] || (cm.has(q) ? 1 : 0));
+    mc[q] = Math.abs(a) === Math.abs(b) ? Math.max(a, b) : Math.abs(a) > Math.abs(b) ? a : b;
+  });
+  base.mistakes = Object.keys(mc).filter(q => mc[q] > 0).slice(-200);
+  base.mistakeClock = {}; Object.keys(mc).filter(q => Math.abs(mc[q]) > 1).sort((x, y) => Math.abs(mc[y]) - Math.abs(mc[x])).slice(0, 400).forEach(q => { base.mistakeClock[q] = mc[q]; });
+  const vb = Object.assign({}, L("vocabBoxes"));
+  Object.keys(C("vocabBoxes")).forEach(k => { vb[k] = Math.max(Number(vb[k] || 1), Number(C("vocabBoxes")[k] || 1)); });
+  base.vocabBoxes = vb;
+  base.vocabDue = Object.assign({}, L("vocabDue")); Object.keys(C("vocabDue")).forEach(k => { base.vocabDue[k] = Math.max(Number(base.vocabDue[k] || 0), Number(C("vocabDue")[k] || 0)); });
+  const tq = {}; (local.trustQueue || []).concat(c.trustQueue || []).forEach(t => { if (t && t.uid && base.completedUnits[t.uid] && !base.seals[t.uid]) tq[t.uid] = t; }); base.trustQueue = Object.values(tq);
+  const gd = {}; (local.goodDeeds || []).concat(c.goodDeeds || []).forEach(g => { if (g && g.id) gd[g.id] = g; }); base.goodDeeds = Object.values(gd).slice(-120);
+  ["readLog", "examLog"].forEach(k => { const m = {}; (local[k] || []).concat(c[k] || []).forEach(x => { if (x && x.id) m[x.id] = x; }); base[k] = Object.values(m).sort((a, b) => String(a.id) < String(b.id) ? -1 : 1).slice(-60); });
+  base.savedWords = dedupeSavedWords((local.savedWords || []).concat(c.savedWords || []));
+  base.badges = Array.from(new Set((local.badges || []).concat(c.badges || [])));
+  base.dailyDates = Array.from(new Set((local.dailyDates || []).concat(c.dailyDates || []))).sort();
+  base.missionsDone = Math.max(Number(local.missionsDone || 0), Number(c.missionsDone || 0));
+  if (local.focus || c.focus) base.focus = mergeFocus(local.focus, c.focus);
+  // v9.3.0: parts that were read (all of them), order of the questions (the longer list), planned revision (the later one), days (every tablet for itself)
+  base.famDays = Array.from(new Set((local.famDays || []).concat(c.famDays || []))).sort().slice(-120);
+  base.read = {}; new Set(Object.keys(L("read")).concat(Object.keys(C("read")))).forEach(u => { base.read[u] = Number(L("read")[u] || 0) | Number(C("read")[u] || 0); });
+  base.asked = {}; new Set(Object.keys(L("asked")).concat(Object.keys(C("asked")))).forEach(u => { const x = L("asked")[u] || [], y = C("asked")[u] || []; base.asked[u] = moreOf(x, y, v => Array.isArray(v) ? v.length : -1); });
+  base.rev = {}; new Set(Object.keys(L("rev")).concat(Object.keys(C("rev")))).forEach(u => { const x = L("rev")[u], y = C("rev")[u]; base.rev[u] = moreOf(x, y, v => Array.isArray(v) ? Number(v[2] || 0) : -1); });
+  base.days = {}; new Set(Object.keys(L("days")).concat(Object.keys(C("days")))).forEach(d => { const x = L("days")[d] || {}, y = C("days")[d] || {}, sum = a => Array.isArray(a) ? Number(a[0] || 0) + Number(a[2] || 0) + Number(a[4] || 0) : -1; base.days[d] = Object.assign({}, x); Object.keys(y).forEach(k => { base.days[d][k] = moreOf(x[k], y[k], sum); }); });
+  // minutes on the same day: the larger count, so changing tablets does not give extra time
+  if (local.usedDate === c.usedDate) { base.usedMinToday = Math.max(Number(local.usedMinToday || 0), Number(c.usedMinToday || 0)); base.extraMinToday = Math.max(Number(local.extraMinToday || 0), Number(c.extraMinToday || 0)); }
+  // one tablet has already moved the child to another grade: that grade's marks count, the older marks go to its history
+  if (local.grade && c.grade && local.grade !== c.grade) {
+    const now = base.grade === c.grade ? c : local, before = now === c ? local : c;
+    ["completedUnits", "flaggedUnits", "unitClock", "mistakeClock", "rev"].forEach(k => { base[k] = Object.assign({}, now[k]); });
+    base.mistakes = (now.mistakes || []).slice(); base.trustQueue = (now.trustQueue || []).filter(t => t && t.uid && base.completedUnits[t.uid] && !base.seals[t.uid]);
+    base.missionDay = now.missionDay || null; base.currentTerm = now.currentTerm || 1;
+    base.gradeHistory = (now.gradeHistory || []).map(h => h.g === before.grade ? Object.assign({}, h, { done: Object.assign({}, before.completedUnits, h.done) }) : h);
+  }
+  Object.keys(base.rev).forEach(u => { if (!base.completedUnits[u] && !(base.seals || {})[u]) delete base.rev[u]; });
+  delete base.pin;
+  return base;
+}
 function mergeCloudStudents(cloudList){
   const byId = new Map();
   (Array.isArray(cloudList) ? cloudList : []).forEach(c => { if (c && c.id) byId.set(c.id, c); });
-  state.students = state.students.map(local => {
-    const c = byId.get(local.id);
-    if (!c) return local;
-    const base = (c.updatedAt || 0) > (local.updatedAt || 0) ? Object.assign({}, local, c) : Object.assign({}, c, local);
-    base.id = local.id;
-    base.seenIds = Object.assign({}, local.seenIds || {}, c.seenIds || {});
-    base.completedUnits = Object.assign({}, local.completedUnits || {}, c.completedUnits || {});
-    base.flaggedUnits = Object.assign({}, local.flaggedUnits || {}, c.flaggedUnits || {});
-    base.currentTerm = Math.max(Number(local.currentTerm || 1), Number(c.currentTerm || 1));
-    const vb = Object.assign({}, local.vocabBoxes || {});
-    Object.keys(c.vocabBoxes || {}).forEach(k => { vb[k] = Math.max(Number(vb[k] || 1), Number(c.vocabBoxes[k] || 1)); });
-    base.vocabBoxes = vb;
-    const seenGd = new Set();
-    base.goodDeeds = (local.goodDeeds || []).concat(c.goodDeeds || []).filter(g => {
-      if (!g || !g.id || seenGd.has(g.id)) return false;
-      seenGd.add(g.id); return true;
-    }).slice(-120);
-    base.savedWords = dedupeSavedWords((local.savedWords || []).concat(c.savedWords || []));
-    base.badges = Array.from(new Set((local.badges || []).concat(c.badges || [])));
-    base.dailyDates = Array.from(new Set((local.dailyDates || []).concat(c.dailyDates || [])));
-    base.duaDone = Object.assign({}, local.duaDone || {}, c.duaDone || {});
-    delete base.pin;
-    return base;
-  });
+  const merged = state.students.map(local => byId.has(local.id) ? mergeStudent(local, byId.get(local.id)) : local);
+  state.students = normalizeState(Object.assign({}, state, { students: merged })).students;
 }
 
 function mergeCustomQs(cloudQs){
   const map = {};
-  (state.customQs || []).concat(cloudQs || []).forEach(q => { if (q && q.id) map[q.id] = q; });
+  (state.customQs || []).concat(cloudQs || []).forEach(q => { if (q && q.id) { const p = map[q.id]; map[q.id] = p && p.deleted ? p : q; } });
   state.customQs = Object.values(map);
 }
 
@@ -861,16 +1111,20 @@ function updateSyncPill(){
   const el = document.getElementById("syncPill");
   if (!el) return;
   const on = navigator.onLine, q = state.syncQueue.length;
-  el.textContent = on ? (q ? "Online • " + q + " queued" : "Online • Ready") : ("Offline Ready" + (q ? " • " + q + " queued" : ""));
-  el.className = "sync-pill " + (on ? "online" : "offline");
+  const linked = !!(state.settings.sheetsUrl || "").trim();
+  el.textContent = !linked ? (on ? "Saved on this tablet" : "Offline • saved here") : state.syncError ? "Sync needs a look" : on ? (q ? "Syncing " + q : "Synced") : ("Offline • " + q + " waiting");
+  el.className = "sync-pill " + (on && !state.syncError ? "online" : "offline");
 }
 
 // =========================================================================
 // 9. PER-STUDENT PROGRESS & BADGES
 // =========================================================================
+// XP exists for parents only. With "Zero-XP" on (default), children never see points.
+function xpNote(n){ return state.settings.hideXpForKids !== false ? "" : " +" + n + " XP"; }
 function recordStudentAnswer(sIdx, q, isCorrect, ms){
   if (sIdx < 0 || sIdx > 3) return;
   const st = state.students[sIdx];
+  logDay(st, { q: 1, r: isCorrect, id: q[0] });
   st.total++; st.totalMs += Math.min(ms || 4000, 45000);
   const tp = q[2] || "General";
   if (!st.topicStats[tp]) st.topicStats[tp] = { c:0, t:0 };
@@ -878,19 +1132,29 @@ function recordStudentAnswer(sIdx, q, isCorrect, ms){
   if (isCorrect) {
     st.correct++; st.topicStats[tp].c++; st.streak++;
     st.xp += state.settings.doublePoints ? 20 : 10;
-    st.mistakes = st.mistakes.filter(id => id !== q[0]);
+    if (st.mistakes.includes(q[0])) { st.mistakes = st.mistakes.filter(id => id !== q[0]); st.mistakeClock[q[0]] = -Date.now(); }
   } else {
     st.streak = 0;
     if (!st.mistakes.includes(q[0])) st.mistakes.push(q[0]);
+    st.mistakeClock[q[0]] = Date.now();
   }
   st.updatedAt = Date.now();
   checkBadges(st);
   saveState();
 }
+// Generated puzzles have no fixed text, so they count for the parent statistics but not for the mistake clinic
+function recordGenerated(sIdx, topic, ok){
+  const st = state.students[sIdx]; if (!st) return;
+  logDay(st, { q: 1, r: ok, id: topic === "Endless maths" ? "gym:" : "" });
+  if (!st.topicStats[topic]) st.topicStats[topic] = { c:0, t:0 };
+  st.total++; st.topicStats[topic].t++;
+  if (ok) { st.correct++; st.topicStats[topic].c++; st.streak++; st.xp += 10; } else st.streak = 0;
+  st.updatedAt = Date.now(); checkBadges(st); saveState();
+}
 function checkBadges(st){
   const g = id => { if (!st.badges.includes(id)) st.badges.push(id); };
-  if (st.xp >= 100) g("xp_100");
-  if (st.xp >= 500) g("xp_500");
+  if (st.correct >= 10 || st.xp >= 100) g("xp_100");
+  if (st.correct >= 50 || st.xp >= 500) g("xp_500");
   if (st.streak >= 5) g("streak_5");
   if (st.savedWords.length >= 5) g("vocab_5");
 }
@@ -909,30 +1173,40 @@ function getWeakestTopic(st){
 function renderApp(){
   const root = document.getElementById("appRoot");
   if (!root) return;
+  if (window.FG && window.FG.live()) { updateSyncPill(); return; } // a live game draws itself; a sync in the background must not stop it
   const sc = curScreen();
   if (sc === "gate") renderThreeDoorGate(root);
   else if (sc === "grade_select") renderGradeStudentSelect(root);
-  else if (sc === "student_modes") (window.renderV9StudentHome ? window.renderV9StudentHome(root) : renderStudentModes(root));
-  else if (sc === "mode_hub") renderModeHub(root);
+  else if (sc === "student_modes") window.renderV9StudentHome(root);
   else if (sc === "triple_doors") renderTripleIDoors(root);
   else if (sc === "triple_sub") renderTripleSubDoors(root);
   else if (sc === "door_stage") renderDoorStage(root);
   updateSyncPill();
+  if (sc !== "gate") enforceScreenTimeSoon();
 }
+let enforceTimer = null;
+function enforceScreenTimeSoon(){ clearTimeout(enforceTimer); enforceTimer = setTimeout(enforceScreenTime, 50); }
 
 // -------------------------------------------------------------------------
 // SCREEN 1: 3-DOOR MAIN ENTRY GATE (WITH TODDLER-SAFE 2s HOLD ON VAULTS)
 // -------------------------------------------------------------------------
 let holdTimer = null, holdTriggered = false;
 
+// Each big-kid door belongs to two children and shows their real grade, also after a promotion
+function doorInfo(door){
+  const kids = state.students.filter(s => s.door === door);
+  const grades = Array.from(new Set(kids.map(s => s.grade))).sort();
+  return { kids, names: kids.map(s => s.name).join(" & "), label: "Grade " + (grades.length ? grades.join(" / ") : door) };
+}
 function renderThreeDoorGate(root){
+  const d7 = doorInfo(7), d5 = doorInfo(5);
   root.innerHTML = `
     <div class="gate-wrap orient-bg">
       <header class="top-bar">
         <div class="brand">
           <span class="brand-logo">⚡</span>
           <div>
-            <h1>AIIA FORCE <span class="ver">v9.0.2</span></h1>
+            <h1>AIIA FORCE <span class="ver">v${window.AIIA_CONFIG.version}</span></h1>
             <p class="sub">Sri Lanka Bilingual Learning • Shafi'i Values • Offline PWA</p>
           </div>
         </div>
@@ -958,9 +1232,9 @@ function renderThreeDoorGate(root){
             onpointerdown="startVaultHold(7,this,event)" onpointerup="cancelVaultHold(this)" onpointerleave="cancelVaultHold(this)" onpointercancel="cancelVaultHold(this)">
             <div class="vault-prog"></div>
             <div class="vault-inner">
-              <span class="vault-tag">DOOR 1 • GRADE 7 (2027)</span>
-              <h3>📘 Grade 7 Force</h3>
-              <p>A1 &amp; I1 • NIE Term Syllabus • Zero Grade 5 Content</p>
+              <span class="vault-tag">DOOR 1 • ${escapeHtml(d7.names)}</span>
+              <h3>📘 ${escapeHtml(d7.label)} Force</h3>
+              <p>School subjects, English, smart mind, Islam and exams</p>
               <div class="vault-lock">🔒 Press &amp; Hold 2s (Big Kids Only)</div>
             </div>
           </button>
@@ -969,12 +1243,13 @@ function renderThreeDoorGate(root){
             onpointerdown="startVaultHold(5,this,event)" onpointerup="cancelVaultHold(this)" onpointerleave="cancelVaultHold(this)" onpointercancel="cancelVaultHold(this)">
             <div class="vault-prog"></div>
             <div class="vault-inner">
-              <span class="vault-tag">DOOR 2 • GRADE 5 (2027)</span>
-              <h3>🎓 Grade 5 Force</h3>
-              <p>A2 &amp; I2 • Grade 5 Subjects &amp; Scholarship Prep</p>
+              <span class="vault-tag">DOOR 2 • ${escapeHtml(d5.names)}</span>
+              <h3>🎓 ${escapeHtml(d5.label)} Force</h3>
+              <p>${d5.label === "Grade 5" ? "School subjects and scholarship practice in Sinhala" : "School subjects, English, smart mind, Islam and exams"}</p>
               <div class="vault-lock">🔒 Press &amp; Hold 2s (Big Kids Only)</div>
             </div>
           </button>
+          ${state.settings.gateGames !== false ? `<button class="gate-games" onclick="openFamilyGames()"><span class="gg-ic">🎯</span><span><b>Family games</b><small>One to eight players • tap 1 to 25, pairs, fast finger and more</small></span></button>` : ""}
         </div>
       </div>
     </div>
@@ -992,7 +1267,7 @@ window.startVaultHold = function(grade, el, ev){
     playSfx("ok");
     activeGradeDoor = grade;
     pushScreen("grade_select");
-  }, 1500);
+  }, 2000);
 };
 window.cancelVaultHold = function(el){
   if (!el.classList.contains("holding")) return;
@@ -1009,11 +1284,10 @@ window.enterTripleIForce = function(){
   playSfx("win");
   activeUserIdx = 99;
   screenStack = ["gate", "triple_doors"];
-  speakText("Welcome to Triple I Force! Choose a door to learn!", 0.9, 1.12);
+  Promise.all([loadAudioPack("triple_i"), loadAudioPack("real_sounds")]).then(() => { if (activeUserIdx === 99 && curScreen() === "triple_doors") say("sy_welcome", "Welcome to Triple I Force! Choose a door to learn!", 0.9, 1.12); });
   renderApp();
 };
 
-window.openParentHostStudio = function(){ openPinModal("Parent Host Studio PIN", state.adminPinHash, () => { openDoor("v9_host_studio"); }); };
 window.openMasterAdmin = function(){
   playSfx("tap");
   openPinModal("Master Admin PIN", state.adminPinHash, () => {
@@ -1026,25 +1300,26 @@ window.openMasterAdmin = function(){
 // SCREEN 2: GRADE 7 (A1/I1) OR GRADE 5 (A2/I2) STRICT STUDENT SELECTOR
 // -------------------------------------------------------------------------
 function renderGradeStudentSelect(root){
-  const list = state.students.map((st, idx) => ({ st, idx })).filter(x => x.st.grade === activeGradeDoor);
+  const list = state.students.map((st, idx) => ({ st, idx })).filter(x => x.st.door === activeGradeDoor);
+  const info = doorInfo(activeGradeDoor);
   root.innerHTML = `
     <div class="fs-stage orient-bg">
       <div class="stage-bar">
         <button class="btn-back" onclick="goBackInstant()">⬅ Back</button>
-        <h2 class="stage-title">${activeGradeDoor === 7 ? "📘 Grade 7 Force (A1 & I1)" : "🎓 Grade 5 Force (A2 & I2)"}</h2>
+        <h2 class="stage-title">${activeGradeDoor === 7 ? "📘" : "🎓"} ${escapeHtml(info.label)} Force (${escapeHtml(info.names)})</h2>
         <button class="btn-back" onclick="goHomeInstant()">🏠 Home</button>
       </div>
       <div class="setup-body">
         <p class="muted" style="text-align:center;margin-bottom:16px">Select your profile and enter your personal 4-digit PIN.</p>
         <div class="two-student-grid">
           ${list.map(({st, idx}) => {
-            const acc = st.total ? Math.round((st.correct/st.total)*100) : 0;
+            const sealCnt = Object.keys(st.seals || {}).length;
             return `
               <button class="login-card" style="background:${st.bg}" onclick="loginStudent(${idx})">
-                <div class="lc-badge">GRADE ${st.grade} • 2027</div>
+                <div class="lc-badge">GRADE ${st.grade}</div>
                 <div class="lc-avatar">${st.name}</div>
                 <div class="lc-name">${st.name}</div>
-                <div class="lc-meta">${state.settings.hideXpForKids !== false ? ("🎯 " + acc + "% • 🔥 " + st.streak + " Streak") : ("⭐ " + st.xp + " XP • 🎯 " + acc + "% • 🔥 " + st.streak)}</div>
+                <div class="lc-meta">🏅 ${sealCnt} ${sealCnt === 1 ? "seal" : "seals"} • 📅 ${st.dailyDates.length} ${st.dailyDates.length === 1 ? "day" : "days"}</div>
                 <div class="lc-lock">🔒 Enter Personal PIN</div>
               </button>
             `;
@@ -1066,116 +1341,6 @@ window.loginStudent = function(idx){
     renderApp();
   }, badge);
 };
-
-// -------------------------------------------------------------------------
-// SCREEN 3: INTENT-BASED 4-MODE ENTRY ("WHAT TIME IS IT?")
-// -------------------------------------------------------------------------
-function renderStudentModes(root){
-  const st = state.students[activeUserIdx];
-  const acc = st.total ? Math.round((st.correct/st.total)*100) : 0;
-  const modes = [
-    { id:"study", icon:"📚", title:"Study Time", sub: st.grade === 5 ? "Daily Warm-Up • G5 Subjects • Scholarship Prep • Shafi'i Pack • Stories" : "Daily Warm-Up • 20 Bilingual Stories • Shafi'i Wudu/Salah/Duas • Weak-Spot Clinic", col:"linear-gradient(135deg,#047857,#10B981)" },
-    { id:"game", icon:"🎮", title:"Game Time", sub:"6 Single-Focus Bilingual Game Doors (Flashcards, Spelling, Sentences, Syn/Ant, Maths, Grammar)", col:"linear-gradient(135deg,#BE185D,#EC4899)" },
-    { id:"arena", icon:"⚔️", title:"Fun / Arena Time", sub:"1P Solo • 2P Classmate Battle • 4P Cross-Grade Battle (with G5 Handicap!) • 10–40s Timers", col:"linear-gradient(135deg,#1D4ED8,#3B82F6)" },
-    { id:"exam", icon:"📝", title:"Exam Time", sub:"Grade " + st.grade + " Timed MCQ Papers • Downloadable Written Papers • Trophies & Word Bank", col:"linear-gradient(135deg,#6D28D9,#8B5CF6)" }
-  ];
-  root.innerHTML = `
-    <div class="doors-wrap orient-bg">
-      <header class="top-bar">
-        <div class="brand">
-          <button class="btn-back" onclick="goHomeInstant()">🔄 Switch</button>
-          <div>
-            <h2>Salam, ${st.name}! <span class="grade-pill" style="background:${st.color}">Grade ${st.grade}</span></h2>
-            <p class="sub">⭐ ${st.xp} XP • 🔥 ${st.streak} • 🎯 ${acc}%</p>
-          </div>
-        </div>
-        <div class="top-actions">
-          <button class="btn-back" onclick="toggleManualFullscreen()" title="Fullscreen">⛶</button>
-          <span id="syncPill" class="sync-pill">Offline Ready</span>
-        </div>
-      </header>
-      ${st.mission ? `<div class="mission-banner">🎯 <strong>Today's Mission:</strong> ${escapeHtml(st.mission)}</div>` : ""}
-      <div class="mode-heading">What time is it right now?</div>
-      <div class="four-modes-grid">
-        ${modes.map(m => `
-          <button class="door-card" style="background:${m.col}" onclick="openModeHub('${m.id}')">
-            <div class="door-icon">${m.icon}</div>
-            <h3>${m.title}</h3>
-            <p>${m.sub}</p>
-            <div class="door-enter">Enter ${m.title} →</div>
-          </button>
-        `).join("")}
-      </div>
-    </div>
-  `;
-}
-
-window.openModeHub = function(m){
-  playSfx("pop");
-  activeMode = m;
-  if (m === "arena") { currentDoor = "quiz_arena"; pushScreen("door_stage"); return; }
-  pushScreen("mode_hub");
-};
-
-// -------------------------------------------------------------------------
-// SCREEN 4: SUB-DOORS INSIDE STUDY / GAME / EXAM TIME
-// -------------------------------------------------------------------------
-function renderModeHub(root){
-  const st = state.students[activeUserIdx];
-  let title = "", doors = [];
-  if (activeMode === "study") {
-    title = "📚 Study Time — Grade " + st.grade;
-    const doneCnt = Object.keys(st.completedUnits || {}).length;
-    doors = [
-      { id:"syllabus_hub", icon:"📅", title:"Term 1 / 2 / 3 Syllabus & Books", sub:doneCnt + " lessons completed • Drive Textbooks + Weekly Check-In", col:"linear-gradient(135deg,#1D4ED8,#3B82F6)" },
-      { id:"daily_warmup", icon:"☀️", title:"Daily 5-Min Warm-Up", sub:"3 Bilingual Focus Words (EN+SI) + Streak Calendar", col:"linear-gradient(135deg,#0284C7,#38BDF8)" },
-      { id:"shafii_hub", icon:"🕌", title:"Shafi'i Wudu, Salah & Duas", sub:"Verified 6-Fard Wudu • Step-by-Step Salah • Duas & 33x Tasbih", col:"linear-gradient(135deg,#065F46,#10B981)" },
-      { id:"deeds_jar", icon:"🏺", title:"Islamic Good Deeds Jar", sub:(st.goodDeeds||[]).length + " glowing stars logged • Daily Shafi'i Adab Reflection", col:"linear-gradient(135deg,#0F766E,#14B8A6)" },
-      { id:"vocab_bank", icon:"🧠", title:"Visual Vocabulary Memory Bank", sub:"Leitner 3-Box Spaced Repetition • Bilingual EN + SI Drill", col:"linear-gradient(135deg,#7C3AED,#A855F7)" },
-      { id:"sports_hub", icon:"🏉", title:"Sports Academy (Rugby • Football • Cricket)", sub:"Official Rules, Scoring, Positions, Bilingual Terms & Quiz", col:"linear-gradient(135deg,#B45309,#F59E0B)" },
-      { id:"stories", icon:"📖", title:"Tap-to-Learn Stories", sub:"20 Graded Bilingual Stories • Tap Any Word (EN + SI)", col:"linear-gradient(135deg,#6D28D9,#8B5CF6)" },
-      { id:"weak_clinic", icon:"🩺", title:"Weak-Spot Clinic", sub:st.mistakes.length + " mistakes waiting • Adaptive Repair & Print Sheet", col:"linear-gradient(135deg,#B45309,#F59E0B)" }
-    ];
-    if (st.grade === 5) {
-      doors.push({ id:"g5_subjects", icon:"📗", title:"Grade 5 Subjects Track", sub:"Standard G5 Maths, Environment, Sinhala, English & Islam", col:"linear-gradient(135deg,#0F766E,#14B8A6)" });
-      doors.push({ id:"g5_scholarship", icon:"🏅", title:"Grade 5 Scholarship Prep", sub:"Separate Sri Lanka Scholarship Paper I (IQ) & Paper II", col:"linear-gradient(135deg,#B91C1C,#F97316)" });
-    }
-  } else if (activeMode === "game") {
-    title = "🎮 Game Time — 6 Single-Focus Doors";
-    doors = [
-      { id:"game_flashcards", icon:"🃏", title:"Bilingual Flashcards", sub:"Tap to flip • EN + Sinhala + Pronunciation", col:"linear-gradient(135deg,#1D4ED8,#3B82F6)" },
-      { id:"game_spelling", icon:"🐝", title:"Spelling Bee", sub:"Listen & spell exact English words", col:"linear-gradient(135deg,#B45309,#F59E0B)" },
-      { id:"game_sentences", icon:"🧩", title:"Sentence Builder", sub:"Arrange words into accurate English sentences", col:"linear-gradient(135deg,#047857,#10B981)" },
-      { id:"game_synant", icon:"🔄", title:"Synonyms & Antonyms", sub:"2x2 fast word-relationship builder", col:"linear-gradient(135deg,#6D28D9,#8B5CF6)" },
-      { id:"game_maths", icon:"🔢", title:"Mental Maths Sprint", sub:"Grade " + st.grade + " quick calculation grid", col:"linear-gradient(135deg,#BE185D,#EC4899)" },
-      { id:"game_grammar", icon:"✍️", title:"Grammar Fix-It", sub:"Spot and repair tricky English grammar errors", col:"linear-gradient(135deg,#0E7490,#06B6D4)" }
-    ];
-  } else {
-    title = "📝 Exam Time — Grade " + st.grade;
-    doors = [
-      { id:"exam_sim", icon:"⏱️", title:"Timed MCQ Exam Simulator", sub:"Grade " + st.grade + " Full & Subject-Focused Mock Papers", col:"linear-gradient(135deg,#1D4ED8,#3B82F6)" },
-      { id:"written_papers", icon:"🖨️", title:"Download Written Exam Papers", sub:"Non-MCQ Structured Papers (Print / Save PDF + Drive)", col:"linear-gradient(135deg,#047857,#10B981)" },
-      { id:"mistake_sheet", icon:"📋", title:"Printable Mistake Review Sheet", sub:st.mistakes.length + " missed items ready • Bilingual EN + SI Print/PDF", col:"linear-gradient(135deg,#BE185D,#EC4899)" },
-      { id:"trophies", icon:"🏆", title:"Trophies & Word Bank", sub:st.badges.length + "/8 Badges • " + st.savedWords.length + " Saved Bilingual Words", col:"linear-gradient(135deg,#B45309,#F59E0B)" }
-    ];
-  }
-
-  root.innerHTML = `
-    <div class="fs-stage orient-bg">
-      ${studentBar(title)}
-      <div class="doors-grid">
-        ${doors.map(d => `
-          <button class="door-card compact-door" style="background:${d.col}" onclick="openDoor('${d.id}')">
-            <div class="door-icon">${d.icon}</div>
-            <h3>${d.title}</h3>
-            <p>${d.sub}</p>
-            <div class="door-enter">Open Full-Screen →</div>
-          </button>
-        `).join("")}
-      </div>
-    </div>
-  `;
-}
 
 function studentBar(title, rightHtml){
   return `
@@ -1201,8 +1366,11 @@ function tripleBar(title, rightHtml){
 }
 
 window.openDoor = function(id){
+  mixSeed = Math.floor(Math.random() * 9973);
   playSfx("pop");
+  if (curScreen() === "door_stage") { if (currentDoor === id) { renderApp(); return; } if (currentDoor) doorHistory.push(currentDoor); }
   currentDoor = id;
+  if (id === "written_papers") { activePaperObj = null; paperAnswers = false; } // the door opens with the list
   if (state.settings.autoFullscreen) window.toggleManualFullscreen();
   pushScreen("door_stage");
 };
@@ -1212,10 +1380,10 @@ window.openDoor = function(id){
 // -------------------------------------------------------------------------
 function renderTripleIDoors(root){
   const mainDoors = [
-    { id:"booklets", photo:"sun", title:"Spoken English Booklets", sub:"Tap Real Photos • Daily Actions & Verbs!", badge:"CLASSROOM", col:"linear-gradient(135deg,#FB7185,#FDBA74)" },
-    { id:"worlds", photo:"jungle_scene", title:"Explore Real Worlds", sub:"6 Real-Photo Panoramas • Real Animal Sounds!", badge:"6 WORLDS", col:"linear-gradient(135deg,#A78BFA,#F472B6)" },
-    { id:"studio", photo:"parrot", title:"Learn & Music Studio", sub:"ABC Tracing • Puzzles • Photo Cards • Xylophone", badge:"AGES 3-4", col:"linear-gradient(135deg,#34D399,#60A5FA)" },
-    { id:"phonics_direct", photo:"book", title:"Phonics & Early Readers", sub:"CVC Word Blending • Digraphs (sh/ch/th/ee)", badge:"AGES 5-6 PHONICS", col:"linear-gradient(135deg,#F59E0B,#FB7185)" }
+    { id:"booklets", photo:"sun", title:"Spoken English Booklets", sub:"Tap the photos • Listen and speak", badge:"LITTLE TALKERS • 3–4", col:"linear-gradient(135deg,#FB7185,#FDBA74)" },
+    { id:"worlds", photo:"jungle_scene", title:"Explore Real Worlds", sub:"6 photo worlds • Names and sounds", badge:"LITTLE TALKERS • 3–4", col:"linear-gradient(135deg,#A78BFA,#F472B6)" },
+    { id:"studio", photo:"parrot", title:"Learn & Music Studio", sub:"ABC tracing • Puzzles • Cards • Xylophone", badge:"EVERYONE", col:"linear-gradient(135deg,#34D399,#60A5FA)" },
+    { id:"phonics_direct", photo:"book", title:"Phonics & Early Readers", sub:"Sounds, blending and first little books", badge:"PHONICS • 5–6", col:"linear-gradient(135deg,#F59E0B,#FB7185)" }
   ];
   root.innerHTML = `
     <div class="triple-home">
@@ -1233,6 +1401,7 @@ function renderTripleIDoors(root){
           <button class="btn-parent-lock" onclick="handleTripleBack()">🔒 Parent Exit</button>
         </div>
       </header>
+      ${window.tripleStrip()}
       <div class="triple-3-grid">
         ${mainDoors.map(d => `
           <button class="triple-door" onclick="${d.id==='phonics_direct' ? "openDoor('t_phonics')" : `openTripleGroup('${d.id}')`}">
@@ -1259,7 +1428,7 @@ function renderTripleSubDoors(root){
   let title = "", items = [];
   if (tripleSubGroup === "booklets") {
     title = "📖 Spoken English Booklets";
-    items = (window.AIIA_CONTENT.booklets || []).map(b => ({ id:"tb_" + b.id, photo:b.cover, title:b.title, sub:b.pages.length + " Real-Photo Action Sentences", badge:"LISTEN & SPEAK" }));
+    items = (window.AIIA_CONTENT.booklets || []).map(b => ({ id:"tb_" + b.id, photo:b.cover, title:b.title, sub:b.pages.length + " photo pages to listen and say", badge:"LISTEN & SPEAK" }));
   } else if (tripleSubGroup === "worlds") {
     title = "🌍 Explore Real Worlds";
     items = [
@@ -1273,12 +1442,14 @@ function renderTripleSubDoors(root){
   } else {
     title = "🎨 Learn & Music Studio";
     items = [
-      { id:"t_trace", photo:"parrot", title:"ABC & 123 Tracing", sub:"Finger Tracing with Phonics", badge:"WRITE" },
-      { id:"t_cards", photo:"elephant", title:"Real Photo Word Cards", sub:"Word, Real Sound & Sentence", badge:"CARDS" },
+      { id:"t_trace", photo:"parrot", title:"Write with your Finger", sub:"ABC, abc, 123 and shapes", badge:"WRITE" },
+      { id:"t_small", photo:"book", title:"Small Letters", sub:"Find the small letter", badge:"abc" },
+      { id:"t_cards", photo:"elephant", title:"Real Photo Word Cards", sub:"Word, sound and sentence", badge:"CARDS" },
       { id:"t_puzzle", photo:"lion", title:"4-Piece Photo Puzzles", sub:"Real Animal Puzzles + Peek", badge:"PUZZLE" },
       { id:"t_balloons", photo:"peacock", title:"Balloon Pop Phonics", sub:"Pop ABC Letters, 123 & Colors", badge:"PHONICS" },
-      { id:"t_phone", photo:"dog", title:"Animal Phone & Xylophone", sub:"Call Animals & Play Music!", badge:"MUSIC" },
-      { id:"t_soundquiz", photo:"cow", title:"Listen & Match Quiz", sub:"Hear Real Sound & Tap Photo", badge:"LISTEN" }
+      { id:"t_phone", photo:"dog", title:"Animal Phone & Xylophone", sub:"Call the animals and play music", badge:"MUSIC" },
+      { id:"t_soundquiz", photo:"cow", title:"Listen & Match Quiz", sub:"Hear a sound, tap the photo", badge:"LISTEN" },
+      { id:"t_numbers", photo:"starfish", title:"Find the Numbers", sub:"Tap 1, 2, 3 in order", badge:"123" }
     ];
   }
   root.innerHTML = `
@@ -1306,41 +1477,22 @@ function renderTripleSubDoors(root){
 function renderDoorStage(root){
   clearActiveTimers();
   const d = currentDoor || "";
-  if (d === "syllabus_hub") renderSyllabusHub(root, "all");
-  else if (d === "daily_warmup") renderDailyWarmup(root);
-  else if (d === "shafii_hub") renderShafiiHub(root);
-  else if (d === "stories") renderStoriesDoor(root);
-  else if (d === "weak_clinic") { clinicTopicForce = ""; clinicTitle = "🩺 Weak-Spot Clinic"; renderWeakClinic(root); }
-  else if (d === "quick_practice") renderWeakClinic(root);
-  else if (d === "mistake_sheet") renderMistakeReviewSheet(root);
-  else if (d === "sports_hub") renderSportsHub(root);
-  else if (d === "vocab_bank") renderVocabBank(root);
-  else if (d === "deeds_jar") renderDeedsJar(root);
-  else if (d === "g5_subjects") renderSyllabusHub(root, "subjects");
-  else if (d === "g5_scholarship") renderSyllabusHub(root, "scholarship");
+  const student = activeUserIdx >= 0 && activeUserIdx < 4;
+  // Admin and Host open only from the parent PIN; student doors open only for a signed-in student
+  const table = {
+    syllabus_hub: r => renderSyllabusHub(r, "all"), g5_subjects: r => renderSyllabusHub(r, "subjects"), g5_scholarship: r => renderSyllabusHub(r, "scholarship"),
+    daily_warmup: renderDailyWarmup, shafii_hub: renderShafiiHub,
+    weak_clinic: r => { clinicTopicForce = ""; clinicTitle = "🩺 Mistake Clinic"; renderWeakClinic(r); }, quick_practice: renderWeakClinic, mistake_sheet: renderMistakeReviewSheet,
+    sports_hub: renderSportsHub, vocab_bank: renderVocabBank, deeds_jar: renderDeedsJar,
+    quiz_arena: renderQuizSetup, exam_sim: renderExamSetup, written_papers: renderWrittenPapers, trophies: renderTrophiesDoor,
+    t_cards: renderTripleCards, t_puzzle: renderTriplePuzzle, t_balloons: renderTripleBalloons, t_phone: renderTriplePhoneXylo, t_soundquiz: renderTripleSoundQuiz
+  };
+  if (table[d]) table[d](root);
   else if (d.indexOf("game_") === 0) renderSingleGame(root, d.slice(5));
-  else if (d === "quiz_arena") renderQuizSetup(root);
-  else if (d === "exam_sim") renderExamSetup(root);
-  else if (d === "written_papers") renderWrittenPapers(root);
-  else if (d === "trophies") renderTrophiesDoor(root);
-  else if (d === "admin") renderAdminDoor(root);
   else if (d.indexOf("tb_") === 0) renderSpokenBooklet(root, d.slice(3));
   else if (d.indexOf("tw_") === 0) renderTripleWorld(root, d.slice(3));
-  else if (d === "t_trace") renderTripleTracing(root);
-  else if (d === "t_cards") renderTripleCards(root);
-  else if (d === "t_puzzle") renderTriplePuzzle(root);
-  else if (d === "t_balloons") renderTripleBalloons(root);
-  else if (d === "t_phone") renderTriplePhoneXylo(root);
-  else if (d === "t_soundquiz") renderTripleSoundQuiz(root);
-  else if (d === "v9_packs_hub" && window.renderV9PacksHub) window.renderV9PacksHub(root);
-  else if (d === "v9_spatial_iq" && window.renderV9SpatialIQ) window.renderV9SpatialIQ(root);
-  else if (d === "v9_award_cabinet" && window.renderV9AwardCabinet) window.renderV9AwardCabinet(root);
-  else if (d === "v9_host_studio" && window.renderV9HostStudio) window.renderV9HostStudio(root);
-  else if (d === "v9_pack_manager" && window.renderV9PackManager) window.renderV9PackManager(root);
-  else if (d === "v9_shadowing" && window.renderV9Shadowing) window.renderV9Shadowing(root);
-  else if (d === "v9_lexicon" && window.renderV9Lexicon) window.renderV9Lexicon(root);
-  else if (d === "t_phonics" && window.renderTriplePhonics) window.renderTriplePhonics(root);
-  else if (d === "t_sleepy" && window.renderTripleSleepyWorld) window.renderTripleSleepyWorld(root);
+  else if (window.AIIA_DOORS && window.AIIA_DOORS[d]) window.AIIA_DOORS[d](root, student);
+  else { screenStack = student ? ["gate", "student_modes"] : activeUserIdx === 99 ? ["gate", "triple_doors"] : ["gate"]; renderApp(); }
 }
 
 // =========================================================================
@@ -1349,7 +1501,7 @@ function renderDoorStage(root){
 function renderDailyWarmup(root){
   const st = state.students[activeUserIdx] || state.students[0];
   const fcs = window.AIIA_CONTENT.flashcards || [];
-  const dayNum = Math.floor(Date.now() / 86400000);
+  const dayNum = dayNumber();
   const words = [0,1,2].map(i => fcs[(dayNum * 3 + i) % fcs.length]);
   const showSi = state.settings.bilingualSinhala;
   const td = todayStr();
@@ -1383,7 +1535,7 @@ function renderDailyWarmup(root){
             }).join("")}
           </div>
           <button class="btn-launch full-w" onclick="completeDailyWarmup()">
-            ${doneToday ? "✅ Warm-Up Completed Today! (+ Practice 5 Weak-Spot Qs)" : (state.settings.hideXpForKids !== false ? "🚀 Complete Warm-Up & Start 5-Q Sprint" : "🚀 Complete Warm-Up (+25 XP) & Start 5-Q Sprint")}
+            ${doneToday ? "✅ Done today. Practise 5 more questions" : "🚀 I learned these. Start 5 quick questions" + xpNote(25)}
           </button>
         </div>
 
@@ -1496,7 +1648,8 @@ function renderShafiiHub(root){
       <div class="setup-card" style="text-align:center">
         <h3>📿 Post-Salah 33x Zikr / Tasbih Counter</h3>
         <p class="muted">SubhanAllah (33) • Alhamdulillah (33) • Allahu Akbar (33)</p>
-        <div class="tasbih-num">${state.tasbihCount} / 33</div>
+        <div style="font-weight:800;font-size:1.1rem">${["SubhanAllah","Alhamdulillah","Allahu Akbar"][Math.min(2, Math.floor((state.tasbihCount || 0) / 33))]}</div>
+        <div class="tasbih-num">${(state.tasbihCount || 0) >= 99 ? "99 ✓" : (state.tasbihCount || 0) % 33 + " / 33"}</div>
         <div class="opt-row" style="justify-content:center">
           <button class="btn-launch" style="margin:0;min-width:180px" onclick="tapTasbih()">Tap +1</button>
           <button class="opt-btn" onclick="state.tasbihCount=0;saveState();renderApp()">🔄 Reset</button>
@@ -1545,8 +1698,8 @@ window.toggleDuaDone = function(id){
 };
 window.tapTasbih = function(){
   haptic(15); playSfx("tap");
-  state.tasbihCount = (state.tasbihCount + 1) % 34;
-  if (state.tasbihCount === 33) { playSfx("ok"); showToast("33x Complete! MashaAllah!", "#059669"); }
+  state.tasbihCount = (state.tasbihCount || 0) >= 99 ? 1 : (state.tasbihCount || 0) + 1;
+  if (state.tasbihCount % 33 === 0) { playSfx("ok"); haptic(60); showToast(state.tasbihCount === 99 ? "All three complete. MashaAllah!" : "33 complete. Now the next one.", "#059669"); }
   saveState(); renderApp();
 };
 
@@ -1559,14 +1712,14 @@ let arenaState = null;
 function renderQuizSetup(root){
   const st = state.students[activeUserIdx] || state.students[0];
   const strictG = arenaCfg.mode === "4p" ? "cross" : st.grade;
-  const availQs = getAllQuestions().filter(q => strictG === "cross" ? (q[2].indexOf("G5")!==0 && q[2].indexOf("G7")!==0) : (q[1] === strictG || q[1] === 0));
+  const availQs = getAllQuestions().filter(q => strictG === "cross" ? (q[2].indexOf("G5")!==0 && q[2].indexOf("G7")!==0 && q[2].indexOf("Scholarship")<0) : (q[1] === strictG || q[1] === 0));
   const topics = ["ALL"].concat(Array.from(new Set(availQs.map(q => q[2]))).sort());
   if (!topics.includes(arenaCfg.topic)) arenaCfg.topic = "ALL";
   const mate = state.students.find(x => x.grade === st.grade && x.id !== st.id);
 
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar("⚔️ Quiz Arena", `<span class="pill-info">${availQs.length} Unique Qs</span>`)}
+      ${studentBar("⚔️ Quiz Arena", `<span class="pill-info">${availQs.length} questions</span>`)}
       <div class="setup-body">
         <div class="setup-card">
           <h3>1. Battle Format</h3>
@@ -1611,7 +1764,8 @@ window.startArenaCountdown = function(){
     score: 0, answered: false, lastResult: "",
     extraSec: (arenaCfg.mode === "4p" && state.settings.g5Handicap && state.students[sIdx].grade === 5) ? 5 : 0
   }));
-  arenaState = { qs, idx: 0, players, timeLeft: arenaCfg.timer, qStartMs: Date.now(), shuffledOpts: [], missed: [] };
+  if (!qs.length) { showToast("No questions for this topic yet", "#B45309"); return; }
+  arenaState = { qs, idx: 0, players, timeLeft: arenaCfg.timer, qStartMs: Date.now(), shuffledOpts: [], missed: [], live: true };
   const root = document.getElementById("appRoot");
   root.innerHTML = `<div class="countdown-screen"><div id="cdNum" class="cd-num">3</div></div>`;
   let c = 3; playTone(440,0.14,"triangle",0.2);
@@ -1646,7 +1800,14 @@ function loadArenaQuestion(){
       const pLeft = Math.max(0, arenaState.timeLeft - (maxExtra - (p ? p.extraSec : 0)));
       el.textContent = "⏱ " + pLeft + "s";
     });
-    if (arenaState.timeLeft <= 0) { clearInterval(iv); arenaState.idx++; loadArenaQuestion(); }
+    if (arenaState.timeLeft <= 0) {
+      clearInterval(iv);
+      const late = arenaState.players.filter(p => !p.answered);
+      if (late.length && !arenaState.missed.includes(q)) arenaState.missed.push(q);
+      late.forEach(p => { p.answered = true; p.lastResult = "⏱ " + q[4][0]; });
+      renderArenaBoard();
+      arenaNextTimer = setTimeout(() => { arenaNextTimer = null; arenaState.idx++; loadArenaQuestion(); }, 1800);
+    }
   }, 1000);
   activeIntervals.push(iv);
 }
@@ -1664,7 +1825,6 @@ function renderArenaBoard(){
       <div class="arena-pane ${rot?'rot-180':''}" style="border-color:${p.color}">
         <div class="ap-head" style="background:${p.color}">
           <span>${p.name} (G${p.grade})${p.extraSec?' ⚖️':''} • ${p.score}</span>
-          <span>Q${arenaState.idx+1}/${arenaState.qs.length}</span>
           <span class="arena-timer" data-pi="${pi}">⏱ ${pLeft}s</span>
         </div>
         <div class="ap-q">${escapeHtml(q[3])}</div>
@@ -1676,13 +1836,10 @@ function renderArenaBoard(){
         ${p.lastResult ? `<div class="ap-fb">${escapeHtml(p.lastResult)}</div>` : ""}
       </div>
     `;
-  }).join("");
-  root.innerHTML = `
-    <div class="arena-shell">
-      <button class="arena-exit-fab" onclick="goBackInstant()">⬅ Exit</button>
-      <div class="arena-grid ${gridClass}">${panels}</div>
-    </div>
-  `;
+  });
+  const bar = `<div class="arena-bar"><button class="opt-btn" onclick="goBackInstant()">⬅ Exit</button><span>Question ${arenaState.idx + 1} of ${arenaState.qs.length}</span></div>`;
+  const rows = n === 1 ? [[], panels] : [panels.slice(0, n / 2), panels.slice(n / 2)];
+  root.innerHTML = `<div class="arena-shell ${gridClass}">${rows[0].length ? `<div class="arena-grid">${rows[0].join("")}</div>` : ""}${bar}<div class="arena-grid">${rows[1].join("")}</div></div>`;
 }
 
 window.answerArena = function(pi, oi){
@@ -1710,6 +1867,7 @@ window.answerArena = function(pi, oi){
 };
 
 function renderArenaPodium(){
+  arenaState.live = false;
   clearActiveTimers(); playSfx("win"); launchConfetti(false);
   const sorted = arenaState.players.slice().sort((a,b) => b.score - a.score);
   if (sorted[0]) { const ws = state.students[sorted[0].sIdx]; if (ws && !ws.badges.includes("first_win")) { ws.badges.push("first_win"); saveState(); } }
@@ -1746,20 +1904,19 @@ function renderArenaPodium(){
 let examState = null;
 
 function renderExamSetup(root){
+  if (examState && !examState.submitted) { runExam(); return; }
   const st = state.students[activeUserIdx] || state.students[0];
   const isG5 = st.grade === 5;
   const fullPapers = isG5 ? [
-    { c:25, m:20, t:"ALL", title:"🎓 Grade 5 Scholarship Full Mock", sub:"25 Hard Qs • 20 Min • Grade 5 Syllabus Only" },
-    { c:20, m:15, t:"G5 Scholarship IQ", title:"🧠 Grade 5 Scholarship IQ Paper", sub:"20 Logic & Pattern Qs • 15 Min" }
+    { c:25, m:20, t:"ALL", title:"📗 Grade 5 mixed practice (English)", sub:"25 questions • 20 minutes • school subjects" }
   ] : [
-    { c:40, m:30, t:"ALL", title:"📘 Grade 7 Full Term Test Paper", sub:"40 Hard Qs • 30 Min • Grade 7 NIE Syllabus Only" },
-    { c:20, m:15, t:"G7 NIE Science & Geo", title:"🔬 Grade 7 Science & Geography Paper", sub:"20 NIE Qs • 15 Min" }
-  ];
+    { c:40, m:30, t:"ALL", title:"📘 Grade " + st.grade + " mixed test", sub:"40 questions • 30 minutes" }
+  ].concat(st.grade === 7 ? [{ c:20, m:15, t:"Science and Geography", title:"🔬 Science and Geography paper", sub:"20 questions • 15 minutes • from the school books" }] : []);
   const mocks = [
     { c:15, m:12, t:"Maths Challenge", title:"🔢 Maths Mock" },
     { c:15, m:12, t:"English Vocab", title:"📚 English Mock" },
     { c:15, m:12, t:"Islamic & Values", title:"🕌 Islamic Mock" },
-    { c:15, m:12, t:isG5 ? "G5 Environment & SL" : "English Grammar", title:isG5 ? "🌿 Environment Mock" : "✍️ Grammar Mock" }
+    { c:15, m:12, t:isG5 ? "Environment" : "English Grammar", title:isG5 ? "🌿 Environment Mock" : "✍️ Grammar Mock" }
   ];
 
   root.innerHTML = `
@@ -1769,6 +1926,8 @@ function renderExamSetup(root){
         <div class="setup-card">
           <h3>Full Timed Papers (Grade ${st.grade} Only)</h3>
           <div class="compact-stack">
+            ${isG5 ? `<button class="compact-exam-card" style="border-left:5px solid #F59E0B" onclick="openDoor('v91_paper1')"><strong>🏅 ශිෂ්‍යත්ව විභාගය: I පත්‍රය (පුහුණු)</strong><span>ප්‍රශ්න 40 • මිනිත්තු 60 • සිංහල මාධ්‍යය</span></button>` : ""}
+            <button class="compact-exam-card" style="border-left:5px solid #10B981" onclick="openDoor('v91_packtest')"><strong>📘 Term ${termNow()} textbook test</strong><span>20 questions from your own units • 25 minutes</span></button>
             ${fullPapers.map(p => `
               <button class="compact-exam-card" onclick="startExam(${p.c},${p.m},'${escapeJs(p.t)}','${escapeJs(p.title)}')">
                 <strong>${p.title}</strong><span>${p.sub}</span>
@@ -1796,42 +1955,53 @@ window.startExam = function(count, mins, topic, label){
     shuffleArr(opts);
     return { q, opts, chosen:-1, flagged:false };
   });
-  examState = { label, items: qs, idx: 0, secLeft: mins * 60, submitted: false };
+  if (!qs.length) { showToast("No questions for this paper yet", "#B45309"); return; }
+  beginExam(qs, mins, label, {});
+};
+// items: [{ q: tuple, opts: [{txt, svg?, isCorrect}], svg?, gen? }]   o: { si, topicLabel, onDone }
+function beginExam(items, mins, label, o){
+  examState = { label, items: items.map(it => Object.assign({ chosen: -1, flagged: false }, it)), idx: 0, endAt: Date.now() + mins * 60000, submitted: false, si: !!(o && o.si), onDone: o && o.onDone };
+  runExam();
+}
+function examSecLeft(){ return Math.max(0, Math.round((examState.endAt - Date.now()) / 1000)); }
+function runExam(){
+  clearActiveTimers();
   renderExamRunner();
   const iv = setInterval(() => {
     if (!examState || examState.submitted) { clearInterval(iv); return; }
-    examState.secLeft--;
     const el = document.getElementById("examClock");
-    if (el) el.textContent = formatMMSS(examState.secLeft);
-    if (examState.secLeft <= 0) { clearInterval(iv); submitExam(); }
+    if (el) el.textContent = formatMMSS(examSecLeft());
+    if (examSecLeft() <= 0) { clearInterval(iv); window.submitExam(true); }
   }, 1000);
   activeIntervals.push(iv);
-};
+}
 
 function renderExamRunner(){
   const root = document.getElementById("appRoot");
   const cur = examState.items[examState.idx];
   const ansCnt = examState.items.filter(x => x.chosen >= 0).length;
+  const T = examState.si ? { submit: "අවසන්", flag: "ලකුණු කරන්න", flagged: "ලකුණු කළා", prev: "පෙර", next: "ඊළඟ", grid: "ප්‍රශ්න අංක" } : { submit: "Submit", flag: "Flag", flagged: "Flagged", prev: "Prev", next: "Next", grid: "Question Jump Grid" };
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar("📝 " + examState.label, `<span id="examClock" class="pill-warn">${formatMMSS(examState.secLeft)}</span><button class="btn-submit-exam" onclick="submitExam()">Submit (${ansCnt}/${examState.items.length})</button>`)}
+      ${studentBar("📝 " + examState.label, `<span id="examClock" class="pill-warn">${formatMMSS(examSecLeft())}</span><button class="btn-submit-exam" onclick="submitExam()">${T.submit} (${ansCnt}/${examState.items.length})</button>`)}
       <div class="exam-layout">
         <div class="exam-main">
           <div class="exam-q-head">
-            <span class="pill-info">Q${examState.idx+1}/${examState.items.length} • ${escapeHtml(cur.q[2])}</span>
-            <button class="opt-btn ${cur.flagged?'active':''}" onclick="toggleExamFlag()">${cur.flagged?'🚩 Flagged':'🏳 Flag'}</button>
+            <span class="pill-info">${examState.idx+1} / ${examState.items.length}${examState.si ? "" : " • " + escapeHtml(cur.q[2])}</span>
+            <button class="opt-btn ${cur.flagged?'active':''}" onclick="toggleExamFlag()">${cur.flagged ? "🚩 " + T.flagged : "🏳 " + T.flag}</button>
           </div>
           <h3 class="exam-stem">${escapeHtml(cur.q[3])}</h3>
-          <div class="exam-opts">
-            ${cur.opts.map((o,i) => `<button class="exam-opt ${cur.chosen===i?'selected':''}" onclick="pickExamOpt(${i})"><span class="opt-letter">${String.fromCharCode(65+i)}</span> ${escapeHtml(o.txt)}</button>`).join("")}
+          ${cur.svg ? `<div class="iq-fig">${cur.svg}</div>` : ""}
+          <div class="exam-opts ${cur.opts.some(o => o.svg) ? "exam-opts-fig" : ""}">
+            ${cur.opts.map((o,i) => `<button class="exam-opt ${cur.chosen===i?'selected':''}" onclick="pickExamOpt(${i})"><span class="opt-letter">${examState.si ? i + 1 : String.fromCharCode(65+i)}</span> ${o.svg || escapeHtml(o.txt)}</button>`).join("")}
           </div>
           <div class="exam-nav">
-            <button class="opt-btn" ${examState.idx===0?'disabled':''} onclick="jumpExam(${examState.idx-1})">⬅ Prev</button>
-            <button class="btn-launch" style="margin:0;padding:11px 22px" onclick="jumpExam(${Math.min(examState.items.length-1, examState.idx+1)})">Next ➡</button>
+            <button class="opt-btn" data-prev ${examState.idx===0?'disabled':''} onclick="jumpExam(${examState.idx-1})">⬅ ${T.prev}</button>
+            <button class="btn-launch" data-next style="margin:0;padding:11px 22px" onclick="jumpExam(${Math.min(examState.items.length-1, examState.idx+1)})">${T.next} ➡</button>
           </div>
         </div>
         <div class="exam-grid-box">
-          <h4 style="margin:0 0 8px">Question Jump Grid</h4>
+          <h4 style="margin:0 0 8px">${T.grid}</h4>
           <div class="jump-grid">
             ${examState.items.map((it,i) => `<button class="jg-btn ${i===examState.idx?'cur':''} ${it.chosen>=0?'ans':''} ${it.flagged?'flg':''}" onclick="jumpExam(${i})">${i+1}</button>`).join("")}
           </div>
@@ -1845,38 +2015,45 @@ window.pickExamOpt = function(i){ playSfx("tap"); examState.items[examState.idx]
 window.toggleExamFlag = function(){ examState.items[examState.idx].flagged = !examState.items[examState.idx].flagged; renderExamRunner(); };
 window.jumpExam = function(i){ examState.idx = i; renderExamRunner(); };
 
-window.submitExam = function(){
+window.submitExam = function(timeUp){
+  if (!examState || examState.submitted) return;
+  const open = examState.items.filter(x => x.chosen < 0).length;
+  if (timeUp !== true && open > 0) {
+    askConfirm(examState.si ? "විභාගය අවසන් කරන්න ද?" : "Hand in the paper?", examState.si ? "තව ප්‍රශ්න " + open + " කට පිළිතුරු දී නැත." : open + " question" + (open > 1 ? "s have" : " has") + " no answer yet.", examState.si ? "ඔව්, අවසන්" : "Hand in", () => window.submitExam(true), examState.si ? "නැත, දිගට ම කරන්න" : "Keep working");
+    return;
+  }
   clearActiveTimers();
   examState.submitted = true;
+  const si = examState.si;
   let score = 0; const byTopic = {};
   examState.items.forEach(it => {
     const ok = it.chosen >= 0 && it.opts[it.chosen].isCorrect;
     if (ok) score++;
     const tp = it.q[2]; if (!byTopic[tp]) byTopic[tp] = { c:0, t:0 };
     byTopic[tp].t++; if (ok) byTopic[tp].c++;
-    if (activeUserIdx >= 0 && activeUserIdx < 4) recordStudentAnswer(activeUserIdx, it.q, ok, 5000);
+    if (activeUserIdx >= 0 && activeUserIdx < 4) { if (it.gen) recordGenerated(activeUserIdx, tp, ok); else recordStudentAnswer(activeUserIdx, it.q, ok, 5000); }
   });
   const pct = Math.round((score / examState.items.length) * 100);
-  if (activeUserIdx >= 0 && activeUserIdx < 4) { const st = state.students[activeUserIdx]; if (!st.badges.includes("exam_pass")) st.badges.push("exam_pass"); saveState(); }
+  if (activeUserIdx >= 0 && activeUserIdx < 4) { const st = state.students[activeUserIdx]; if (!st.badges.includes("exam_pass")) st.badges.push("exam_pass"); if (examState.onDone) examState.onDone(st, score, examState.items); st.updatedAt = Date.now(); saveState(); }
   enqueueSync("exam_sim", { label: examState.label, score, total: examState.items.length, pct });
   if (pct >= 70) { playSfx("win"); launchConfetti(false); }
   const missed = examState.items.filter(it => !(it.chosen >= 0 && it.opts[it.chosen].isCorrect));
   const root = document.getElementById("appRoot");
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar("🎓 Official Scorecard", `<span class="pill-info">${pct}%</span>`)}
+      ${studentBar("🎓 Your Scorecard", `<span class="pill-info">${pct}%</span>`)}
       <div class="setup-body">
         <div class="setup-card">
-          <h2>Score: ${score} / ${examState.items.length} (${pct}%)</h2>
+          <h2>${si ? "ලකුණු" : "Score"}: ${score} / ${examState.items.length} (${pct}%)</h2>
           <div class="topic-bars">
             ${Object.keys(byTopic).map(k => { const p = Math.round((byTopic[k].c/byTopic[k].t)*100); return `<div class="tbar-row"><span>${escapeHtml(k)}</span><div class="tbar-track"><div class="tbar-fill" style="width:${p}%"></div></div><strong>${byTopic[k].c}/${byTopic[k].t}</strong></div>`; }).join("")}
           </div>
-          <h3>Missed Questions (Tap any word for EN + SI!)</h3>
+          <h3>${si ? "නැවත බලමු" : "Questions to look at again"}</h3>
           <div class="review-list">
-            ${missed.slice(0,15).map(it => `<div class="rev-item"><div>${makeTappableText(it.q[3])}</div><div style="color:#34D399">✅ ${makeTappableText(it.q[4][0])}</div>${it.q[5]?`<div class="muted">${makeTappableText(it.q[5])}</div>`:""}</div>`).join("") || "<p style='color:#34D399'>Perfect paper! Zero mistakes!</p>"}
+            ${missed.slice(0,40).map(it => `<div class="rev-item"><div>${makeTappableText(it.q[3])}</div>${it.svg ? `<div class="iq-fig">${it.svg}</div>` : ""}<div style="color:#34D399">✅ ${it.opts.find(o => o.isCorrect).svg || makeTappableText(it.q[4][0])}</div>${it.q[5]?`<div class="muted">${makeTappableText(it.q[5])}</div>`:""}</div>`).join("") || (si ? "<p style='color:#34D399'>ප්‍රශ්න සියල්ල නිවැරදියි!</p>" : "<p style='color:#34D399'>Perfect paper! Zero mistakes!</p>")}
           </div>
-          <button class="opt-btn active" style="width:100%;padding:12px;margin-bottom:10px" onclick="openDoor('mistake_sheet')">🖨️ Open Printable Mistake Review Sheet</button>
-          <button class="btn-launch full-w" onclick="renderExamSetup(document.getElementById('appRoot'))">📝 Take Another Paper</button>
+          <button class="opt-btn active" style="width:100%;padding:12px;margin-bottom:10px" onclick="openDoor('mistake_sheet')">🖨️ ${si ? "මුද්‍රණය කළ හැකි වැරදි ලැයිස්තුව" : "Open Printable Mistake Review Sheet"}</button>
+          <button class="btn-launch full-w" onclick="examState=null;renderApp()">📝 ${si ? "ප්‍රශ්න පත්‍ර වෙත" : "Back to the papers"}</button>
         </div>
       </div>
     </div>
@@ -1884,61 +2061,29 @@ window.submitExam = function(){
 };
 
 // --- DOWNLOADABLE NON-MCQ WRITTEN EXAM PAPERS (PRINT / SAVE PDF + DRIVE) ---
-let activePaperObj = null;
-
+let activePaperObj = null, paperAnswers = false;
 function renderWrittenPapers(root){
-  const st = state.students[activeUserIdx] || state.students[0];
-  const cfg = (window.AIIA_CONTENT.writtenPapers || {})[String(st.grade)] || window.AIIA_CONTENT.writtenPapers["5"];
-  if (activePaperObj) {
-    root.innerHTML = `
-      <div class="fs-stage">
-        ${studentBar("🖨️ Printable Written Paper", `<button class="btn-submit-exam" onclick="window.print()">🖨️ Print / Save PDF</button>`)}
-        <div class="setup-body">
-          <div class="paper-sheet">
-            <div class="paper-hdr">
-              <div><strong>AIIA FORCE — Grade ${st.grade} Written Practice Paper</strong></div>
-              <div>Student: ${st.name} • Date: _______________</div>
-            </div>
-            <h2>${escapeHtml(activePaperObj.title)}</h2>
-            <p class="paper-meta">${escapeHtml(activePaperObj.meta)}</p>
-            ${activePaperObj.sections.map(sec => `
-              <div class="paper-sec">
-                <h3>${escapeHtml(sec.h)}</h3>
-                ${sec.q.map(line => `<p>${escapeHtml(line)}</p><div class="answer-lines"></div>`).join("")}
-              </div>
-            `).join("")}
-          </div>
-          <button class="opt-btn no-print" style="margin-top:12px" onclick="activePaperObj=null;renderApp()">⬅ Back to Paper List</button>
-        </div>
+  const st = state.students[activeUserIdx] || state.students[0], cfg = (window.AIIA_CONTENT.writtenPapers || {})[String(st.grade)], p = activePaperObj, h = escapeHtml;
+  if (p) {
+    const t = p.si ? { name: "නම", day: "දිනය", show: "👁 පිළිතුරු පෙන්වන්න", hide: "පිළිතුරු වසන්න", back: "⬅ පත්‍ර ලැයිස්තුව", tip: "මුලින් ම සියලු පිළිතුරු කඩදාසියේ ලියන්න. ඉන් පසු ඒවා බලන්න.", print: "🖨️ මුද්‍රණය" }
+      : { name: "Student", day: "Date", show: "👁 Show the answers", hide: "Hide the answers", back: "⬅ All papers", tip: "Write everything on paper first. Then check it with the answers.", print: "🖨️ Print / Save PDF" };
+    let no = 0;
+    root.innerHTML = `<div class="fs-stage">${studentBar("🖨️ Written paper", `<button class="btn-submit-exam" onclick="window.print()">${t.print}</button>`)}<div class="setup-body">
+      <div class="paper-sheet"><div class="paper-hdr"><strong>AIIA FORCE</strong><span>${t.name}: ${h(st.name)} &nbsp; ${t.day}: _______________</span></div><h2>${h(p.title)}</h2><p class="paper-meta">${h(p.meta)}</p>
+        ${p.sections.map(sec => `<div class="paper-sec"><h3>${h(sec.h)}</h3>${sec.text ? `<p class="paper-text">${h(sec.text)}</p>` : ""}${sec.q.map(x => `<div class="paper-q"><p class="pre-line"><strong>${++no}.</strong> ${h(x[0])}</p>${x[4] ? `<p class="paper-si">${h(x[4])}</p>` : ""}${x[5] || ""}${x[3] ? `<div class="paper-opts">${x[3].map((o, i) => `<span>(${i + 1}) ${h(o)}</span>`).join("")}</div>` : ""}${paperAnswers ? `<p class="paper-ans">${h(x[1])}</p>` : '<div class="answer-lines"></div>'.repeat(x[2] === 0 ? 0 : x[2] || 2)}</div>`).join("")}</div>`).join("")}
       </div>
-    `;
+      <p class="muted no-print" style="margin:12px 0 8px">${t.tip}</p>
+      <div class="opt-row no-print"><button class="opt-btn" onclick="paperAnswers=!paperAnswers;renderApp()">${paperAnswers ? t.hide : t.show}</button>${p.pack ? `<button class="opt-btn" onclick="openTermPaper('${p.pack}')">🔀 ${p.si ? "අලුත් ප්‍රශ්න" : "New questions"}</button>` : ""}<button class="opt-btn" onclick="activePaperObj=null;paperAnswers=false;renderApp()">${t.back}</button></div></div></div>`;
     return;
   }
-
-  root.innerHTML = `
-    <div class="fs-stage">
-      ${studentBar("🖨️ Grade " + st.grade + " Written Papers")}
-      <div class="setup-body">
-        <div class="setup-card">
-          <h3>Non-MCQ Structured Papers (Print or Save as PDF)</h3>
-          <div class="compact-stack">
-            ${cfg.papers.map((p,i) => `
-              <button class="compact-exam-card" onclick="openWrittenPaper(${st.grade},${i})">
-                <strong>📄 ${escapeHtml(p.title)}</strong>
-                <span>${escapeHtml(p.meta)}</span>
-              </button>
-            `).join("")}
-          </div>
-          <h3 style="margin-top:18px">Google Drive Past Papers Folder</h3>
-          <a class="btn-launch full-w" style="display:block;text-align:center;text-decoration:none" href="${cfg.driveUrl}" target="_blank" rel="noopener">📂 ${escapeHtml(cfg.driveLabel)}</a>
-        </div>
-      </div>
-    </div>
-  `;
+  root.innerHTML = `<div class="fs-stage">${studentBar("🖨️ Grade " + st.grade + " written papers")}<div class="setup-body">${termPaperCard(st)}<div class="setup-card">
+    ${cfg ? `<h3 style="margin-top:0">📄 Papers in the style of the exams</h3><p class="lead">Print a paper or read it on the screen, and write the answers by hand. Then tap "Show the answers".</p>
+      <div class="compact-stack">${cfg.papers.map((x, i) => `<button class="compact-exam-card" onclick="openWrittenPaper(${st.grade},${i})"><strong>📄 ${h(x.title)}</strong><span>${h(x.meta)}</span></button>`).join("")}</div>
+      <a class="opt-btn" style="margin-top:16px;white-space:normal" href="${cfg.driveUrl}" target="_blank" rel="noopener">📂 ${h(cfg.driveLabel)}</a>` : `<p class="lead">Written papers for Grade ${st.grade} come with the lesson packs of that grade.</p>`}</div></div></div>`;
 }
 window.openWrittenPaper = function(g, idx){
-  activePaperObj = window.AIIA_CONTENT.writtenPapers[String(g)].papers[idx];
-  renderApp();
+  activePaperObj = window.AIIA_CONTENT.writtenPapers[String(g)].papers[idx]; paperAnswers = false;
+  renderApp(); window.scrollTo(0, 0);
 };
 
 // =========================================================================
@@ -1948,7 +2093,7 @@ let clinicQ = null, clinicOpts = [], clinicAnswered = false, clinicFixed = 0, cl
 
 function startQuickTopicPractice(topic, title){
   clinicTopicForce = topic; clinicTitle = title;
-  if (currentDoor && currentDoor !== "quick_practice") doorHistory.push(currentDoor);
+  if (curScreen() === "door_stage" && currentDoor && currentDoor !== "quick_practice") doorHistory.push(currentDoor);
   currentDoor = "quick_practice";
   pushScreen("door_stage");
 }
@@ -1958,16 +2103,18 @@ function renderWeakClinic(root){
   let pool = [];
   if (clinicTopicForce) {
     const aliasMap = {
-      "G7 Mathematics": ["G7 Mathematics", "Maths Challenge"],
-      "G7 Science": ["G7 Science", "G7 NIE Science & Geo", "Science & World"],
-      "G5 Mathematics": ["G5 Mathematics", "Maths Challenge"],
-      "G7 History & Geo": ["G7 History & Geo", "G7 NIE Science & Geo"],
+      "G7 Mathematics": ["G7 Mathematics", "Maths Challenge"].concat(eachTerm("G7", "Mathematics")),
+      "G7 Science": ["G7 Science", "Science & World"].concat(eachTerm("G7", "Science")),
+      "G5 Mathematics": ["G5 Mathematics", "Maths Challenge"].concat(eachTerm("G5", "Mathematics")),
+      "G7 History & Geo": ["G7 History & Geo"].concat(eachTerm("G7", "History"), eachTerm("G7", "Geography")),
+      "G7 ICT": ["G7 ICT"].concat(eachTerm("G7", "ICT")), "G7 Civic & Health": ["G7 Civic & Health"].concat(eachTerm("G7", "Civic Education"), eachTerm("G7", "Health & PE")),
+      "G5 Environment & SL": ["G5 Environment & SL"].concat(eachTerm("G5", "Environment")),
       "English Grammar": ["English Grammar", "English Vocab", "English Idioms & Traps"],
       "Islamic & Values": ["Islamic & Values"]
     };
     const allowed = aliasMap[clinicTopicForce] || [clinicTopicForce];
     pool = getAllQuestions().filter(q => allowed.includes(q[2]) && (q[1] === st.grade || q[1] === 0));
-    if (pool.length === 0) pool = getAllQuestions().filter(q => q[2] === clinicTopicForce);
+    if (pool.length === 0) pool = pickZeroRepeatQuestions(10, "ALL", st.grade, activeUserIdx);
   } else {
     if (st.mistakes.length > 0) {
       const idSet = new Set(st.mistakes);
@@ -1975,6 +2122,8 @@ function renderWeakClinic(root){
     }
     if (pool.length === 0) pool = pickZeroRepeatQuestions(10, "ALL", st.grade, activeUserIdx);
   }
+  if (!pool.length) pool = getAllQuestions().filter(q => q[1] === 0);
+  if (pool.length > 1 && clinicQ) pool = pool.filter(q => q[0] !== clinicQ[0]);
   clinicQ = pool[Math.floor(Math.random() * pool.length)];
   clinicOpts = clinicQ[4].map((t,i) => ({ txt:t, isCorrect:i===0 }));
   shuffleArr(clinicOpts);
@@ -1989,12 +2138,13 @@ function drawClinic(root, st){
       <div class="setup-body">
         <div class="setup-card">
           <span class="pill-info">${escapeHtml(clinicQ[2])} • Grade ${st.grade}</span>
+          ${!clinicTopicForce && !st.mistakes.length ? `<div class="note">✨ You have no mistakes to repair. Here is an extra question.</div>` : ""}
           <h3 class="exam-stem">${makeTappableText(clinicQ[3])}</h3>
           <div class="grid-2x2">
             ${clinicOpts.map((o,i) => `<button class="big-ans-btn ${clinicAnswered ? (o.isCorrect?'opt-ok':'opt-dim') : ''}" ${clinicAnswered?'disabled':''} onclick="answerClinic(${i})">${escapeHtml(o.txt)}</button>`).join("")}
           </div>
           <div id="clinicFb" style="margin-top:14px"></div>
-          ${clinicAnswered ? `<button class="btn-launch full-w" onclick="renderWeakClinic(document.getElementById('appRoot'))">Next Question →</button>` : ""}
+          ${clinicAnswered ? `<button class="btn-launch full-w" data-next onclick="renderWeakClinic(document.getElementById('appRoot'))">Next Question →</button>` : ""}
         </div>
       </div>
     </div>
@@ -2019,82 +2169,13 @@ window.answerClinic = function(i){
 let activeStoryIdx = 0, storyRate = 0.88;
 
 let showStorySi = true;
-function renderStoriesDoor(root){
-  const st = state.students[activeUserIdx] || null;
-  const allStories = Array.isArray(window.AIIA_CONTENT && window.AIIA_CONTENT.stories) ? window.AIIA_CONTENT.stories : [];
-  const stories = allStories.filter(item => {
-    if (!item || typeof item !== "object" || !item.title) return false;
-    if (st && item.grade && Number(item.grade) !== Number(st.grade)) return false;
-    return true;
-  });
-  if (!stories.length) {
-    root.innerHTML = `<div class="fs-stage">${studentBar("📖 Tap-to-Learn Stories")}<div class="setup-body"><div class="setup-card"><p>No Grade ${st ? st.grade : ""} stories loaded.</p></div></div></div>`;
-    return;
-  }
-  if (activeStoryIdx >= stories.length) activeStoryIdx = 0;
-  const s = stories[activeStoryIdx];
-  const hasSi = Array.isArray(s.si_paragraphs) && s.si_paragraphs.length > 0;
-  const showSi = state.settings.bilingualSinhala && showStorySi && hasSi;
-  const quizzes = Array.isArray(s.quizzes) ? s.quizzes : (s.quiz ? (Array.isArray(s.quiz) ? s.quiz : [s.quiz]) : []);
-  const gradeBadge = s.grade ? ("Grade " + s.grade) : "All Grades";
-  root.innerHTML = `
-    <div class="fs-stage">
-      ${studentBar("📖 Tap-to-Learn Stories", `${hasSi && state.settings.bilingualSinhala ? `<button class="opt-btn ${showStorySi?'active':''}" onclick="showStorySi=!showStorySi;renderApp()">සිං ${showStorySi?'ON':'OFF'}</button>` : ""}<button class="opt-btn" onclick="storyRate=storyRate<0.85?0.95:0.75;renderApp()">⏱ ${storyRate}x</button>`)}
-      <div class="setup-body">
-        <div class="story-tabs-scroll">
-          ${stories.map((it,i) => `<button class="opt-btn ${i===activeStoryIdx?'active':''}" onclick="activeStoryIdx=${i};renderApp()">${it.grade?('G'+it.grade+' • '):''}${escapeHtml(it.title)}</button>`).join("")}
-        </div>
-        <div class="story-card">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <span class="pill-info">${escapeHtml(gradeBadge)}</span>
-            <span class="pill-info">${escapeHtml(s.value || "Islamic Values")} • ${escapeHtml(s.level || "Graded")}</span>
-          </div>
-          <h2 style="margin:10px 0">${escapeHtml(s.title)}</h2>
-          <button class="opt-btn active" onclick="speakText('${escapeJs(s.title + ". " + (s.paragraphs||[]).join(" "))}',storyRate,1)">🔊 Read Whole Story</button>
-          <div class="story-text">
-            ${(s.paragraphs||[]).map((p,pi) => `
-              <div style="margin-bottom:12px">
-                <p class="story-p">${makeTappableText(p)} <button class="btn-mini-spk" onclick="speakText('${escapeJs(p)}',storyRate,1)">🔊</button></p>
-                ${showSi && s.si_paragraphs[pi] ? `<p class="si-badge" style="display:block;margin-top:4px;font-size:.9rem;line-height:1.5">${escapeHtml(s.si_paragraphs[pi])}</p>` : ""}
-              </div>
-            `).join("")}
-          </div>
-          ${quizzes.length ? `
-            <div class="story-check">
-              <h4>Quick Comprehension Check (${quizzes.length} ${quizzes.length===1?'Question':'Questions'})</h4>
-              ${quizzes.map((qz, qi) => {
-                const opts = qz.opts || qz.o || [];
-                const ansIdx = typeof qz.ans === "number" ? qz.ans : (typeof qz.a === "number" ? qz.a : 0);
-                return `
-                  <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1)">
-                    <p style="font-weight:700;margin:0 0 8px">${qi+1}. ${makeTappableText(qz.q || "")}</p>
-                    <div class="grid-2x2">${opts.map((o,oi) => `<button class="opt-btn" onclick="checkStoryQ(${qi},${oi},${ansIdx})">${escapeHtml(o)}</button>`).join("")}</div>
-                    <div id="storyQuizFb_${qi}" style="margin-top:8px"></div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          ` : ""}
-        </div>
-      </div>
-    </div>
-  `;
-}
-window.checkStoryQ = function(qi, oi, ans){
-  const fb = document.getElementById("storyQuizFb_" + qi);
-  if (oi === ans) {
-    playSfx("ok");
-    const st = state.students[activeUserIdx]; if (st) { st.xp += 15; if (!st.badges.includes("story_1")) st.badges.push("story_1"); saveState(); }
-    if (fb) fb.innerHTML = state.settings.hideXpForKids !== false ? "<div class='fb-ok'>✅ Excellent comprehension!</div>" : "<div class='fb-ok'>✅ Excellent comprehension! +15 XP</div>";
-  } else { playSfx("no"); if (fb) fb.innerHTML = "<div class='fb-no'>Read that paragraph again and try once more!</div>"; }
-};
-
 // --- 6 SEPARATE SINGLE-FOCUS FULL-SCREEN BILINGUAL GAME DOORS (MOB-05 FIXED) ---
 let gIdx = 0, fcFlipped = false, sentBuiltIdx = [], mmState = null;
 
+let mixSeed = Math.floor(Math.random() * 9973);
 function detShuffle(arr, seed){
   const out = arr.map((v, i) => ({ v, origIdx: i }));
-  let s = (seed * 9301 + 49297) % 233280;
+  let s = ((seed + mixSeed) * 9301 + 49297) % 233280;
   for (let i = out.length - 1; i > 0; i--) {
     s = (s * 9301 + 49297) % 233280;
     const j = s % (i + 1);
@@ -2127,7 +2208,7 @@ function renderSingleGame(root, kind){
         </div>
         <div class="grid-2x2">
           <button class="opt-btn" onclick="speakText('${escapeJs(wordTxt)}',0.86,1)">🔊 Listen</button>
-          <button class="btn-launch" style="margin:0" onclick="gIdx++;fcFlipped=false;renderApp()">Next Card →</button>
+          <button class="btn-launch" data-next style="margin:0" onclick="gIdx++;fcFlipped=false;renderApp()">Next Card →</button>
         </div>
       </div>
     `;
@@ -2145,7 +2226,7 @@ function renderSingleGame(root, kind){
         <button class="opt-btn active" style="margin-bottom:12px" onclick="speakText('${escapeJs(wordTxt)}',0.82,1)">🔊 Hear Word</button>
         <input id="spellInp" class="text-input full-w" placeholder="Type exact English spelling..." autocomplete="off">
         <div class="grid-2x2" style="margin-top:12px">
-          <button class="btn-launch" style="margin:0" onclick="checkSpelling('${escapeJs(wordTxt)}')">✅ Check</button>
+          <button class="btn-launch" data-enter style="margin:0" onclick="checkSpelling('${escapeJs(wordTxt)}')">✅ Check</button>
           <button class="opt-btn" onclick="gIdx++;renderApp()">Skip →</button>
         </div>
         <div id="spellFb" style="margin-top:10px"></div>
@@ -2242,7 +2323,7 @@ window.checkMentalMath = function(v){
   const fb = document.getElementById("qMcqFb");
   if (v === mmState.ans) {
     playSfx("ok"); if (activeUserIdx>=0&&activeUserIdx<4){ state.students[activeUserIdx].xp+=8; saveState(); }
-    if (fb) fb.innerHTML = "<div class='fb-ok'>✅ Correct! +8 XP</div>";
+    if (fb) fb.innerHTML = "<div class='fb-ok'>✅ Correct!" + xpNote(8) + "</div>";
     safeTimeout(()=>{ mmState = genMentalMath(); renderApp(); }, 700);
   } else { playSfx("no"); if (fb) fb.innerHTML = "<div class='fb-no'>Answer: " + mmState.ans + "</div>"; }
 };
@@ -2251,14 +2332,14 @@ window.checkQuickMcq = function(i, ans, ansTxt, tip){
   const tipHtml = tip ? ("<div class='muted' style='margin-top:6px'>💡 " + escapeHtml(tip) + "</div>") : "";
   if (i === ans) {
     playSfx("ok"); if (activeUserIdx>=0&&activeUserIdx<4){ state.students[activeUserIdx].xp+=10; saveState(); }
-    if (fb) fb.innerHTML = "<div class='fb-ok'>✅ Spot on! +10 XP</div>" + tipHtml;
+    if (fb) fb.innerHTML = "<div class='fb-ok'>✅ Spot on!" + xpNote(10) + "</div>" + tipHtml;
     safeTimeout(()=>{ gIdx++; renderApp(); }, 1050);
   } else { playSfx("no"); if (fb) fb.innerHTML = "<div class='fb-no'>Correct: " + escapeHtml(ansTxt) + "</div>" + tipHtml; }
 };
 window.checkSpelling = function(ans){
   const val = (document.getElementById("spellInp")?.value || "").trim().toLowerCase();
   const fb = document.getElementById("spellFb");
-  if (val === ans.toLowerCase()) { playSfx("ok"); if (activeUserIdx>=0&&activeUserIdx<4){ state.students[activeUserIdx].xp+=10; saveState(); } if (fb) fb.innerHTML="<div class='fb-ok'>✅ Perfect! +10 XP</div>"; safeTimeout(()=>{gIdx++;renderApp();},900); }
+  if (val === ans.toLowerCase()) { playSfx("ok"); if (activeUserIdx>=0&&activeUserIdx<4){ state.students[activeUserIdx].xp+=10; saveState(); } if (fb) fb.innerHTML="<div class='fb-ok'>✅ Perfect!" + xpNote(10) + "</div>"; safeTimeout(()=>{gIdx++;renderApp();},900); }
   else { playSfx("no"); if (fb) fb.innerHTML="<div class='fb-no'>Correct: <strong>"+escapeHtml(ans)+"</strong></div>"; }
 };
 window.checkSentence = function(ans){
@@ -2267,7 +2348,7 @@ window.checkSentence = function(ans){
   const words = sc.words || (sc.answer ? sc.answer.split(" ") : []);
   const built = sentBuiltIdx.map(idx => words[idx]).join(" ");
   const fb = document.getElementById("sentFb");
-  if (built.toLowerCase() === ans.toLowerCase()) { playSfx("ok"); speakText(ans,0.9,1); if (activeUserIdx>=0&&activeUserIdx<4){ state.students[activeUserIdx].xp+=15; saveState(); } if (fb) fb.innerHTML="<div class='fb-ok'>✅ Brilliant! +15 XP</div>"; }
+  if (built.toLowerCase() === ans.toLowerCase()) { playSfx("ok"); speakText(ans,0.9,1); if (activeUserIdx>=0&&activeUserIdx<4){ state.students[activeUserIdx].xp+=15; saveState(); } if (fb) fb.innerHTML="<div class='fb-ok'>✅ Brilliant!" + xpNote(15) + "</div>"; }
   else { playSfx("no"); if (fb) fb.innerHTML="<div class='fb-no'>Target: "+escapeHtml(ans)+"</div>"; }
 };
 
@@ -2275,7 +2356,7 @@ function renderTrophiesDoor(root){
   const st = state.students[activeUserIdx] || state.students[0];
   root.innerHTML = `
     <div class="fs-stage">
-      ${studentBar("🏆 Trophies & Word Bank", state.settings.hideXpForKids !== false ? `<span class="pill-info">🏅 ${st.badges.length} Badges</span>` : `<span class="pill-info">⭐ ${st.xp} XP</span>`)}
+      ${studentBar("🏆 Trophies & Word Bank", `<span class="pill-info">🏅 ${st.badges.length} Badges${state.settings.hideXpForKids !== false ? "" : " • ⭐ " + st.xp + " XP"}</span>`)}
       <div class="setup-body">
         <div class="setup-card">
           <h3>Achievement Badges (${st.badges.length}/${BADGES_DEF.length})</h3>
@@ -2293,30 +2374,38 @@ function renderTrophiesDoor(root){
 // =========================================================================
 
 // --- A. SPOKEN ENGLISH CLASSROOM BOOKLETS (ACTION VERBS + REAL PHOTOS) ---
-let bookletPageIdx = 0;
+let bookletPageIdx = 0, bookletTip = false;
 function renderSpokenBooklet(root, bid){
   const b = (window.AIIA_CONTENT.booklets || []).find(x => x.id === bid) || window.AIIA_CONTENT.booklets[0];
-  const pg = b.pages[bookletPageIdx % b.pages.length];
+  const pi = bookletPageIdx % b.pages.length, pg = b.pages[pi];
+  const tips = ((window.AIIA_V91 || {}).dialogic || {})[b.id] || [];
+  const tip = tips.length ? tips[pi % tips.length] : null;
   root.innerHTML = `
     <div class="fs-stage triple-home">
       ${tripleBar("📖 " + b.title, `<span class="star-pill">${(bookletPageIdx%b.pages.length)+1}/${b.pages.length}</span>`)}
       <div class="kids-card-stage">
         <button class="kids-big-btn" onclick="bookletPageIdx=(bookletPageIdx-1+${b.pages.length})%${b.pages.length};renderApp()">⬅</button>
-        <div class="real-photo-card" onclick="speakBookletPage('${escapeJs(pg.verb)}','${escapeJs(pg.sentence)}')">
+        <div class="real-photo-card" onclick="speakBookletPage('${b.id}',${pi})">
           <span class="verb-pill">✨ Action: ${escapeHtml(pg.verb)}</span>
           <img src="${getPhotoSrc(pg.photo)}" alt="${escapeHtml(pg.verb)}">
           <p class="booklet-sent">${escapeHtml(pg.sentence)}</p>
-          <div class="tap-hint">🔊 Tap Photo or Sentence to Listen &amp; Repeat!</div>
+          <div class="tap-hint">🔊 Tap the photo. Listen, then say it!</div>
         </div>
         <button class="kids-big-btn" onclick="bookletPageIdx=(bookletPageIdx+1)%${b.pages.length};renderApp()">➡</button>
       </div>
+      ${tip ? `<div style="text-align:center;padding:0 12px 14px">
+        <button class="kids-chip" onclick="bookletTip=!bookletTip;bookletTipOnly()">👩 For the grown-up</button>
+        <div id="bkTip" style="display:${bookletTip ? "block" : "none"};max-width:560px;margin:8px auto 0;background:#fff;color:#334155;border-radius:14px;padding:10px 14px;text-align:left;font-size:.92rem;line-height:1.45"><strong>Ask:</strong> ${escapeHtml(tip[1])}<br><span style="opacity:.8">${escapeHtml(tip[2])}</span><br><span style="opacity:.65;font-size:.82rem">Wait five seconds. Praise the try, then add one word to the answer.</span></div>
+      </div>` : ""}
     </div>
   `;
-  speakText(pg.sentence, 0.85, 1.12);
+  loadAudioPack("triple_i").then(() => { if (currentDoor === "tb_" + b.id && curScreen() === "door_stage" && bookletPageIdx % b.pages.length === pi) say("tb_" + b.id + "_" + pi, pg.sentence, 0.85, 1.12); });
 }
-window.speakBookletPage = function(verb, sent){
+window.bookletTipOnly = function(){ const el = document.getElementById("bkTip"); if (el) el.style.display = bookletTip ? "block" : "none"; };
+window.speakBookletPage = function(bid, i){
+  const b = window.AIIA_CONTENT.booklets.find(x => x.id === bid), pg = b.pages[i];
   playSfx("pop");
-  speakText(verb + "! " + sent, 0.85, 1.12);
+  say(["tv_" + bid + "_" + i, "tb_" + bid + "_" + i], pg.verb + "! " + pg.sentence, 0.85, 1.12);
 };
 
 // --- B. 6 REAL-PHOTO PANORAMA WORLDS (BUG-03 LANDSCAPE FIT + MOB-01 ZOOM/PAN) ---
@@ -2334,7 +2423,7 @@ function renderTripleWorld(root, which){
   const w = map[which] || map.jungle;
   if (worldMode === "quest" && (!worldTarget || !w.items.some(x => x.id === worldTarget.id))) {
     worldTarget = w.items[Math.floor(Math.random() * w.items.length)];
-    setTimeout(() => speakText("Can you find the " + worldTarget.name + "?", 0.88, 1.15), 250);
+    safeTimeout(() => sayFind(worldTarget), 250);
   }
   root.innerHTML = `
     <div class="fs-stage triple-home">
@@ -2344,7 +2433,7 @@ function renderTripleWorld(root, which){
         <button class="kids-chip ${worldZoom?'active':''}" onclick="worldZoom=!worldZoom;renderApp()">${worldZoom?'Fit':'Zoom'}</button>
         <span class="star-pill">⭐ ${state.tripleStars}</span>
       `)}
-      ${worldMode === "quest" && worldTarget ? `<div class="quest-pill" onclick="speakText('Find the ${escapeJs(worldTarget.name)}!',0.88,1.15)">🔊 Find the <strong>${worldTarget.name}</strong>!</div>` : ""}
+      ${worldMode === "quest" && worldTarget ? `<button class="quest-pill" onclick="sayFind(worldTarget)">🔊 Find the <strong>${worldTarget.name}</strong>!</button>` : ""}
       <div class="panorama-wrap ${worldZoom?'zoom-pan':''}">
         <div class="panorama-box ${worldZoom?'zoomed':''}">
           <img class="panorama-img" src="${getPhotoSrc(w.img)}" alt="${w.title}">
@@ -2366,6 +2455,8 @@ function renderTripleWorld(root, which){
   `;
 }
 
+function sayFind(it){ if (it) say("tf_" + it.id, "Can you find the " + it.name + "?", 0.88, 1.15); }
+window.sayFind = sayFind;
 window.tapWorldItem = function(which, id){
   const allMaps = { jungle:window.AIIA_CONTENT.jungleHotspots, farm:window.AIIA_CONTENT.farmHotspots, ocean:window.AIIA_CONTENT.oceanHotspots, home:window.AIIA_CONTENT.homeHotspots, garden:window.AIIA_CONTENT.gardenHotspots, city:window.AIIA_CONTENT.cityHotspots };
   const items = allMaps[which] || [];
@@ -2374,71 +2465,24 @@ window.tapWorldItem = function(which, id){
   worldActive = it;
   if (worldMode === "quest" && worldTarget) {
     if (it.id === worldTarget.id) {
-      state.tripleStars++; saveState(); playSfx("win"); launchConfetti(true); playRealAnimalSound(it.id);
-      setTimeout(() => {
-        speakText("Wonderful! You found the " + it.name + "!", 0.92, 1.18);
-        const others = items.filter(x => x.id !== it.id);
-        worldTarget = others[Math.floor(Math.random() * others.length)];
-        setTimeout(() => { renderApp(); speakText("Now find the " + worldTarget.name + "!", 0.88, 1.15); }, 1500);
-      }, 650);
-    } else { playSfx("tap"); speakText("That is the " + it.name + "! Find the " + worldTarget.name + "!", 0.9, 1.1); }
+      state.tripleStars++; saveState(); playSfx("win"); launchConfetti(true);
+      const others = items.filter(x => x.id !== it.id), door = currentDoor;
+      worldTarget = null; worldMode = "explore"; renderApp(); // clears old timers first
+      safeTimeout(() => say(["tn_" + it.id, "sy_wonderful"], "Wonderful! You found the " + it.name + "!", 0.92, 1.18), 700);
+      safeTimeout(() => { if (currentDoor !== door || curScreen() !== "door_stage") return; worldMode = "quest"; worldActive = null; worldTarget = others[Math.floor(Math.random() * others.length)]; renderApp(); sayFind(worldTarget); }, 3600);
+      return;
+    }
+    playSfx("tap"); say(["tn_" + it.id, "tf_" + worldTarget.id], "That is the " + it.name + "! Find the " + worldTarget.name + "!", 0.9, 1.1);
     renderApp(); return;
   }
   const c = (worldTapCounts[id] || 0) + 1; worldTapCounts[id] = c;
-  if (c === 1) { playSfx("pop"); speakText(it.name, 0.86, 1.15); }
-  else if (c === 2) playRealAnimalSound(it.id);
-  else if (c % 2 === 1) speakText(it.sentence, 0.86, 1.12);
-  else playRealAnimalSound(it.id);
   renderApp();
+  if (c === 1) { playSfx("pop"); say("tn_" + it.id, it.name, 0.86, 1.15); }
+  else if (c % 2 === 0 && hasAnimalSound(it.id)) playRealAnimalSound(it.id);
+  else say("ts_" + it.id, it.sentence, 0.86, 1.12);
 };
 
-// --- C. ABC & 123 FINGER TRACING STUDIO ---
-const TRACE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".split("");
-const PHONICS = { A:"A is for Apple!", B:"B is for Butterfly!", C:"C is for Cat!", D:"D is for Dolphin!", E:"E is for Elephant!", F:"F is for Frog!", G:"G is for Garden!", H:"H is for Horse!", I:"I is for Island!", J:"J is for Jungle!", K:"K is for Kite!", L:"L is for Lion!", M:"M is for Mango!", N:"N is for Nest!", O:"O is for Owl!", P:"P is for Peacock!", Q:"Q is for Queen!", R:"R is for Rainbow!", S:"S is for Sun!", T:"T is for Tiger!", U:"U is for Umbrella!", V:"V is for Van!", W:"W is for Whale!", X:"X is for Xylophone!", Y:"Y is for Yellow!", Z:"Z is for Zoo!", "1":"One!", "2":"Two!", "3":"Three!", "4":"Four!", "5":"Five!", "6":"Six!", "7":"Seven!", "8":"Eight!", "9":"Nine!", "0":"Zero!" };
-let traceIdx = 0, traceColor = "#EC4899";
-
-function renderTripleTracing(root){
-  const ch = TRACE_CHARS[traceIdx], ph = PHONICS[ch] || ch;
-  const cols = ["#EC4899","#FB7185","#A78BFA","#38BDF8","#34D399","#F59E0B"];
-  root.innerHTML = `
-    <div class="fs-stage triple-home">
-      ${tripleBar("✏️ ABC & 123 Tracing", `<span class="star-pill">⭐ ${state.tripleStars}</span>`)}
-      <div class="trace-wrap">
-        <div class="trace-top">
-          <button class="kids-big-btn" onclick="traceIdx=(traceIdx-1+${TRACE_CHARS.length})%${TRACE_CHARS.length};renderApp()">⬅</button>
-          <div class="trace-phonics" onclick="speakText('${escapeJs(ph)}',0.86,1.15)">🔊 ${ph}</div>
-          <button class="kids-big-btn" onclick="traceIdx=(traceIdx+1)%${TRACE_CHARS.length};renderApp()">➡</button>
-        </div>
-        <div class="trace-canvas-box"><canvas id="traceCanvas" width="520" height="330"></canvas></div>
-        <div class="trace-tools">
-          ${cols.map(c=>`<button class="crayon-btn ${traceColor===c?'active':''}" style="background:${c}" onclick="setTraceColor('${c}',this)"></button>`).join("")}
-          <button class="kids-chip" onclick="initTraceCanvas()">🧽 Clear</button>
-          <button class="kids-chip active" onclick="finishTrace()">⭐ Done!</button>
-        </div>
-      </div>
-    </div>
-  `;
-  initTraceCanvas();
-  speakText(ph, 0.86, 1.15);
-}
-window.finishTrace = function(){ state.tripleStars++; saveState(); playSfx("win"); launchConfetti(true); safeTimeout(()=>{ traceIdx=(traceIdx+1)%TRACE_CHARS.length; renderApp(); }, 1000); };
-window.initTraceCanvas = function(){
-  const cv = document.getElementById("traceCanvas"); if (!cv) return;
-  const ctx = cv.getContext("2d"), ch = TRACE_CHARS[traceIdx];
-  ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.font = "900 240px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = "#FCE7F3"; ctx.fillText(ch, cv.width/2, cv.height/2 + 8);
-  ctx.strokeStyle = "#F472B6"; ctx.lineWidth = 4; ctx.setLineDash([10,10]); ctx.strokeText(ch, cv.width/2, cv.height/2 + 8); ctx.setLineDash([]);
-  let draw = false;
-  const pt = e => { const r = cv.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x:(t.clientX-r.left)*(cv.width/r.width), y:(t.clientY-r.top)*(cv.height/r.height) }; };
-  const s = e => { e.preventDefault(); draw = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); };
-  const m = e => { if (!draw) return; e.preventDefault(); const p = pt(e); ctx.lineTo(p.x,p.y); ctx.strokeStyle = traceColor; ctx.lineWidth = 22; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke(); };
-  const u = () => { draw = false; };
-  clearTraceListeners();
-  activeTraceMouseUp = u;
-  window.addEventListener("mouseup", u);
-  cv.onmousedown = s; cv.onmousemove = m; cv.ontouchstart = s; cv.ontouchmove = m; cv.ontouchend = u;
-};
+function hasAnimalSound(id){ return !!findClip("rs_" + id) || !!AUDIO_FALLBACK_LINES[id]; }
 
 // --- D. REAL PHOTO WORD CARDS, 4-PIECE PUZZLES (MOB-02), BALLOONS, PHONE & SOUND QUIZ ---
 let tCardIdx = 0, tCardTaps = 0;
@@ -2456,7 +2500,7 @@ function renderTripleCards(root){
           <img src="${getPhotoSrc(c.id)}" alt="${c.name}">
           <h2>${c.name}</h2>
           <p>${c.sentence}</p>
-          <div class="tap-hint">👆 Tap: 1x Name • 2x Real Sound • 3x Sentence</div>
+          <div class="tap-hint">👆 Tap again and again: name, sound, sentence</div>
         </div>
         <button class="kids-big-btn" onclick="tCardIdx=(tCardIdx+1)%${all.length};tCardTaps=0;renderApp()">➡</button>
       </div>
@@ -2465,14 +2509,14 @@ function renderTripleCards(root){
 }
 window.tapPhotoCard = function(id, name, sent){
   tCardTaps++;
-  if (tCardTaps === 1) { playSfx("pop"); speakText(name,0.85,1.15); }
-  else if (tCardTaps === 2) playRealAnimalSound(id);
-  else if (tCardTaps % 2 === 1) speakText(sent,0.86,1.12);
-  else playRealAnimalSound(id);
+  if (tCardTaps === 1) { playSfx("pop"); say("tn_" + id, name, 0.85, 1.15); }
+  else if (tCardTaps % 2 === 0 && hasAnimalSound(id)) playRealAnimalSound(id);
+  else say("ts_" + id, sent, 0.86, 1.12);
 };
 
 // MOB-02 FIXED: 4-Piece Real-Photo Puzzles with Peek Thumbnail & Move Counter
-let puzPhoto = "elephant", puzOrder = [1,0,3,2], puzSel = -1, puzMoves = 0, puzPeek = false;
+const mixedPuzzle = () => { const o = [0,1,2,3]; do shuffleArr(o); while (o.filter((v, i) => v === i).length > 1); return o; };
+let puzPhoto = "elephant", puzOrder = mixedPuzzle(), puzSel = -1, puzMoves = 0, puzPeek = false;
 function renderTriplePuzzle(root){
   const choices = ["elephant","lion","peacock","dolphin","butterfly","firetruck"];
   const solved = puzOrder.every((v,i) => v === i);
@@ -2499,7 +2543,7 @@ function renderTriplePuzzle(root){
     </div>
   `;
 }
-window.startNewPuzzle = function(k){ puzPhoto = k; puzOrder = [1,3,0,2]; puzSel = -1; puzMoves = 0; puzPeek = false; renderApp(); };
+window.startNewPuzzle = function(k){ puzPhoto = k; puzOrder = mixedPuzzle(); puzSel = -1; puzMoves = 0; puzPeek = false; renderApp(); };
 window.nextPuzzlePhoto = function(){ const c = ["elephant","lion","peacock","dolphin","butterfly","firetruck"]; startNewPuzzle(c[(c.indexOf(puzPhoto)+1)%c.length]); };
 window.tapPuzTile = function(pos){
   playSfx("tap");
@@ -2507,19 +2551,19 @@ window.tapPuzTile = function(pos){
   if (puzSel === pos) { puzSel = -1; renderApp(); return; }
   const tmp = puzOrder[puzSel]; puzOrder[puzSel] = puzOrder[pos]; puzOrder[pos] = tmp;
   puzSel = -1; puzMoves++;
-  if (puzOrder.every((v,i)=>v===i)) { state.tripleStars++; saveState(); playSfx("win"); launchConfetti(true); speakText("Great job! You solved the " + puzPhoto + " puzzle!", 0.9, 1.18); }
+  if (puzOrder.every((v,i)=>v===i)) { state.tripleStars++; saveState(); playSfx("win"); launchConfetti(true); safeTimeout(() => say(["sy_well_done", "tn_" + puzPhoto], "Great job! You solved the " + puzPhoto + " puzzle!", 0.9, 1.18), 700); }
   renderApp();
 };
 
 // Balloon Pop Phonics
 let bMode = "ABC", bTarget = "A", bList = [];
 function renderTripleBalloons(root){
-  const pool = bMode === "ABC" ? "ABCDEFGHIJKLMNOPQRSTUV".split("") : bMode === "123" ? ["1","2","3","4","5","6","7","8","9","10"] : ["Pink","Purple","Blue","Green","Yellow","Orange"];
+  const pool = bMode === "ABC" ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("") : bMode === "123" ? ["1","2","3","4","5","6","7","8","9","10"] : ["Pink","Purple","Blue","Green","Yellow","Orange"];
   const cmap = { Pink:"#EC4899", Purple:"#A855F7", Blue:"#3B82F6", Green:"#10B981", Yellow:"#EAB308", Orange:"#F97316" };
   const pal = ["#FB7185","#A78BFA","#60A5FA","#34D399","#FBBF24","#F472B6"];
   shuffleArr(pool); bList = pool.slice(0,6); bTarget = bList[Math.floor(Math.random()*bList.length)];
   const promptTxt = bMode === "COLORS" ? ("Pop the " + bTarget + " balloon!") : ("Pop " + bTarget + "!");
-  speakText(promptTxt, 0.88, 1.16);
+  sayBalloon();
   root.innerHTML = `
     <div class="fs-stage triple-home">
       ${tripleBar("🎈 Balloon Pop", `
@@ -2527,16 +2571,18 @@ function renderTripleBalloons(root){
         <button class="kids-chip ${bMode==='123'?'active':''}" onclick="bMode='123';renderApp()">123</button>
         <button class="kids-chip ${bMode==='COLORS'?'active':''}" onclick="bMode='COLORS';renderApp()">Colors</button>
       `)}
-      <div class="quest-pill" onclick="speakText('${escapeJs(promptTxt)}',0.88,1.16)">🔊 ${promptTxt}</div>
+      <button class="quest-pill" onclick="sayBalloon()">🔊 ${promptTxt}</button>
       <div class="balloon-sky">
         ${bList.map((v,i)=>`<button class="balloon-btn" style="background:${bMode==='COLORS'?(cmap[v]||pal[i]):pal[i%pal.length]};animation-delay:${i*0.16}s" onclick="popBalloon('${escapeJs(v)}',this)">${v}</button>`).join("")}
       </div>
     </div>
   `;
 }
+function sayBalloon(){ say("bl_" + bTarget.toLowerCase(), bMode === "COLORS" ? "Pop the " + bTarget + " balloon!" : "Pop " + bTarget + "!", 0.88, 1.16); }
+window.sayBalloon = sayBalloon;
 window.popBalloon = function(v, btn){
-  if (v === bTarget) { playSfx("pop"); playSfx("ok"); btn.style.opacity="0"; state.tripleStars++; saveState(); launchConfetti(true); speakText("Yay! " + v + "!",0.92,1.2); safeTimeout(()=>renderApp(),950); }
-  else { playSfx("tap"); speakText("That is " + v + "! Find " + bTarget + "!",0.88,1.12); }
+  if (v === bTarget) { playSfx("pop"); playSfx("ok"); btn.style.opacity="0"; state.tripleStars++; saveState(); launchConfetti(true); say("sy_well_done", "Well done!", 0.92, 1.2); safeTimeout(() => renderApp(), 1500); }
+  else { playSfx("tap"); btn.style.opacity = "0.45"; sayBalloon(); }
 };
 
 // Animal Phone & Rainbow Xylophone
@@ -2559,229 +2605,100 @@ function renderTriplePhoneXylo(root){
 }
 window.callAnimal = function(k){
   playTone(620,0.12,"sine",0.16); setTimeout(()=>playTone(820,0.12,"sine",0.16),130);
-  setTimeout(()=>{ playRealAnimalSound(k); speakText("Hello! I am the " + k + "!", 0.9, 1.16); }, 350);
+  safeTimeout(() => { if (findClip("rs_" + k)) say(["rs_" + k, "tn_" + k], ""); else playRealAnimalSound(k); }, 350);
 };
 
 // Listen & Match Real Sound Quiz
 let sqTarget = null, sqChoices = [];
+function playSoundQuiz(){ if (sqTarget) { if (!playClip("rs_" + sqTarget.id)) say("av_" + sqTarget.id, AUDIO_FALLBACK_LINES[sqTarget.id] || "", 0.92, 1.15); } }
+window.playSoundQuiz = playSoundQuiz;
 function renderTripleSoundQuiz(root){
-  const soundable = getAllTripleItems().filter(x => REAL_AUDIO_URLS[x.id]);
-  shuffleArr(soundable); sqChoices = soundable.slice(0,3); sqTarget = sqChoices[Math.floor(Math.random()*sqChoices.length)];
+  if (!audioPacks.real_sounds && !renderTripleSoundQuiz.tried) { renderTripleSoundQuiz.tried = true; loadAudioPack("real_sounds").then(() => { if (currentDoor === "t_soundquiz") renderApp(); }); }
+  const seen = new Set();
+  const all = getAllTripleItems().filter(x => !seen.has(x.id) && seen.add(x.id));
+  let soundable = all.filter(x => findClip("rs_" + x.id));
+  if (soundable.length < 3) soundable = all.filter(x => AUDIO_FALLBACK_LINES[x.id]); // spoken lines when the sound pack is not on this tablet yet
+  const last = sqTarget && sqTarget.id;
+  shuffleArr(soundable);
+  sqTarget = soundable.find(x => x.id !== last) || soundable[0];
+  sqChoices = [sqTarget].concat(soundable.filter(x => x.id !== sqTarget.id).slice(0, 2));
+  shuffleArr(sqChoices);
   root.innerHTML = `
     <div class="fs-stage triple-home">
-      ${tripleBar("🔊 Listen & Match Quiz", `<span class="star-pill">⭐ ${state.tripleStars}</span>`)}
+      ${tripleBar("🔊 Listen & Match", `<span class="star-pill">⭐ ${state.tripleStars}</span>`)}
       <div class="setup-body" style="text-align:center">
-        <button class="btn-listen-big" onclick="playRealAnimalSound('${sqTarget.id}')">🔊 Tap to Hear the Real Animal!</button>
+        <button class="btn-listen-big" onclick="playSoundQuiz()">🔊 Tap to hear the sound</button>
         <div class="sq-photo-grid">
-          ${sqChoices.map(c=>`<button class="sq-photo-btn" onclick="pickSoundQuiz('${c.id}')"><img src="${getPhotoSrc(c.id)}" alt="${c.name}"><span>${c.name}</span></button>`).join("")}
+          ${sqChoices.map(c => `<button class="sq-photo-btn" onclick="pickSoundQuiz('${c.id}',this)"><img src="${getPhotoSrc(c.id)}" alt="${escapeHtml(c.name)}"><span>${escapeHtml(c.name)}</span></button>`).join("")}
         </div>
       </div>
     </div>
   `;
-  setTimeout(()=>playRealAnimalSound(sqTarget.id), 350);
+  safeTimeout(playSoundQuiz, 500);
 }
-window.pickSoundQuiz = function(id){
-  if (id === sqTarget.id) { state.tripleStars++; saveState(); playSfx("win"); launchConfetti(true); speakText("Yes! That is the " + sqTarget.name + "!",0.92,1.18); safeTimeout(()=>renderApp(),1300); }
-  else { playSfx("no"); speakText("Listen again!",0.9,1.1); setTimeout(()=>playRealAnimalSound(sqTarget.id),550); }
+window.pickSoundQuiz = function(id, btn){
+  if (!sqTarget) return;
+  if (id === sqTarget.id) {
+    state.tripleStars++; saveState(); playSfx("win"); launchConfetti(true);
+    safeTimeout(() => say(["tn_" + id, "sy_well_done"], "Yes! The " + sqTarget.name + "! Well done!", 0.92, 1.18), 500);
+    safeTimeout(() => renderApp(), 2900);
+  } else { if (btn) btn.style.opacity = "0.45"; playSfx("tap"); say("sy_try_again", "Good try! Listen again.", 0.9, 1.1); safeTimeout(playSoundQuiz, 1900); }
 };
 
 // =========================================================================
-// 18. MASTER ADMIN PANEL (HASHED PIN — WEEKLY SUMMARY EXPORT, CLOUD SYNC, ROLES)
+// 18. PARENT TOOLS (the Master Admin screen itself is in v9-engines.js)
 // =========================================================================
-function renderAdminDoor(root){
-  const s = state.settings;
-  root.innerHTML = `
-    <div class="fs-stage">
-      ${studentBar("⚙️ Master Admin v9.0.2", `<button class="opt-btn active" onclick="copyWeeklySummary()">📋 Copy Weekly Summary</button>`)}
-      <div class="admin-grid">
-        <div class="setup-card">
-          <h3>📊 Per-Student Analytics, Missions, PINs &amp; Time Limits</h3>
-          <div class="analytics-list">
-            ${state.students.map((st,i) => {
-              const acc = st.total ? Math.round((st.correct/st.total)*100) : 0;
-              return `
-                <div class="an-card" style="border-left:5px solid ${st.color}">
-                  <div class="an-head"><strong>${st.name} (G${st.grade})</strong><span>⭐ ${st.xp} XP • 🎯 ${acc}% • 🩺 ${st.mistakes.length} clinic • ⏱ ${st.usedMinToday}m</span></div>
-                  <div class="muted" style="font-size:0.8rem;margin:3px 0">Weakest: ${escapeHtml(getWeakestTopic(st))} • Seen Qs: ${Object.keys(st.seenIds||{}).length} • 📅 ${Object.keys(st.completedUnits||{}).length} Units • 🧠 ${Object.values(st.vocabBoxes||{}).filter(b=>b===3).length} Vocab • 🏺 ${(st.goodDeeds||[]).length} Deeds</div>
-                  <div class="an-row">
-                    <input class="text-input" id="mis_${i}" value="${escapeHtml(st.mission||'')}" placeholder="Today's Mission...">
-                    <input class="text-input" style="max-width:74px" id="pin_${i}" value="" maxlength="4" placeholder="New PIN">
-                    <input class="text-input" style="max-width:86px" id="lim_${i}" type="number" min="0" value="${st.timeLimitMin||0}" title="Daily limit (min, 0=off)">
-                    <button class="opt-btn active" onclick="saveStudentAdmin(${i})">Save</button>
-                    <button class="opt-btn" onclick="promoteStudentGrade(${i})" title="Promote to next grade (keeps Lifelong Vault)">🎓 Promote</button>
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        </div>
-
-        <div class="setup-card">
-          <h3>🎛️ Master Switches &amp; Device-Role Sticky Boot</h3>
-          <div class="an-row" style="margin-bottom:10px">
-            <select class="sel-input" id="roleSel" onchange="state.settings.deviceRole=this.value;saveState();showToast('Device Role Saved!','#059669')">
-              <option value="shared" ${s.deviceRole==='shared'?'selected':''}>Shared Family Device (3-Door Gate)</option>
-              <option value="triple" ${s.deviceRole==='triple'?'selected':''}>Dedicated Triple I Force Tablet</option>
-              <option value="g5" ${s.deviceRole==='g5'?'selected':''}>Dedicated Grade 5 Device</option>
-              <option value="g7" ${s.deviceRole==='g7'?'selected':''}>Dedicated Grade 7 Device</option>
-            </select>
-            <input class="text-input" style="max-width:120px" id="tLimInp" type="number" min="0" value="${s.tripleTimeLimitMin||0}" placeholder="Triple I min">
-          </div>
-          <div class="toggle-list">
-            ${[
-              ["bilingualSinhala","Bilingual Sinhala Definitions (G5 & G7)"],
-              ["readAloud","English Read-Aloud"],
-              ["g5Handicap","4P Cross-Grade Fair Handicap for Grade 5 (+5s & 1.25x)"],
-              ["hideXpForKids","Zero-XP Kid Interface (Hide raw XP from kids; keep stats in Admin)"],
-              ["examSeason","Exam Season Toggle (Adapts Today’s Mission to Exam Revision)"],
-              ["doublePoints","Double Internal Mastery Points"],
-              ["autoFullscreen","Auto Browser Fullscreen on Door Open (OFF recommended on Android)"]
-            ].map(([k,lbl]) => `<label class="toggle-row"><span>${lbl}</span><input type="checkbox" ${s[k]?'checked':''} onchange="state.settings['${k}']=this.checked;saveState();showToast('Saved!','#059669')"></label>`).join("")}
-          </div>
-          <h3 style="margin-top:14px">☁️ Two-Way Cloud Sync (Code.gs v8) &amp; Admin PIN</h3>
-          <div class="an-row">
-            <input class="text-input" style="max-width:96px" id="adminPinInp" value="" maxlength="4" placeholder="New Admin PIN">
-            <input class="text-input" id="sheetsUrlInp" value="${escapeHtml(s.sheetsUrl||'')}" placeholder="Google Apps Script Web App URL">
-            <input class="text-input" style="max-width:150px" id="syncTokenInp" type="password" value="${escapeHtml(s.syncToken||'')}" placeholder="Sync Token (optional)">
-            <button class="opt-btn active" onclick="saveMasterSystem()">Save</button>
-          </div>
-          <div class="opt-row" style="margin-top:10px">
-            <button class="opt-btn active" onclick="pushCloudSync(true)">⬆️ Push Sync</button>
-            <button class="opt-btn active" onclick="pullCloudSync(true)">⬇️ Pull Cloud</button>
-            <button class="opt-btn active" onclick="openDoor('v9_pack_manager')">📦 Offline Pack Manager</button>
-            <button class="opt-btn active" onclick="openDoor('v9_host_studio')">🎙️ Parent Host Studio</button>
-            <button class="opt-btn" onclick="cacheAllRealSounds()">🔊 Cache Offline Sounds</button>
-            <button class="opt-btn" onclick="exportBackupJson()">💾 Export JSON</button>
-            <button class="opt-btn" onclick="document.getElementById('importFile').click()">📂 Import JSON</button>
-            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJson(event)">
-          </div>
-          <div id="cacheStatus" class="muted" style="margin-top:8px;font-size:0.82rem">Queue: ${state.syncQueue.length} • Last sync: ${state.lastSync || "Not yet"}</div>
-        </div>
-        <div class="setup-card" style="grid-column:1/-1">
-          <h3>📝 Custom Question Manager (${(state.customQs||[]).length} Saved)</h3>
-          <div class="an-row" style="margin-bottom:8px;flex-wrap:wrap">
-            <select class="sel-input" id="cqGrade" style="max-width:120px">
-              <option value="7">Grade 7</option>
-              <option value="5">Grade 5</option>
-            </select>
-            <input class="text-input" id="cqTopic" style="max-width:180px" placeholder="Subject / Topic (e.g. Science)">
-            <input class="text-input" id="cqPrompt" placeholder="Question text...">
-          </div>
-          <div class="an-row" style="margin-bottom:8px;flex-wrap:wrap">
-            <input class="text-input" id="cqOpt0" placeholder="Option A">
-            <input class="text-input" id="cqOpt1" placeholder="Option B">
-            <input class="text-input" id="cqOpt2" placeholder="Option C">
-            <input class="text-input" id="cqOpt3" placeholder="Option D">
-          </div>
-          <div class="an-row" style="margin-bottom:10px;flex-wrap:wrap">
-            <select class="sel-input" id="cqAns" style="max-width:150px">
-              <option value="0">Correct: Option A</option>
-              <option value="1">Correct: Option B</option>
-              <option value="2">Correct: Option C</option>
-              <option value="3">Correct: Option D</option>
-            </select>
-            <input class="text-input" id="cqSi" placeholder="Optional Sinhala hint / explanation...">
-            <button class="opt-btn active" onclick="saveCustomQ()">➕ Add Question</button>
-          </div>
-          <div class="analytics-list" style="max-height:220px;overflow:auto">
-            ${(state.customQs||[]).length ? (state.customQs||[]).map((q, qi) => `
-              <div class="an-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                <div style="font-size:0.84rem"><strong>G${q.grade} • ${escapeHtml(q.topic||'Custom')}</strong>: ${escapeHtml(q.q)}</div>
-                <button class="opt-btn" onclick="deleteCustomQ(${qi})">🗑️</button>
-              </div>
-            `).join("") : `<div class="muted" style="font-size:0.84rem">No custom questions yet. Added questions automatically join that grade's quizzes and sync to Google Sheets.</div>`}
-          </div>
-        </div>
-
-      </div>
-    </div>
-  `;
-}
-
-window.copyWeeklySummary = function(){
-  const lines = ["AIIA FORCE v9.0.2 — Weekly Family Progress Summary (" + todayStr() + ")"];
+window.weeklySummaryText = function(){
+  const week = dateStr(new Date(Date.now() - 6 * 86400000));
+  const lines = ["AIIA FORCE — family summary (" + todayStr() + ")"];
   state.students.forEach(st => {
-    const acc = st.total ? Math.round((st.correct/st.total)*100) : 0;
-    lines.push("• " + st.name + " (G" + st.grade + "): " + st.xp + " XP | " + acc + "% acc (" + st.correct + "/" + st.total + ") | Units " + Object.keys(st.completedUnits||{}).length + " | Vocab " + Object.values(st.vocabBoxes||{}).filter(b=>b===3).length + " | Deeds " + (st.goodDeeds||[]).length + " | Clinic " + st.mistakes.length + " | Weakest: " + getWeakestTopic(st));
+    const acc = st.total ? Math.round((st.correct / st.total) * 100) : 0;
+    const days = st.dailyDates.filter(d => d >= week).length;
+    lines.push("• " + st.name + " (Grade " + st.grade + "): " + days + "/7 days this week, " + Object.keys(st.seals || {}).length + " unit seals, " + Object.values(st.vocabBoxes || {}).filter(b => b === 3).length + " words mastered, " + (st.goodDeeds || []).filter(g => g.date >= week).length + " good deeds, " + acc + "% correct, " + st.mistakes.length + " mistakes to repair. Needs help with: " + getWeakestTopic(st) + "." + (st.focus && st.focus.b && typeof st.focus.b.t_hunt_25 === "number" ? " Focus game 1 to 25: " + st.focus.b.t_hunt_25.toFixed(1) + " seconds." : ""));
+    const x = termPlan(st, true); if (x) lines.push("   Term " + x.T + ": " + x.done + " of " + x.total + " lessons finished, " + x.week + " this week" + (!x.started ? "" : x.late > 2 ? ", " + x.late + " behind the plan" : ", on track"));
   });
-  lines.push("• Triple I Force (Ages 3-6): " + state.tripleStars + " Learning Stars");
-  const txt = lines.join("\n");
+  lines.push("• Triple I Force: " + state.tripleStars + " learning stars, " + (state.tripleUsedDate === todayStr() ? state.tripleUsedMinToday : 0) + " minutes today.");
+  return lines.join("\n");
+};
+window.copyWeeklySummary = function(){
+  const txt = window.weeklySummaryText();
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(() => showToast("Weekly Summary copied to clipboard!", "#059669")).catch(() => fallbackCopy(txt));
+    navigator.clipboard.writeText(txt).then(() => showToast("Weekly summary copied", "#059669")).catch(() => fallbackCopy(txt));
   } else fallbackCopy(txt);
 };
 function fallbackCopy(txt){
   const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
-  try { document.execCommand("copy"); showToast("Weekly Summary copied!", "#059669"); } catch(e){}
+  try { document.execCommand("copy"); showToast("Copied", "#059669"); } catch(e){}
   document.body.removeChild(ta);
 }
 
-window.saveStudentAdmin = function(i){
-  state.students[i].mission = document.getElementById("mis_"+i)?.value || "";
-  const p = (document.getElementById("pin_"+i)?.value || "").replace(/\D/g,"");
-  if (p.length === 4) { state.students[i].pinHash = hashPin(p); delete state.students[i].pin; }
-  state.students[i].timeLimitMin = Math.max(0, Number(document.getElementById("lim_"+i)?.value || 0));
-  state.students[i].updatedAt = Date.now();
-  saveState(); showToast("Updated " + state.students[i].name + "!", "#059669");
-};
-window.saveMasterSystem = function(){
-  const p = (document.getElementById("adminPinInp")?.value || "").replace(/\D/g,"");
-  if (p.length === 4) { state.adminPinHash = hashPin(p); delete state.adminPin; }
-  state.settings.sheetsUrl = (document.getElementById("sheetsUrlInp")?.value || "").trim();
-  state.settings.syncToken = (document.getElementById("syncTokenInp")?.value || "").trim();
-  state.settings.tripleTimeLimitMin = Math.max(0, Number(document.getElementById("tLimInp")?.value || 0));
-  saveState(); showToast("Master Settings Saved!", "#059669");
-};
-
-window.saveCustomQ = function(){
-  const grade = Number(document.getElementById("cqGrade")?.value || 7);
-  const topic = (document.getElementById("cqTopic")?.value || "Custom").trim();
-  const q = (document.getElementById("cqPrompt")?.value || "").trim();
-  const opts = [0,1,2,3].map(i => (document.getElementById("cqOpt"+i)?.value || "").trim());
-  const ans = Number(document.getElementById("cqAns")?.value || 0);
-  const si = (document.getElementById("cqSi")?.value || "").trim();
-  if (!q || opts.some(o => !o)) { showToast("Fill question and all 4 options", "#B45309"); return; }
-  state.customQs = state.customQs || [];
-  state.customQs.push({ id: "cq_" + Date.now(), grade, topic, q, o: opts, a: ans, si });
-  saveState();
-  enqueueSync("custom_q_add", { grade, topic });
-  showToast("Custom question added for Grade " + grade + "!", "#059669");
-  renderApp();
-};
-window.deleteCustomQ = function(idx){
-  if (!Array.isArray(state.customQs)) return;
-  state.customQs.splice(idx, 1);
-  saveState();
-  showToast("Custom question removed", "#334155");
-  renderApp();
-};
-
-window.cacheAllRealSounds = async function(){
-  const stEl = document.getElementById("cacheStatus");
-  if (!("caches" in window)) { showToast("Offline cache works on live HTTPS GitHub Pages", "#B45309"); return; }
-  const urls = Object.values(REAL_AUDIO_URLS); let ok = 0;
-  try {
-    const cache = await caches.open(window.AIIA_CONFIG.audioCache);
-    for (const u of urls) {
-      try { const res = await fetch(u, { mode:"cors" }); if (res.ok) { await cache.put(u, res); ok++; } } catch(e){}
-      if (stEl) stEl.textContent = "Caching real sounds: " + ok + "/" + urls.length;
-    }
-    showToast("Cached " + ok + "/" + urls.length + " real sounds!", "#059669");
-  } catch(e) { showToast("Connect to Wi-Fi on GitHub Pages to cache sounds", "#B45309"); }
-};
 window.exportBackupJson = function(){
+  const copy = JSON.parse(JSON.stringify(state));
+  copy.settings.syncToken = ""; copy.syncQueue = []; // the secret token never leaves the tablet in a file
   const a = document.createElement("a");
-  const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)], { type:"application/json" }));
+  const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(copy, null, 2)], { type:"application/json" }));
   a.href = blobUrl;
-  a.download = "AIIA_FORCE_V9.0.2_Backup.json"; a.click();
+  a.download = "AIIA_FORCE_Backup_" + todayStr() + ".json"; a.click();
   setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-  showToast("Backup JSON downloaded!", "#059669");
+  state.lastBackupAt = Date.now(); saveState();
+  showToast("Backup file saved", "#059669");
 };
 window.importBackupJson = function(ev){
   const f = ev.target.files && ev.target.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { try { const o = JSON.parse(r.result); if (o && Array.isArray(o.students)) { localStorage.setItem(STORAGE_KEY, JSON.stringify(o)); state = loadState(); saveState(); showToast("Backup imported & upgraded to v9.0.2!", "#059669"); renderApp(); } } catch(e){ showToast("Invalid JSON", "#DC2626"); } };
-  r.readAsText(f);
+  r.onload = () => {
+    let o = null; try { o = JSON.parse(r.result); } catch(e){}
+    if (!o || !Array.isArray(o.students) || !o.students.some(s => s && s.id)) { showToast("This is not an AIIA FORCE backup file", "#DC2626"); return; }
+    askConfirm("Load this backup?", "It replaces the progress on this tablet. The present progress is kept once, under “Undo backup”.", "Load it", () => {
+      try { localStorage.setItem("aiia_force_before_import", JSON.stringify(state)); } catch(e){}
+      const keep = { sheetsUrl: state.settings.sheetsUrl, syncToken: state.settings.syncToken, deviceRole: state.settings.deviceRole };
+      state = normalizeState(o); Object.assign(state.settings, keep); saveState(); showToast("Backup loaded", "#059669"); renderApp();
+    }, "Cancel");
+  };
+  r.readAsText(f); ev.target.value = "";
+};
+window.undoImport = function(){
+  try { const raw = localStorage.getItem("aiia_force_before_import"); if (!raw) { showToast("Nothing to undo", "#334155"); return; } state = normalizeState(JSON.parse(raw)); localStorage.removeItem("aiia_force_before_import"); saveState(); showToast("The earlier progress is back", "#059669"); renderApp(); } catch(e){}
 };
 
 // =========================================================================
@@ -2795,29 +2712,74 @@ function formatMMSS(sec){ const s = Math.max(0, sec); return String(Math.floor(s
 window.pushCloudSync = pushCloudSync;
 window.pullCloudSync = pullCloudSync;
 
-// Desktop keyboard support (1-4 for options)
+// Desktop keyboard: 1-4 choose an answer, Enter = next / check, arrows = previous / next, Esc = back, digits on the PIN pad
 document.addEventListener("keydown", e => {
-  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
-  if (["1","2","3","4"].includes(e.key)) {
-    const idx = Number(e.key) - 1;
-    const btns = document.querySelectorAll(".exam-opt, .big-ans-btn");
-    if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+  const tag = e.target && e.target.tagName;
+  const pin = document.getElementById("pinModal");
+  if (pin && pin.classList.contains("open")) {
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); window.pinPress(Number(e.key)); }
+    else if (e.key === "Backspace") { e.preventDefault(); window.pinPress("B"); }
+    else if (e.key === "Escape") window.closePinModal();
+    return;
   }
+  if (tag === "INPUT" && e.key === "Enter") {
+    const box = e.target.closest(".setup-card"); const go = box && box.querySelector("[data-enter]");
+    if (go) { e.preventDefault(); go.click(); }
+    return;
+  }
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (["1","2","3","4"].includes(e.key)) {
+    const btns = document.querySelectorAll(".exam-opt, .big-ans-btn, .ans-btn");
+    const b = btns[Number(e.key) - 1];
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+    return;
+  }
+  if (e.key === "Escape") { if (curScreen() !== "gate" && activeUserIdx !== 99) window.goBackInstant(); return; }
+  const sel = e.key === "ArrowRight" ? "[data-next]" : e.key === "ArrowLeft" ? "[data-prev]" : e.key === "Enter" && tag !== "BUTTON" ? "[data-enter],[data-next]" : "";
+  if (!sel) return;
+  const b = document.querySelector(sel);
+  if (b && !b.disabled) { e.preventDefault(); b.click(); }
 });
 
 window.addEventListener("load", () => {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").then(reg => {
+      const watch = sw => { if (sw) sw.addEventListener("statechange", () => { if (sw.state === "installed" && navigator.serviceWorker.controller) showUpdateBar(); }); };
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdateBar();
+      reg.addEventListener("updatefound", () => watch(reg.installing));
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(()=>{}); });
+    }).catch(()=>{});
+  }
+  armBackGuard();
   const params = new URLSearchParams(window.location.search || "");
   const modeParam = (params.get("mode") || state.settings.deviceRole || "shared").toLowerCase();
   if (modeParam === "triple") { activeUserIdx = 99; screenStack = ["gate", "triple_doors"]; }
   else if (modeParam === "g7") { activeGradeDoor = 7; screenStack = ["gate", "grade_select"]; }
   else if (modeParam === "g5") { activeGradeDoor = 5; screenStack = ["gate", "grade_select"]; }
+  else if (modeParam === "games") { currentDoor = "focus_games"; screenStack = ["gate", "door_stage"]; }
   renderApp();
   restoreFromIDBIfNeeded();
+  loadOwnSounds();
+  readSetupLink();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
   startScreenTimeWatcher();
+  if (activeUserIdx === 99) enforceScreenTime();
   pullCloudSync(false);
+  if (window.autoCachePacks) setTimeout(window.autoCachePacks, 4000);
 });
+// A new version is ready: the family decides when to restart (nothing is lost)
+function showUpdateBar(){
+  const el = document.getElementById("updateBar");
+  if (el) el.classList.add("open");
+}
+window.applyUpdate = function(){
+  const go = () => window.location.reload();
+  try {
+    navigator.serviceWorker.addEventListener("controllerchange", go, { once: true });
+    navigator.serviceWorker.getRegistration().then(r => { if (r && r.waiting) r.waiting.postMessage("SKIP_WAITING"); else go(); }).catch(go);
+    setTimeout(go, 3000);
+  } catch(e){ go(); }
+};
 
 
 // =========================================================================
@@ -2861,11 +2823,11 @@ function renderSyllabusHub(root, track){
   const promptUnit = nextUp[0] || null;
 
   if (sylSubjFilter !== "ALL" && !subs.some(s => s.id === sylSubjFilter)) sylSubjFilter = "ALL";
-  if (sylSubjFilter !== "ALL" && !subs.some(s => s.id === sylSubjFilter)) sylSubjFilter = "ALL";
+  if (!subs.length) { root.innerHTML = `<div class="fs-stage">${studentBar("📅 Syllabus")}<div class="setup-body"><div class="setup-card"><h3>No Grade ${st.grade} books yet</h3><p>When the new school books are in the Drive, the Grade ${st.grade} packs can be made. English, Smart Mind, Islam and the Arena work now.</p></div></div></div>`; return; }
   const visibleSubs = subs.filter(s => sylSubjFilter === "ALL" || s.id === sylSubjFilter);
   const titleLabel = st.grade === 5
     ? (sylTrackFilter === "scholarship" ? "🏅 Grade 5 Scholarship Prep (Term 1–3)" : (sylTrackFilter === "subjects" ? "📗 Grade 5 Subjects (Term 1–3)" : "📅 Grade 5 Syllabus & Drive Books"))
-    : "📅 Grade 7 Official NIE Syllabus (Term 1–3)";
+    : "📅 Grade " + st.grade + " Syllabus (Term 1–3)";
 
   root.innerHTML = `
     <div class="fs-stage">
@@ -2948,7 +2910,7 @@ function renderSyllabusHub(root, track){
           return `
             <div class="setup-card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-                <h3 style="margin:0">${s.icon} ${escapeHtml(s.name)}</h3>
+                <div><h3 style="margin:0">${s.icon} ${escapeHtml(s.name)}</h3><div class="muted" style="font-size:.76rem">${s.official ? "Terms from the NIE teacher guide" : "Terms follow the book order. Your school may differ."}</div></div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                   <a class="opt-btn" style="padding:6px 10px;font-size:.78rem;text-decoration:none" href="${s.tbUrl}" target="_blank" rel="noopener">📘 Textbook (Drive) ↗</a>
                   <a class="opt-btn" style="padding:6px 10px;font-size:.78rem;text-decoration:none" href="${s.tgUrl}" target="_blank" rel="noopener">📗 Teacher's Guide ↗</a>
@@ -2960,7 +2922,7 @@ function renderSyllabusHub(root, track){
                   return `
                     <div class="syl-unit-card ${isDone?'unit-done':''}">
                       <div class="syl-u-top">
-                        <span class="pill-info">Term ${u.term}</span>
+                        <span class="pill-info">Term ${u.term}${u.pages ? " • p. " + escapeHtml(u.pages) : ""}</span>
                         <button class="syl-done-btn ${isDone?'done':''}" onclick="toggleSylUnit('${u.id}')">${isDone?'✅ Completed':'⬜ Mark Done'}</button>
                       </div>
                       <h4 style="margin:8px 0 6px;font-size:1.02rem">${escapeHtml(u.title)}</h4>
@@ -2970,7 +2932,7 @@ function renderSyllabusHub(root, track){
                         <div style="display:flex;gap:6px;flex-wrap:wrap">
                           ${(u.vocab || []).map(v => `<span class="vocab-chip">${makeTappableText(v)}</span>`).join("")}
                         </div>
-                        <button class="opt-btn active" style="padding:6px 12px;font-size:.82rem" onclick="startQuickTopicPractice('${escapeJs(u.topic)}', '${escapeJs(u.title)}')">🎯 Practice Quiz</button>
+                        ${u.pack ? `<button class="opt-btn active" style="padding:6px 12px;font-size:.82rem" onclick="openUnit('${u.pack}','${u.id}')">📖 Open lesson</button>` : `<button class="opt-btn active" style="padding:6px 12px;font-size:.82rem" onclick="startQuickTopicPractice('${escapeJs(u.topic)}', '${escapeJs(u.title)}')">🎯 Practice</button>`}
                       </div>
                     </div>
                   `;
@@ -2998,14 +2960,20 @@ window.markSylUnit = function(uid, val){
   const st = state.students[activeUserIdx];
   if (!st) return;
   if (!st.completedUnits) st.completedUnits = {};
+  if (val && window.lessonRead && !window.lessonRead(uid)) { showToast("Read the lesson first. Then it counts as done.", "#B45309"); const f = findUnit(uid); if (f) window.openUnit(f.pack.pack_id, uid); return; }
+  st.unitClock[uid] = Date.now();
   if (val) {
+    logDay(st, { u: 1 }); planRev(st, uid);
     st.completedUnits[uid] = Date.now();
+    delete st.flaggedUnits[uid];
+    if (window.queueTrustCheck) window.queueTrustCheck(st, uid);
     st.xp += 15;
     st.lastCheckinDate = todayStr();
     playSfx("win");
-    showToast(state.settings.hideXpForKids !== false ? "✅ Lesson marked complete!" : "✅ Lesson marked complete (+15 XP)!");
+    showToast("✅ Lesson marked complete!" + xpNote(15));
   } else {
     delete st.completedUnits[uid];
+    st.trustQueue = (st.trustQueue || []).filter(t => t.uid !== uid);
     playSfx("tap");
   }
   st.updatedAt = Date.now();
@@ -3082,7 +3050,9 @@ window.__AIIA_QA__ = {
   setUser: idx => { activeUserIdx = idx; },
   setStory: idx => { activeStoryIdx = idx; },
   setShafiiTab: tab => { shafiiTab = tab; },
-  setMode: m => { activeMode = m; screenStack = ["gate", "student_modes", "mode_hub"]; renderApp(); },
+  setMode: m => { screenStack = ["gate", "student_modes"]; window.openDoor({ study:"hub_subjects", game:"hub_english", arena:"hub_arena", exam:"hub_arena" }[m] || "hub_subjects"); },
+  home: () => { screenStack = ["gate", "student_modes"]; renderApp(); },
+  state: () => state,
   openGradeGate: g => { activeGradeDoor = g; screenStack = ["gate", "grade_select"]; renderApp(); },
   openDoor: d => window.openDoor(d),
   enterTripleI: () => { activeUserIdx = 99; screenStack = ["gate", "triple_doors"]; renderApp(); },
@@ -3301,8 +3271,8 @@ function renderVocabBank(root){
                 <div class="muted" style="font-size:.8rem;margin-bottom:10px">💬 <em>${escapeHtml(v.ex)}</em></div>
                 <div style="display:flex;gap:6px">
                   <button class="opt-btn" style="flex:1;padding:6px;font-size:.78rem" onclick="moveVocabBox('${escapeJs(v.id)}', 1)">Box 1</button>
-                  <button class="opt-btn" style="flex:1;padding:6px;font-size:.78rem" onclick="moveVocabBox('${escapeJs(v.id)}', 2)">Box 2</button>
-                  <button class="opt-btn ${box===3?'active':''}" style="flex:1;padding:6px;font-size:.78rem" onclick="moveVocabBox('${escapeJs(v.id)}', 3)">🏆 Box 3</button>
+                  <button class="opt-btn" style="flex:1;padding:6px;font-size:.78rem" onclick="moveVocabBox('${escapeJs(v.id)}', ${box===3?3:2})">Box 2</button>
+                  <span class="opt-btn ${box===3?'active':''}" style="flex:1;padding:6px;font-size:.78rem;text-align:center;opacity:${box===3?1:.55}">🏆 Box 3</span>
                 </div>
               </div>
             `;
@@ -3370,7 +3340,7 @@ function renderDeedsJar(root){
   const st = state.students[activeUserIdx] || state.students[0];
   if (!Array.isArray(st.goodDeeds)) st.goodDeeds = [];
   const cfg = window.AIIA_CONTENT.goodDeedsJar || { prompts:[], presets:[] };
-  const dayIdx = Math.floor(Date.now() / 86400000) % Math.max(1, cfg.prompts.length);
+  const dayIdx = dayNumber() % Math.max(1, cfg.prompts.length);
   const prompt = cfg.prompts[dayIdx] || "Every small good deed with a pure Niyyah fills your jar with light!";
   const td = todayStr();
   const todayCnt = st.goodDeeds.filter(g => g.date === td).length;
@@ -3465,7 +3435,7 @@ window.addCustomDeed = function(){
 window.copyDeedsSummary = function(){
   const st = state.students[activeUserIdx] || state.students[0];
   const deeds = (st.goodDeeds || []).slice(-10).reverse();
-  const txt = "AIIA FORCE v9.0.2 — " + st.name + "'s Good Deeds Jar (" + (st.goodDeeds||[]).length + " total)\n" +
+  const txt = "AIIA FORCE v9.3.0 — " + st.name + "'s Good Deeds Jar (" + (st.goodDeeds||[]).length + " total)\n" +
     deeds.map(d => "• [" + d.date + "] " + d.icon + " " + d.text).join("\n");
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).then(() => showToast("📋 Good Deeds summary copied!", "#059669")).catch(() => {
