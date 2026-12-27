@@ -1,0 +1,51 @@
+name: Unpack a release ZIP
+# For updates from a phone: upload one release ZIP into the folder "release" of this repository.
+# The job tests the ZIP first. Only when every check passes, it replaces the files of the app
+# (files that are not in the ZIP are removed), deletes the ZIP and asks GitHub Pages to publish.
+on:
+  push:
+    branches: [main]
+    paths: ['release/*.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: release
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unpack and check
+        run: |
+          set -euo pipefail
+          zip=$(ls release/*.zip | sort -V | tail -n 1)
+          echo "Release file: $zip"
+          mkdir -p "$RUNNER_TEMP/new"
+          unzip -q "$zip" -d "$RUNNER_TEMP/new"
+          index=$(find "$RUNNER_TEMP/new" -maxdepth 2 -name index.html | head -n 1)
+          test -n "$index"
+          src=$(dirname "$index")
+          test -f "$src/sw.js" && test -f "$src/package.json" && test -f "$src/catalog.json"
+          (cd "$src" && npm run verify)
+          # the token of a workflow may not change workflow files, so .github stays as it is
+          rm -rf "$src/.github"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name release ! -name CNAME -exec rm -rf {} +
+          cp -a "$src"/. ./
+          rm -f release/*.zip
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "aiia-release"
+          git config user.email "aiia-release@users.noreply.github.com"
+          git add -A
+          git commit -m "Release v$(node -p "require('./package.json').version") from ZIP"
+          git push
+          # A push made with the token of a workflow does not start a Pages build, so ask for one
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
