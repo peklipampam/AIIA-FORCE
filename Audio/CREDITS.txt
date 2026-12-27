@@ -1,0 +1,43 @@
+AIIA FORCE sounds
+
+Voices: made with Kokoro-82M (Apache 2.0), voices af_heart and af_bella, checked by speech recognition.
+
+Single phonics sounds (ph_...): recorded by Debbie Dann for buzzphonics, https://github.com/hellodeborahuk/buzzphonics. Trimmed, cleaned and levelled for this app. Licence:
+
+MIT License
+
+Copyright (c) 2022 Debbie Dann
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Real sounds: public domain (CC0) recordings from freesound.org, cut from the ESC-50 collection. Thank you to:
+- dog: "Dog Bark 4.wav" by esperri (http://www.freesound.org/people/esperri/sounds/118964/)
+- rooster: "rooster.wav" by bob58 (http://www.freesound.org/people/bob58/sounds/164859/)
+- cow: "Cow mooing in south of France (Limousin)" by felix.blume (http://www.freesound.org/people/felix.blume/sounds/163727/)
+- frog: "file0306_pond_frog_bird_3.wav" by maphill (http://www.freesound.org/people/maphill/sounds/187201/)
+- cat: "Cat meowing x5" by peridactyloptrix (http://www.freesound.org/people/peridactyloptrix/sounds/214759/)
+- sheep: "Sheep_in_field.aiff" by zwier (http://www.freesound.org/people/zwier/sounds/200329/)
+- airplane: "Airliner Flyby.wav" by mffm (http://www.freesound.org/people/mffm/sounds/235956/)
+- train: "chichibu.wav" by Heigh-hoo (http://www.freesound.org/people/Heigh-hoo/sounds/88409/)
+- firetruck: "siren_med.wav" by UncleSigmund (http://www.freesound.org/people/UncleSigmund/sounds/117120/)
+- taxi: "horn.wav" by guitarguy1985 (http://www.freesound.org/people/guitarguy1985/sounds/54086/)
+- tractor: "engine_idle_loop.wav" by ReadeOnly (http://www.freesound.org/people/ReadeOnly/sounds/186935/)
+- clock: "Ticking.aif" by timgormly (http://www.freesound.org/people/timgormly/sounds/142593/)
+- rain_cloud: "Rain_06.wav" by Q.K. (http://www.freesound.org/people/Q.K./sounds/56311/)
+- watering_can: "Pouring Into Glass.wav" by Swoboman87 (http://www.freesound.org/people/Swoboman87/sounds/108451/)
